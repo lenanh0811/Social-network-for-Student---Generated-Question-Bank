@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { Glass } from '@/components/glass';
+import { smooth, type Interaction } from '@/components/interaction';
 import { colors, radius } from '@/theme';
 
 /** Bộ chọn dạng viên thuốc, một lựa chọn tại một thời điểm. */
@@ -11,7 +12,8 @@ export function Segmented<T extends string>({ value, options, onChange }: {
       {options.map((o) => {
         const on = value === o.value;
         return (
-          <Pressable key={o.value} onPress={() => onChange(o.value)} style={[styles.segItem, on && styles.segActive]}>
+          <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="button" accessibilityState={{ selected: on }}
+            style={(st) => [styles.segItem, smooth, on ? styles.segActive : (st as Interaction).hovered && { backgroundColor: 'rgba(0,0,0,0.05)' }]}>
             <Text style={{ fontWeight: '600', fontSize: 13, color: on ? colors.primary : colors.muted }}>{o.label}</Text>
           </Pressable>
         );

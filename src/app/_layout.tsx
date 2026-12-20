@@ -10,8 +10,8 @@ const PRIVATE_ROUTES = [
   'exam-bank/exam/[id]', 'exam-bank/exam/chat', 'exam-bank/exam/generate',
   'exam-bank/question/[id]', 'exam-bank/question/ai/[id]', 'exam-bank/question/edit/[id]',
   'exam-bank/review/[id]', 'exam-bank/session/[sessionId]', 'exam-bank/submission/[id]', 'exam-bank/submission/form', 'exam-bank/user/[userId]',
-  'account/edit', 'account/password', 'account/verify-email', 'account/devices', 'users/[userId]',
-  'friends', 'account/blocked', 'report',
+  'account/edit', 'account/password', 'account/verify-email', 'account/devices',
+  'account/blocked', 'report',
 ];
 
 function RootStack() {
@@ -25,7 +25,6 @@ function RootStack() {
       <Stack.Protected guard={signedIn} redirectTo="/login">
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="create" options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
-        <Stack.Screen name="posts/[id]" options={screenOptions('Bài viết')} />
         {PRIVATE_ROUTES.map((name) => <Stack.Screen key={name} name={name} />)}
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>

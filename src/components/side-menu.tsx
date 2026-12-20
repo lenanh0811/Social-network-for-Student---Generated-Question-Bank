@@ -1,17 +1,27 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { listFriends } from '@/modules/relationship-privacy/api/client';
+import { Avatar } from '@/components/avatar';
 import { useLoad } from '@/hooks/use-load';
 import { useAuth } from '@/context/auth';
 import { MENU_ITEMS } from '@/constants';
+import { hoverBg, smooth } from '@/components/interaction';
 import { colors } from '@/theme';
 
 export const SIDEBAR_W = 260;
 /** Chỉ trang chủ (bảng tin) có cột bạn bè bên phải; các trang khác dùng không gian đó cho nội dung. */
 export const hasRightSidebar = (path: string) => path === '/' || path.startsWith('/social');
+/**
+ * Các trang ẩn sidebar trái như Facebook: trang cá nhân (ảnh bìa trải hết chiều ngang), trang Bạn bè (có cột điều hướng riêng)
+ * và các trang chính trên navbar (Đóng góp / Trò chơi của sinh viên, Duyệt câu hỏi / Đề thi của giảng viên).
+ */
+const NO_LEFT_SIDEBAR = ['/profile', '/users/', '/friends', '/contribute', '/games', '/review', '/exams'];
+export const hasLeftSidebar = (path: string) => !NO_LEFT_SIDEBAR.some((p) => path.startsWith(p));
+/** Trang `wide` không có sidebar: giới hạn bề rộng để nội dung không kéo dài hết màn hình lớn. */
+export const FULL_PAGE_MAX_W = 1280;
 /** Bề rộng tối đa của cột nội dung: hẹp ở bảng tin, rộng hơn ở các trang chức năng. */
-export const contentMaxWidth = (path: string) => (hasRightSidebar(path) ? 720 : 960);
+export const contentMaxWidth = (path: string) => (hasRightSidebar(path) || path.startsWith('/posts') ? 720 : 960);
 const useItems = () => {
   const { role } = useAuth();
   return MENU_ITEMS.filter((i) => i.href !== '/profile' && (!i.roles || i.roles.includes(role)));
@@ -20,22 +30,15 @@ const roleLabel = (r: string) => (r === 'student' ? 'Sinh viên' : r === 'lectur
 
 export function UserAvatar({ size = 36 }: { size?: number }) {
   const { user } = useAuth();
-  const initials = user.name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase() || '?';
-  return user.avatarUrl ? (
-    <Image source={{ uri: user.avatarUrl }} style={{ width: size, height: size, borderRadius: size / 2 }} />
-  ) : (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: colors.primary, fontWeight: '700', fontSize: size * 0.38 }}>{initials}</Text>
-    </View>
-  );
+  return <Avatar name={user.name} uri={user.avatarUrl} size={size} />;
 }
 
 function Item({ onPress, active, children }: { onPress: () => void; active?: boolean; children: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({
-      flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 999,
-      backgroundColor: active ? '#E7F3FF' : pressed ? '#E4E6EB' : 'transparent',
-    })}>
+    <Pressable onPress={onPress} accessibilityRole="link" accessibilityState={{ selected: !!active }} style={(s) => [
+      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 999 },
+      smooth, active ? { backgroundColor: colors.hoverOnBg } : hoverBg(s, { onBg: true }),
+    ]}>
       {children}
     </Pressable>
   );
@@ -88,7 +91,7 @@ export function BottomNav({ bottomInset }: { bottomInset: number }) {
         const active = path.startsWith(i.href);
         return (
           <Pressable key={i.href} accessibilityLabel={i.label} onPress={() => router.navigate(i.href as never)}
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: 52, borderTopWidth: 3, borderTopColor: active ? colors.primary : 'transparent' }}>
+            style={(s) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', height: 52, borderTopWidth: 3, borderTopColor: active ? colors.primary : 'transparent' }, smooth, hoverBg(s)]}>
             <Ionicons name={i.icon} size={26} color={active ? colors.primary : colors.muted} />
           </Pressable>
         );
@@ -105,7 +108,7 @@ export function ContactsSidebar({ top }: { top: number }) {
     <View style={{ width: SIDEBAR_W, paddingTop: top + 16, paddingHorizontal: 8, paddingBottom: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, marginBottom: 6 }}>
         <Text style={{ fontSize: 17, fontWeight: '600', color: colors.muted }}>Người liên hệ</Text>
-        <Pressable onPress={() => router.push('/friends' as never)} accessibilityLabel="Quản lý bạn bè" hitSlop={8}>
+        <Pressable onPress={() => router.push('/friends' as never)} accessibilityLabel="Quản lý bạn bè" hitSlop={8} style={(s) => [{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }, smooth, hoverBg(s, { onBg: true })]}>
           <Ionicons name="ellipsis-horizontal" size={20} color={colors.muted} />
         </Pressable>
       </View>
@@ -114,19 +117,9 @@ export function ContactsSidebar({ top }: { top: number }) {
         {error ? <Text style={{ color: colors.muted, padding: 8 }}>Không tải được danh sách bạn bè.</Text> : null}
         {!loading && !error && friends.length === 0 ? <Text style={{ color: colors.muted, padding: 8 }}>Chưa có bạn bè nào.</Text> : null}
         {friends.map((f) => {
-          const initials = f.name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase() || '?';
           return (
             <Item key={f.id} onPress={() => router.push(`/users/${f.id}` as never)}>
-              <View>
-                {f.avatarUrl ? (
-                  <Image source={{ uri: f.avatarUrl }} style={{ width: 36, height: 36, borderRadius: 18 }} />
-                ) : (
-                  <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 14 }}>{initials}</Text>
-                  </View>
-                )}
-                {f.online ? <View style={{ position: 'absolute', right: -1, bottom: -1, width: 12, height: 12, borderRadius: 6, backgroundColor: '#31A24C', borderWidth: 2, borderColor: '#F0F2F5' }} /> : null}
-              </View>
+              <Avatar name={f.name} uri={f.avatarUrl} size={36} online={f.online} />
               <Text style={{ flex: 1, fontWeight: '500', fontSize: 15, color: colors.text }} numberOfLines={1}>{f.name}</Text>
             </Item>
           );

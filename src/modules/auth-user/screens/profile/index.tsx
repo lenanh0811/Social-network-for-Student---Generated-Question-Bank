@@ -3,10 +3,12 @@ import { Image, Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { useState } from 'react';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import { PostCard } from '@/modules/social-score/components/post-card';
+import { ComposerCard } from '@/modules/social-score/components/composer-card';
+import { listFriends } from '@/modules/relationship-privacy/api/client';
 import { ActivityIndicator } from 'react-native';
 import { countApprovedQuestions, getCheckIn, getLeaderboard, listReviewableSessions } from '@/modules/exam-bank/api/client';
 import { isMock } from '@/modules/auth-user/api/client';
-import { ProfileHero } from '@/modules/auth-user/components/profile-hero';
+import { PROFILE_W, ProfileHero } from '@/modules/auth-user/components/profile-hero';
 import { ActionRow, InfoRow, Notice } from '@/modules/auth-user/components/auth-ui';
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
@@ -72,9 +74,8 @@ export default function ProfileScreen() {
   );
 
   return (
-    <Screen wide onRefresh={onRefresh} refreshing={refreshing}>
-      <View style={{ width: '100%', maxWidth: 940, alignSelf: 'center', gap: 12 }}>
-        <Hero tab={tab} setTab={setTab} />
+    <Screen wide onRefresh={onRefresh} refreshing={refreshing} hero={<Hero tab={tab} setTab={setTab} />}>
+      <View style={{ width: '100%', maxWidth: PROFILE_W - 32, alignSelf: 'center', gap: 12 }}>
         {user.verified ? null : (
           <Notice tone="info" action={<Button small variant="outline" title="Xác thực ngay" onPress={() => go('/account/verify-email')} />}>
             Email của bạn chưa được xác thực. Hãy xác thực để dùng đầy đủ tính năng.
@@ -87,7 +88,7 @@ export default function ProfileScreen() {
         ) : null}
         {wide && tab === 'posts' ? (
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-            <View style={{ flex: 4, minWidth: 0 }}>{about}</View>
+            <View style={{ flex: 4, minWidth: 0, gap: 12 }}>{about}</View>
             <View style={{ flex: 6, gap: 12, minWidth: 0 }}><MyPosts /></View>
           </View>
         ) : tab === 'posts' ? <MyPosts /> : tab === 'about' ? about : more}
@@ -97,6 +98,15 @@ export default function ProfileScreen() {
 }
 
 function MyPosts() {
+  return (
+    <>
+      <ComposerCard onCreate={() => go('/create')} />
+      <PostList />
+    </>
+  );
+}
+
+function PostList() {
   const [posts, setPosts] = useState<import('@/modules/social-score/api/types').post[]>([]);
   const { loading, error } = useLoad(async () => { const p = await socialApi.getMyPosts(); setPosts(p.posts); return p; });
   return (
@@ -114,13 +124,20 @@ function MyPosts() {
 /** Đầu trang cá nhân của tôi. */
 function Hero({ tab, setTab }: { tab: 'posts' | 'about' | 'more'; setTab: (t: 'posts' | 'about' | 'more') => void }) {
   const { user, role } = useAuth();
+  const friends = useLoad(listFriends);
   return (
     <ProfileHero
       name={user.name} avatarUrl={user.avatarUrl} coverUrl={user.coverUrl}
       subtitle={[role === 'student' ? 'Sinh viên' : role === 'lecturer' ? 'Giảng viên' : 'Quản trị viên', user.faculty, role === 'student' ? user.major : undefined].filter(Boolean).join(' · ')}
       bio={user.bio}
       badge={user.verified ? null : <Badge label="Chưa xác thực" fg={colors.warning} bg={colors.warningSoft} />}
-      action={<Button small icon="create-outline" title="Chỉnh sửa hồ sơ" onPress={() => go('/account/edit')} />}
+      meta={friends.data ? <Text style={{ fontSize: 15, fontWeight: '600', color: colors.muted }}>{friends.data.total} bạn bè</Text> : null}
+      action={(
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Button icon="add" title="Tạo bài viết" onPress={() => go('/create')} />
+          <Button icon="pencil" variant="outline" title="Chỉnh sửa trang cá nhân" onPress={() => go('/account/edit')} />
+        </View>
+      )}
       tabs={[['posts', 'Bài viết'], ['about', 'Giới thiệu'], ['more', 'Tiện ích & tài khoản']] as const}
       tab={tab} setTab={setTab}
     />

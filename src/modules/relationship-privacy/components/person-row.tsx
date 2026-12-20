@@ -1,20 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Avatar } from '@/modules/auth-user/components/auth-ui';
+import { Avatar } from '@/components/avatar';
+import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import type { Person } from '@/modules/relationship-privacy/api/types';
 import { colors } from '@/theme';
 import { go } from '@/utils/navigation';
+import { timeAgo } from '@/utils/time-ago';
 
-export const ago = (iso?: string) => {
-  if (!iso) return '';
-  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (m < 1) return 'vừa xong';
-  if (m < 60) return `${m} phút trước`;
-  if (m < 1440) return `${Math.round(m / 60)} giờ trước`;
-  if (m < 43_200) return `${Math.round(m / 1440)} ngày trước`;
-  return new Date(iso).toLocaleDateString('vi-VN');
-};
+/** Giữ tên cũ cho các chỗ đang dùng; logic nằm ở @/utils/time-ago. */
+export const ago = timeAgo;
 
 /** Một dòng người dùng: avatar + tên + dòng phụ, bấm để mở hồ sơ; `children` là nút thao tác bên phải. */
 export function PersonRow({ person, subtitle, children, last }: {
@@ -24,16 +19,20 @@ export function PersonRow({ person, subtitle, children, last }: {
     <View style={[s.row, !last && s.divider]}>
       <Pressable
         onPress={() => go(`/users/${person.id}`)}
-        style={({ pressed }) => [s.main, pressed && { opacity: 0.6 }]}
-        accessibilityRole="button"
+        style={(st) => [s.main, smooth, hoverBg(st)]}
+        accessibilityRole="link"
         accessibilityLabel={`Xem hồ sơ ${person.name}`}
       >
-        <Avatar name={person.name} size={44} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={s.name} numberOfLines={1}>{person.name}</Text>
-          {subtitle ? <Text style={s.sub} numberOfLines={1}>{subtitle}</Text> : null}
-        </View>
-        {children ? null : <Ionicons name="chevron-forward" size={18} color={colors.muted} />}
+        {(st) => (
+          <>
+            <Avatar name={person.name} uri={person.avatarUrl} size={56} online={person.online} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[s.name, (st as Interaction).hovered && { textDecorationLine: 'underline' }]} numberOfLines={1}>{person.name}</Text>
+              {subtitle ? <Text style={s.sub} numberOfLines={1}>{subtitle}</Text> : null}
+            </View>
+            {children ? null : <Ionicons name="chevron-forward" size={18} color={colors.muted} />}
+          </>
+        )}
       </Pressable>
       {children ? <View style={s.actions}>{children}</View> : null}
     </View>
@@ -46,10 +45,10 @@ export const describe = (p: Person, verb?: string) =>
     .filter(Boolean).join(' · ');
 
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, flexWrap: 'wrap' },
-  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  main: { flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  name: { fontSize: 15, fontWeight: '600', color: colors.text },
-  sub: { fontSize: 12, color: colors.muted },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4, flexWrap: 'wrap' },
+  divider: {},
+  main: { flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 999 },
+  name: { fontSize: 17, fontWeight: '600', color: colors.text },
+  sub: { fontSize: 13, color: colors.muted },
   actions: { flexDirection: 'row', gap: 8, marginLeft: 'auto' },
 });

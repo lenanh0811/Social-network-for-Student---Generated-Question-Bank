@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/context/auth";
 import { NotificationProvider } from "@/context/notifications";
 import { NotificationPopover } from "@/components/notification-popover";
-import { BottomNav, ContactsSidebar, Sidebar, hasRightSidebar } from "@/components/side-menu";
+import { BottomNav, ContactsSidebar, Sidebar, hasLeftSidebar, hasRightSidebar } from "@/components/side-menu";
 import { AccountMenu, TopBar, type MenuKind, WIDE_BREAKPOINT, useTopBarHeight } from "@/components/top-bar";
 import { useState } from "react";
 import { colors } from "@/theme";
@@ -28,10 +28,11 @@ export default function TabsLayout() {
     <NotificationProvider>
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
           <View style={{ flex: 1, flexDirection: "row" }}>
-            {wide ? <Sidebar top={barH} /> : null}
+            {wide && hasLeftSidebar(path) ? <Sidebar top={barH} /> : null}
             <View style={{ flex: 1 }}>
           <Tabs
             tabBar={() => null}
+            backBehavior="history"
             screenOptions={{ sceneStyle: { backgroundColor: "transparent" } }}
           >
             <Tabs.Screen name="index" options={{ href: null }} />
@@ -67,6 +68,11 @@ export default function TabsLayout() {
               }}
             />
             <Tabs.Screen name="profile" options={page("Cá nhân")} />
+            {/* Trang con của mạng xã hội: nằm trong (tabs) để giữ navbar + sidebar như Facebook (URL không đổi).
+                KHÔNG đặt href: null cho các route này: expo-router sẽ không tạo được tab và đẩy người dùng về /social. */}
+            <Tabs.Screen name="friends" options={page("Bạn bè")} />
+            <Tabs.Screen name="users/[userId]" options={page("Trang cá nhân")} />
+            <Tabs.Screen name="posts/[id]" options={page("Bài viết")} />
           </Tabs>
             </View>
             {wide && hasRightSidebar(path) ? <ContactsSidebar top={barH} /> : null}

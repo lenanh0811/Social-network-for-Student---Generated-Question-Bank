@@ -1,5 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import {
   acceptFriendRequest, block, cancelFriendRequest, declineFriendRequest, follow, getRelationship, sendFriendRequest, unblock, unfollow, unfriend,
@@ -7,29 +8,31 @@ import {
 import type { Relationship } from '@/modules/relationship-privacy/api/types';
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, glass, hoverOf } from '@/theme';
 import type { Role } from '@/types';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import { go } from '@/utils/navigation';
-import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
 
 type Confirm = 'unfriend' | 'block' | null;
 
 /**
- * Thống kê + nút kết bạn / theo dõi / chặn / báo cáo trên hồ sơ người khác.
- * Kết bạn chỉ hiện với người cùng vai trò (luật của server).
+ * Trạng thái + thao tác kết bạn / theo dõi / chặn với một người (dùng trên trang cá nhân của người đó).
+ * Kết bạn chỉ có với người cùng vai trò (luật của server).
+ * Trả về các phần để trang tự đặt đúng chỗ kiểu Facebook: `meta` dưới tên, `actions` cạnh tên, `notices` dưới đầu trang.
  */
-export function RelationshipPanel({ userId, name, role }: { userId: string; name: string; role: Role }) {
+export function useRelationship({ userId, name, role }: { userId: string; name: string; role: Role }) {
   const { user } = useAuth();
   const { data: rel, error, reload, setData } = useLoad(() => getRelationship(userId), [userId]);
   const [busy, setBusy] = useState<string>();
   const [confirm, setConfirm] = useState<Confirm>(null);
+  const [menu, setMenu] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string }>();
 
-  if (userId === user.id) return null;
+  if (userId === user.id) return { meta: null, actions: null, notices: null };
   const sameRole = role === user.role;
   const patch = (p: Partial<Relationship> | ((r: Relationship) => Partial<Relationship>)) =>
     setData((r) => (r ? { ...r, ...(typeof p === 'function' ? p(r) : p) } : r));
@@ -50,7 +53,7 @@ export function RelationshipPanel({ userId, name, role }: { userId: string; name
     }
   };
 
-  const actions = {
+  const a = {
     request: () => run('friend', async () => {
       const next = await sendFriendRequest(userId);
       patch((r) => ({ friend: next, counts: next === 'friends' ? counts(r, 'friends', 1) : r.counts }));
@@ -86,26 +89,64 @@ export function RelationshipPanel({ userId, name, role }: { userId: string; name
     }, `Đã bỏ chặn ${name}.`),
   };
 
-  if (!rel) return error ? <Notice action={<Button small variant="outline" title="Thử lại" onPress={reload} />}>{error}</Notice> : <Loading />;
+  const meta = rel ? (
+    <Text style={s.meta}>
+      {rel.counts.friends} bạn bè · {rel.counts.followers} người theo dõi · Đang theo dõi {rel.counts.following}
+      {rel.followedBy && !rel.blocked ? ` · ${name} theo dõi bạn` : ''}
+    </Text>
+  ) : null;
 
-  return (
+  const actions = !rel || rel.blocked ? (
+    rel?.blocked ? <Button title="Bỏ chặn" variant="outline" icon="lock-open-outline" loading={busy === 'block'} onPress={a.unblock} /> : null
+  ) : (
+    <View style={s.actions}>
+      {!sameRole ? null : rel.friend === 'none' ? (
+        <Button title="Thêm bạn bè" icon="person-add" loading={busy === 'friend'} onPress={a.request} />
+      ) : rel.friend === 'outgoing' ? (
+        <Button title="Huỷ lời mời" icon="person-remove" variant="soft" loading={busy === 'friend'} onPress={a.cancel} />
+      ) : rel.friend === 'incoming' ? (
+        <>
+          <Button title="Xác nhận" icon="person-add" loading={busy === 'friend'} onPress={a.accept} />
+          <Button title="Xoá lời mời" variant="outline" loading={busy === 'decline'} onPress={a.decline} />
+        </>
+      ) : (
+        <Button title="Bạn bè" icon="people" variant="outline" onPress={() => setConfirm('unfriend')} />
+      )}
+      <Button
+        title={rel.following ? 'Đang theo dõi' : rel.followedBy ? 'Theo dõi lại' : 'Theo dõi'}
+        icon={rel.following ? 'checkmark' : 'add'}
+        // Nút chính là "Thêm bạn bè" khi có thể kết bạn; còn lại "Theo dõi" là nút chính.
+        variant={rel.following || (sameRole && rel.friend !== 'friends') ? 'outline' : 'primary'}
+        loading={busy === 'follow'} onPress={a.follow}
+      />
+      <View>
+        <Pressable
+          onPress={() => setMenu((m) => !m)} accessibilityRole="button" accessibilityLabel="Thao tác khác"
+          style={(st) => [s.more, smooth, { backgroundColor: menu ? colors.primarySoft : (st as Interaction).hovered ? hoverOf[colors.secondary] : colors.secondary }]}
+        >
+          <Ionicons name="ellipsis-horizontal" size={20} color={menu ? colors.primary : colors.text} />
+        </Pressable>
+        {menu ? (
+          <View style={s.menu}>
+            <MenuItem icon="ban-outline" label={`Chặn ${name}`} onPress={() => { setMenu(false); setConfirm('block'); }} />
+            <MenuItem
+              icon="flag-outline" label="Báo cáo trang cá nhân"
+              onPress={() => { setMenu(false); go(`/report?targetType=USER&targetId=${encodeURIComponent(userId)}&name=${encodeURIComponent(name)}`); }}
+            />
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+
+  const notices = (
     <>
-      <Card style={{ paddingVertical: 14 }}>
-        <View style={s.stats}>
-          <Stat value={rel.counts.friends} label="Bạn bè" />
-          <Stat value={rel.counts.followers} label="Người theo dõi" />
-          <Stat value={rel.counts.following} label="Đang theo dõi" />
-        </View>
-        {rel.followedBy && !rel.blocked ? <Muted style={{ textAlign: 'center', fontSize: 13 }}>{name} đang theo dõi bạn</Muted> : null}
-      </Card>
-
+      {!rel && error ? <Notice action={<Button small variant="outline" title="Thử lại" onPress={reload} />}>{error}</Notice> : null}
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
-
-      {rel.blocked ? (
+      {rel?.blocked ? (
         <Card>
           <Text style={s.title}>Bạn đã chặn {name}</Text>
           <Muted>Hai người không thể kết bạn hay theo dõi nhau cho tới khi bạn bỏ chặn.</Muted>
-          <Button title="Bỏ chặn" variant="outline" icon="lock-open-outline" loading={busy === 'block'} onPress={actions.unblock} />
         </Card>
       ) : confirm ? (
         <Card>
@@ -115,67 +156,42 @@ export function RelationshipPanel({ userId, name, role }: { userId: string; name
               ? 'Hệ thống sẽ huỷ kết bạn và theo dõi giữa hai người. Người này không thể tìm thấy hay tương tác với bạn. Bạn có thể bỏ chặn sau.'
               : 'Hai người sẽ không còn là bạn bè. Việc theo dõi vẫn giữ nguyên.'}
           </Muted>
-          <Row style={{ flexWrap: 'wrap' }}>
+          <Row>
             <Button
               title={confirm === 'block' ? 'Chặn' : 'Huỷ kết bạn'} variant="danger" small
-              loading={busy === 'block' || busy === 'friend'} onPress={confirm === 'block' ? actions.block : actions.unfriend}
+              loading={busy === 'block' || busy === 'friend'} onPress={confirm === 'block' ? a.block : a.unfriend}
             />
             <Button title="Thôi" variant="outline" small onPress={() => setConfirm(null)} />
           </Row>
         </Card>
-      ) : (
-        <Card>
-          <Row style={{ flexWrap: 'wrap' }}>
-            {!sameRole ? null : rel.friend === 'none' ? (
-              <Button title="Kết bạn" icon="person-add-outline" small loading={busy === 'friend'} onPress={actions.request} />
-            ) : rel.friend === 'outgoing' ? (
-              <Button title="Rút lời mời" icon="close-outline" small variant="soft" loading={busy === 'friend'} onPress={actions.cancel} />
-            ) : rel.friend === 'incoming' ? (
-              <>
-                <Button title="Chấp nhận" icon="checkmark" small variant="success" loading={busy === 'friend'} onPress={actions.accept} />
-                <Button title="Từ chối" small variant="outline" loading={busy === 'decline'} onPress={actions.decline} />
-              </>
-            ) : (
-              <Button title="Bạn bè" icon="people" small variant="soft" onPress={() => setConfirm('unfriend')} />
-            )}
-            <Button
-              title={rel.following ? 'Đang theo dõi' : rel.followedBy ? 'Theo dõi lại' : 'Theo dõi'}
-              icon={rel.following ? 'checkmark-circle' : 'add-circle-outline'}
-              small variant={rel.following ? 'outline' : sameRole && rel.friend === 'none' ? 'outline' : 'primary'}
-              loading={busy === 'follow'} onPress={actions.follow}
-            />
-          </Row>
-          {rel.friend === 'incoming' ? <Muted style={{ fontSize: 13 }}>{name} đã gửi cho bạn lời mời kết bạn.</Muted> : null}
-          {rel.friend === 'outgoing' ? <Muted style={{ fontSize: 13 }}>Đang chờ {name} chấp nhận.</Muted> : null}
-          {!sameRole ? <Muted style={{ fontSize: 13 }}>Chỉ kết bạn được với người cùng vai trò (sinh viên – sinh viên, giảng viên – giảng viên). Bạn vẫn có thể theo dõi.</Muted> : null}
-          <View style={s.divider} />
-          <Row style={{ flexWrap: 'wrap' }}>
-            <Button title="Chặn" icon="ban-outline" small variant="outline" onPress={() => setConfirm('block')} />
-            <Button
-              title="Báo cáo" icon="flag-outline" small variant="outline"
-              onPress={() => go(`/report?targetType=USER&targetId=${encodeURIComponent(userId)}&name=${encodeURIComponent(name)}`)}
-            />
-          </Row>
-        </Card>
-      )}
+      ) : rel?.friend === 'incoming' ? (
+        <Notice tone="info">{name} đã gửi cho bạn lời mời kết bạn.</Notice>
+      ) : rel && !sameRole ? (
+        <Muted style={{ fontSize: 13, paddingHorizontal: 4 }}>Chỉ kết bạn được với người cùng vai trò (sinh viên – sinh viên, giảng viên – giảng viên). Bạn vẫn có thể theo dõi.</Muted>
+      ) : null}
     </>
   );
+
+  return { meta, actions, notices };
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+function MenuItem({ icon, label, onPress }: { icon: 'ban-outline' | 'flag-outline'; label: string; onPress: () => void }) {
   return (
-    <View style={s.stat} accessible accessibilityLabel={`${value} ${label}`}>
-      <Text style={s.statValue}>{value}</Text>
-      <Text style={s.statLabel}>{label}</Text>
-    </View>
+    <Pressable onPress={onPress} accessibilityRole="menuitem" style={(st) => [s.menuItem, smooth, hoverBg(st)]}>
+      <Ionicons name={icon} size={20} color={colors.text} />
+      <Text style={{ fontSize: 15, fontWeight: '500', color: colors.text }} numberOfLines={1}>{label}</Text>
+    </Pressable>
   );
 }
 
 const s = StyleSheet.create({
-  stats: { flexDirection: 'row', justifyContent: 'space-around' },
-  stat: { alignItems: 'center', gap: 2, flex: 1 },
-  statValue: { fontSize: 20, fontWeight: '600', color: colors.text },
-  statLabel: { fontSize: 12, color: colors.muted },
+  meta: { fontSize: 15, fontWeight: '600', color: colors.muted },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+  more: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  menu: {
+    position: 'absolute', top: 46, right: 0, zIndex: 40, width: 260, backgroundColor: '#fff', borderRadius: 8, padding: 8,
+    ...glass.shadow, shadowOpacity: 0.2, shadowRadius: 12, elevation: 8,
+  },
+  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 999 },
   title: { fontSize: 16, fontWeight: '600', color: colors.text },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
 });

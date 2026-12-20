@@ -6,8 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BRAND, MENU_ITEMS } from '@/constants';
 import { useAuth } from '@/context/auth';
 import { useNotifications } from '@/context/notifications';
-import { colors, glass } from '@/theme';
-import { SIDEBAR_W, UserAvatar, contentMaxWidth, hasRightSidebar } from './side-menu';
+import { hoverBg, smooth, type Interaction } from '@/components/interaction';
+import { colors, glass, hoverOf } from '@/theme';
+import { SIDEBAR_W, UserAvatar, contentMaxWidth, hasLeftSidebar, hasRightSidebar } from './side-menu';
 
 export const WIDE_BREAKPOINT = 900;
 export const useTopBarHeight = () => { const { top } = useSafeAreaInsets(); return (Platform.OS === 'web' ? 0 : top) + 56; };
@@ -20,15 +21,38 @@ export const Logo = () => (
   </Pressable>
 );
 
-const circle = (on?: boolean) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: on ? colors.primarySoft : '#E4E6EB' });
+/** Nút tròn bên phải navbar (menu, tin nhắn, thông báo): xám, đậm hơn khi rê chuột, xanh nhạt khi đang mở. */
+const circle = (on?: boolean) => (s: Interaction) => [
+  { width: 40, height: 40, borderRadius: 20, alignItems: 'center' as const, justifyContent: 'center' as const },
+  smooth,
+  { backgroundColor: on ? colors.primarySoft : s.pressed ? '#CED0D4' : s.hovered ? hoverOf[colors.secondary] : colors.secondary },
+];
 
 /** Một tab ở giữa navbar: icon lớn, gạch chân xanh khi đang chọn. */
 function CenterTab({ icon, activeIcon, label, href, active }: { icon: any; activeIcon: any; label: string; href: string; active: boolean }) {
   return (
-    <Pressable onPress={() => router.navigate(href as never)} accessibilityLabel={label}
-      style={({ pressed }) => ({ flex: 1, height: 56, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: active ? colors.primary : 'transparent', opacity: pressed ? 0.7 : 1 })}>
-      <Ionicons name={active ? activeIcon : icon} size={27} color={active ? colors.primary : colors.muted} />
-    </Pressable>
+    // Khung ngoài giữ gạch chân xanh; khung trong là ô xám bo góc hiện khi rê chuột (như Facebook).
+    <View style={{ flex: 1, height: 56, paddingTop: 4, paddingBottom: 1, borderBottomWidth: 3, borderBottomColor: active ? colors.primary : 'transparent' }}>
+      <Pressable onPress={() => router.navigate(href as never)} accessibilityLabel={label} accessibilityRole="tab" accessibilityState={{ selected: active }}
+        style={(s) => [{ flex: 1, marginHorizontal: 4, borderRadius: 999, alignItems: 'center', justifyContent: 'center' }, smooth, active ? null : hoverBg(s)]}>
+        {(s) => (
+          <>
+            <Ionicons name={active ? activeIcon : icon} size={27} color={active ? colors.primary : colors.muted} />
+            {(s as Interaction).hovered ? <Tooltip label={label} /> : null}
+          </>
+        )}
+      </Pressable>
+    </View>
+  );
+}
+
+/** Nhãn nhỏ nền tối hiện dưới icon khi rê chuột (chỉ web). */
+function Tooltip({ label }: { label: string }) {
+  if (Platform.OS !== 'web') return null;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 54, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.8)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, zIndex: 20 }}>
+      <Text style={{ color: '#fff', fontSize: 13, fontWeight: '500' }} numberOfLines={1}>{label}</Text>
+    </View>
   );
 }
 
@@ -46,9 +70,11 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
   const { role } = useAuth();
   const h = (Platform.OS === 'web' ? 0 : insets.top) + 56;
   // Cụm tab thẳng hàng với cột nội dung: cùng mép trái, cùng độ rộng (tối đa 720px như <Screen>), nhưng không đè lên nhóm nút bên phải.
-  const areaW = width - SIDEBAR_W * (hasRightSidebar(path) ? 2 : 1); // trang chủ: hai sidebar bằng nhau; trang khác: chỉ sidebar trái
-  const colW = Math.min(contentMaxWidth(path), areaW - 32);
-  const colLeft = SIDEBAR_W + (areaW - colW) / 2;
+  // Bảng tin: hai sidebar; trang chức năng: chỉ sidebar trái; trang cá nhân: không sidebar (cụm tab căn giữa màn hình).
+  const leftW = hasLeftSidebar(path) ? SIDEBAR_W : 0;
+  const areaW = width - leftW - (hasRightSidebar(path) ? SIDEBAR_W : 0);
+  const colW = Math.min(hasLeftSidebar(path) ? contentMaxWidth(path) : 720, areaW - 32);
+  const colLeft = Math.max(SIDEBAR_W, leftW + (areaW - colW) / 2); // không đè lên logo + ô tìm kiếm
   const tabsLeft = colLeft;
   const tabsWidth = Math.max(260, Math.min(colW, width - 232 - colLeft));
   const tabs = [
@@ -85,14 +111,14 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
 
         <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flexShrink: 0 }, wide && { width: 220, flexGrow: 0 }]}>
           {wide ? (
-            <Pressable onPress={() => { setOpen(false); setMenu(menu === 'apps' ? null : 'apps'); }} accessibilityLabel="Menu" style={circle(menu === 'apps')}>
+            <Pressable onPress={() => { setOpen(false); setMenu(menu === 'apps' ? null : 'apps'); }} accessibilityLabel="Menu" style={circle(menu === 'apps') as never}>
               <Ionicons name="apps" size={22} color={menu === 'apps' ? colors.primary : colors.text} />
             </Pressable>
           ) : null}
-          <Pressable onPress={() => { setMenu(null); router.navigate('/messages' as never); }} accessibilityLabel="Tin nhắn" style={circle(path.startsWith('/messages'))}>
+          <Pressable onPress={() => { setMenu(null); router.navigate('/messages' as never); }} accessibilityLabel="Tin nhắn" style={circle(path.startsWith('/messages')) as never}>
             <Ionicons name="chatbubble-ellipses" size={20} color={path.startsWith('/messages') ? colors.primary : colors.text} />
           </Pressable>
-          <Pressable onPress={() => { setMenu(null); setOpen(!open); }} accessibilityLabel="Thông báo" style={circle(open)}>
+          <Pressable onPress={() => { setMenu(null); setOpen(!open); }} accessibilityLabel="Thông báo" style={circle(open) as never}>
             <Ionicons name={open ? 'notifications' : 'notifications'} size={20} color={open ? colors.primary : colors.text} />
             {unread > 0 ? (
               <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#E41E3F', alignItems: 'center', justifyContent: 'center' }}>
@@ -100,7 +126,7 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
               </View>
             ) : null}
           </Pressable>
-          <Pressable onPress={() => { setOpen(false); setMenu(menu === 'account' ? null : 'account'); }} accessibilityLabel="Tài khoản">
+          <Pressable onPress={() => { setOpen(false); setMenu(menu === 'account' ? null : 'account'); }} accessibilityLabel="Tài khoản" style={(s) => [{ borderRadius: 20 }, smooth, { opacity: (s as Interaction).hovered ? 0.85 : 1 }]}>
             <UserAvatar size={40} />
             <View style={{ position: 'absolute', right: -2, bottom: -2, width: 16, height: 16, borderRadius: 8, backgroundColor: '#E4E6EB', borderWidth: 1, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="chevron-down" size={11} color={colors.text} />
@@ -119,7 +145,7 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
 
 function MenuRow({ icon, label, onPress }: { icon: any; label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 999, backgroundColor: pressed ? '#F0F2F5' : 'transparent' })}>
+    <Pressable onPress={onPress} accessibilityRole="menuitem" style={(s) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 999 }, smooth, hoverBg(s)]}>
       <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4E6EB', alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name={icon} size={20} color={colors.text} />
       </View>
@@ -148,7 +174,7 @@ export function AccountMenu({ menu, onClose, top }: { menu: MenuKind; onClose: (
           </>
         ) : (
           <>
-        <Pressable onPress={() => go('/profile')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 999, backgroundColor: pressed ? '#F0F2F5' : 'transparent' })}>
+        <Pressable onPress={() => go('/profile')} style={(s) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 999 }, smooth, hoverBg(s)]}>
           <UserAvatar size={40} />
           <Text style={{ flex: 1, fontSize: 17, fontWeight: '600', color: colors.text }} numberOfLines={1}>{user.name}</Text>
         </Pressable>

@@ -44,9 +44,8 @@ export default function LoginScreen() {
   return (
     <AuthShell
       title="Đăng nhập"
-      subtitle="Chào mừng bạn quay lại! Đăng nhập để tiếp tục học cùng bạn bè."
       footer={canSelfRegister
-        ? <Row><Muted style={{ fontSize: 14 }}>Chưa có tài khoản?</Muted><TextLink title="Đăng ký ngay" onPress={() => router.push('/register')} /></Row>
+        ? <Button title="Tạo tài khoản mới" variant="success" onPress={() => router.push('/register')} />
         : <Muted style={{ fontSize: 14, textAlign: 'center' }}>Tài khoản do nhà trường cấp. Liên hệ phòng đào tạo nếu bạn chưa có tài khoản.</Muted>}
     >
       {params.verified ? <Notice tone="success">Xác thực email thành công. Hãy đăng nhập để bắt đầu.</Notice> : null}
@@ -66,7 +65,7 @@ export default function LoginScreen() {
         label="Mật khẩu" value={password} onChangeText={setPassword} error={errors.password}
         placeholder="••••••••" autoComplete="current-password" textContentType="password" onSubmitEditing={submit} returnKeyType="go"
       />
-      <Button title="Đăng nhập" icon="log-in-outline" onPress={submit} loading={loading} />
+      <Button title="Đăng nhập" large onPress={submit} loading={loading} />
       {isMock ? (
         <View style={{ gap: 8, marginTop: 4 }}>
           <Muted>Chế độ demo (chưa nối backend) — chọn tài khoản mẫu:</Muted>
