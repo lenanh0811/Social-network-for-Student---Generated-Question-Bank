@@ -1,40 +1,50 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRef, useState, type ComponentProps, type ComponentRef, type ReactNode } from 'react';
 import {
-  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps,
+  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps,
 } from 'react-native';
 import { BRAND } from '@/constants';
+import { Avatar as SharedAvatar } from '@/components/avatar';
+import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import { colors, radius, space } from '@/theme';
 import { Field } from '@/components/field';
-import { Glass } from '@/components/glass';
 import { GlassBackdrop } from '@/components/glass-backdrop';
 import { Muted } from '@/components/muted';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** Khung chung của các màn đăng nhập / đăng ký / xác thực: logo + thẻ kính ở giữa màn hình. */
+/**
+ * Khung chung của các màn đăng nhập / đăng ký / xác thực, bố cục như trang đăng nhập Facebook:
+ * màn rộng = thương hiệu bên trái, thẻ form bên phải; màn hẹp = xếp dọc, căn giữa.
+ */
 export function AuthShell({ title, subtitle, children, footer }: {
   title: string; subtitle?: string; children: ReactNode; footer?: ReactNode;
 }) {
+  const wide = useWindowDimensions().width >= 900;
   return (
     <GlassBackdrop>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
-          <View style={s.col}>
-            <View style={s.brand}>
-              <LinearGradient colors={[colors.primary, colors.primaryDark]} style={s.logo}>
-                <Text style={{ color: '#fff', fontWeight: '600', fontSize: 30 }}>{BRAND.initial}</Text>
-              </LinearGradient>
-              <Text style={s.brandText}>{BRAND.first}<Text style={{ color: colors.primary }}>{BRAND.second}</Text></Text>
-              <Muted>Mạng xã hội học tập cho sinh viên</Muted>
+          <View style={[s.split, wide && s.splitWide]}>
+            <View style={[s.brand, wide && s.brandWide]}>
+              <Text style={[s.wordmark, wide && { fontSize: 60, textAlign: 'left' }]} accessibilityRole="header">{BRAND.first}{BRAND.second}</Text>
+              <Text style={[s.tagline, wide && { fontSize: 26, lineHeight: 32, textAlign: 'left' }]}>
+                {BRAND.first}{BRAND.second} giúp bạn kết nối với bạn học, chia sẻ kiến thức và cùng nhau ôn thi.
+              </Text>
             </View>
-            <Glass strong style={s.card}>
-              <Text style={s.title}>{title}</Text>
-              {subtitle ? <Muted style={{ fontSize: 14, marginTop: -4 }}>{subtitle}</Muted> : null}
-              {children}
-            </Glass>
-            {footer ? <View style={{ alignItems: 'center', gap: space.sm }}>{footer}</View> : null}
+            <View style={s.col}>
+              <View style={s.card}>
+                <Text style={s.title}>{title}</Text>
+                {subtitle ? <Muted style={{ fontSize: 15, marginTop: -6 }}>{subtitle}</Muted> : null}
+                {children}
+                {footer ? (
+                  <>
+                    <View style={s.rule} />
+                    <View style={{ alignItems: 'center', gap: space.sm }}>{footer}</View>
+                  </>
+                ) : null}
+              </View>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -92,7 +102,9 @@ export function Notice({ tone = 'danger', icon, children, action }: {
 }
 
 export const TextLink = ({ title, onPress }: { title: string; onPress: () => void }) => (
-  <Pressable onPress={onPress} hitSlop={6}><Text style={{ color: colors.primary, fontWeight: '600' }}>{title}</Text></Pressable>
+  <Pressable onPress={onPress} hitSlop={6} accessibilityRole="link">
+    {(st) => <Text style={{ color: colors.primary, fontWeight: '600', textDecorationLine: (st as Interaction).hovered ? 'underline' : 'none' }}>{title}</Text>}
+  </Pressable>
 );
 
 /** Ô nhập mã 6 số: một TextInput ẩn phủ lên 6 ô hiển thị (dán mã/OTP tự động vẫn hoạt động). */
@@ -126,14 +138,9 @@ export function CodeInput({ value, onChange, error, length = 6 }: {
   );
 }
 
-/** Ảnh đại diện: ảnh nếu có, không thì chữ cái đầu tên. */
-export function Avatar({ name, size = 72 }: { name: string; size?: number }) {
-  const initials = name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase() || '?';
-  return (
-    <LinearGradient colors={[colors.primary, colors.primaryDark]} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.85)' }}>
-      <Text style={{ color: '#fff', fontWeight: '600', fontSize: size * 0.36 }}>{initials}</Text>
-    </LinearGradient>
-  );
+/** Ảnh đại diện: dùng thành phần chung để mọi trang hiển thị giống nhau. */
+export function Avatar({ name, uri, size = 72 }: { name: string; uri?: string; size?: number }) {
+  return <SharedAvatar name={name} uri={uri} size={size} />;
 }
 
 /** Dòng thông tin trong hồ sơ. */
@@ -153,7 +160,7 @@ export function ActionRow({ icon, label, onPress, danger, last }: {
 }) {
   const fg = danger ? colors.danger : colors.text;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [s.action, !last && s.divider, pressed && { opacity: 0.6 }]} accessibilityRole="button">
+    <Pressable onPress={onPress} style={(st) => [s.action, !last && s.divider, smooth, hoverBg(st)]} accessibilityRole="button">
       <Ionicons name={icon} size={22} color={danger ? colors.danger : colors.primary} />
       <Text style={{ flex: 1, fontWeight: '600', fontSize: 15, color: fg }}>{label}</Text>
       {danger ? null : <Ionicons name="chevron-forward" size={18} color={colors.muted} />}
@@ -163,18 +170,25 @@ export function ActionRow({ icon, label, onPress, danger, last }: {
 
 const s = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: 'center', padding: space.lg, paddingVertical: 48 },
-  col: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: space.lg },
-  brand: { alignItems: 'center', gap: 6 },
-  logo: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)' },
-  brandText: { fontSize: 28, fontWeight: '600', color: colors.text, letterSpacing: -0.5 },
-  card: { borderRadius: 16, padding: space.xl, gap: space.md },
-  title: { fontSize: 24, fontWeight: '600', color: colors.text, letterSpacing: -0.4 },
+  split: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: space.xl },
+  splitWide: { maxWidth: 980, flexDirection: 'row', alignItems: 'center', gap: 64 },
+  brand: { alignItems: 'center', gap: 8 },
+  brandWide: { flex: 1, alignItems: 'flex-start', paddingBottom: 80 },
+  wordmark: { fontSize: 44, fontWeight: '800', color: colors.primary, letterSpacing: -1.5, textAlign: 'center' },
+  tagline: { fontSize: 17, lineHeight: 23, color: colors.text, textAlign: 'center', maxWidth: 500 },
+  col: { width: '100%', maxWidth: 420 },
+  card: {
+    backgroundColor: '#fff', borderRadius: radius.lg, padding: space.lg, paddingTop: 20, gap: space.md,
+    shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4,
+  },
+  title: { fontSize: 22, fontWeight: '700', color: colors.text },
+  rule: { height: 1, backgroundColor: colors.hoverOnBg, marginVertical: 4 },
   eye: { position: 'absolute', right: 18, top: 37 },
   notice: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: radius.lg, alignItems: 'flex-start' },
   codeRow: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-  codeBox: { width: 46, height: 56, borderRadius: 28, borderWidth: 1, borderColor: '#CED0D4', backgroundColor: '#F5F6F7', alignItems: 'center', justifyContent: 'center' },
+  codeBox: { width: 46, height: 56, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   codeText: { fontSize: 24, fontWeight: '600', color: colors.text },
   info: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, marginHorizontal: -12, borderRadius: 999 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(0,0,0,0.12)' },
 });
