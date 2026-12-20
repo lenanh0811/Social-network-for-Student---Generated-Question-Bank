@@ -89,7 +89,10 @@ export function toPost(value: raw_post | unknown, actor?: unknown): post {
     sessionId: rawPost.session_id === undefined ? undefined : String(rawPost.session_id),
     isEdited: rawPost.is_edited === undefined ? undefined : asBoolean(rawPost.is_edited),
     isOwner: rawPost.is_owner === undefined ? undefined : asBoolean(rawPost.is_owner),
-    reactionCount: asNumber(counts.LIKE ?? rawPost.react_count ?? rawPost.like_count),
+    reactionCount: Object.keys(counts).length
+      ? (['LIKE', 'LOVE', 'WOW'] as const).reduce((sum, t) => sum + asNumber(counts[t] ?? 0), 0)
+      : asNumber(rawPost.react_count ?? rawPost.like_count),
+    reactionCounts: Object.fromEntries((['LIKE', 'LOVE', 'WOW'] as const).filter((t) => counts[t] !== undefined).map((t) => [t, asNumber(counts[t])])),
     commentCount: asNumber(rawPost.comment_count),
     myReaction: reaction === 'LIKE' || reaction === 'LOVE' || reaction === 'WOW' ? reaction : 'NONE',
   };

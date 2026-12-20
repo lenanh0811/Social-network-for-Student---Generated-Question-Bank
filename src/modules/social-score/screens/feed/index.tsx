@@ -1,23 +1,20 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Empty } from '@/components/empty';
 import { ErrorBox } from '@/components/error-box';
 import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
-import { useAuth } from '@/context/auth';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
-import { Avatar } from '@/modules/social-score/components/avatar';
+import { ComposerCard } from '@/modules/social-score/components/composer-card';
 import { PostCard } from '@/modules/social-score/components/post-card';
 import { colors } from '@/theme';
 
 /** Bảng tin: khung đăng bài, danh sách bài viết (GET /activity-feeds), kéo để làm mới, tải thêm theo con trỏ. */
 export function FeedScreen({ onOpenPost, onCreatePost }: { onOpenPost: (post: post) => void; onCreatePost: () => void }) {
-  const { user } = useAuth();
   const [posts, setPosts] = useState<post[]>([]);
   const [after, setAfter] = useState<string>();
   const [hasNext, setHasNext] = useState(false);
@@ -65,15 +62,7 @@ export function FeedScreen({ onOpenPost, onCreatePost }: { onOpenPost: (post: po
 
   return (
     <Screen onRefresh={() => { setRefreshing(true); void loadFirstPage(); }} refreshing={refreshing}>
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Avatar user={{ id: user.id, name: user.name, avatarUrl: user.avatarUrl }} size={44} />
-        <Pressable onPress={onCreatePost} style={({ pressed }) => ({ flex: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.bg, opacity: pressed ? 0.7 : 1 })}>
-          <Text style={{ color: colors.muted, fontSize: 15 }}>Bạn muốn chia sẻ điều gì?</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Đăng ảnh hoặc video" onPress={onCreatePost} hitSlop={8}>
-          <Ionicons name="image-outline" size={26} color={colors.primary} />
-        </Pressable>
-      </Card>
+      <ComposerCard onCreate={onCreatePost} />
 
       {loading ? <Loading /> : error && posts.length === 0 ? (
         <ErrorBox message={error} onRetry={() => { setLoading(true); void loadFirstPage(); }} />

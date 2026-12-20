@@ -1,25 +1,8 @@
-import { View, Text, Image, StyleSheet } from "react-native";
-import { colors } from "@/theme";
+import { Avatar as SharedAvatar } from "@/components/avatar";
 
-type Props = { name: string; uri?: string | null; size?: number };
+type Props = { name: string; uri?: string | null; size?: number; online?: boolean };
 
-export function Avatar({ name, uri, size = 48 }: Props) {
-  const box = { width: size, height: size, borderRadius: size / 2 };
-  if (uri) return <Image source={{ uri }} style={box} />;
-  return (
-    <View style={[styles.fallback, box]}>
-      <Text style={[styles.letter, { fontSize: size * 0.4 }]}>
-        {name.trim().charAt(0).toUpperCase() || "?"}
-      </Text>
-    </View>
-  );
+/** Bọc ảnh đại diện dùng chung (giữ props cũ của module). */
+export function Avatar({ name, uri, size = 48, online }: Props) {
+  return <SharedAvatar name={name} uri={uri} size={size} online={online} />;
 }
-
-const styles = StyleSheet.create({
-  fallback: {
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  letter: { color: colors.primary, fontWeight: "700" },
-});
