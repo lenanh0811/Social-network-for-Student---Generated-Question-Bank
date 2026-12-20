@@ -19,7 +19,7 @@ export interface MenuItem {
  * (và tạo file route tương ứng trong src/app/(tabs)/ + khai báo trong (tabs)/_layout.tsx).
  */
 export const MENU_ITEMS: MenuItem[] = [
-  { label: "Bảng tin mạng xã hội", icon: "people-outline", href: "/social" },
+  { label: "Bảng tin mạng xã hội", icon: "home-outline", href: "/social" },
   { label: "Tin nhắn", icon: "chatbubble-ellipses-outline", href: "/messages" },
   {
     label: "Đóng góp câu hỏi",
