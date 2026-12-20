@@ -45,7 +45,8 @@ export async function restoreSession() {
   try {
     const raw = await storage.get(SESSION_KEY);
     const s = raw ? (JSON.parse(raw) as Session) : null;
-    session = s?.accessToken && s.refreshToken ? s : null;
+    // Chỉ cần access token: phiên thiếu refresh token vẫn dùng được tới khi AT hết hạn (15 phút), thay vì bị đăng xuất ngay khi tải lại trang.
+    session = s?.accessToken ? s : null;
   } catch {
     session = null;
   }
@@ -56,7 +57,13 @@ export const clearSession = () => setSession(null);
 
 // ───────── Thiết bị hiện tại ─────────
 let deviceId: string | null = null;
-const PLATFORM = { web: 'WEB', ios: 'IOS', android: 'ANDROID' } as Record<string, string>;
+/**
+ * Web gửi platform DESKTOP thay vì WEB. Lý do: với platform WEB, backend (từ bản mới) KHÔNG trả refresh token trong JSON
+ * mà đặt vào cookie HttpOnly SameSite=Strict — cookie này không đi được khi web chạy ở localhost gọi sang domain backend
+ * (khác site), nên tải lại trang là mất phiên. Swagger hướng dẫn client chạy local dùng platform non-WEB để nhận AT/RT
+ * qua JSON (chế độ tương thích, đang bật). Khi backend tắt chế độ này thì phải chuyển sang luồng cookie / proxy cùng domain.
+ */
+const PLATFORM = { web: 'DESKTOP', ios: 'IOS', android: 'ANDROID' } as Record<string, string>;
 
 /** Thông tin thiết bị gửi kèm khi đăng nhập (device_id sinh 1 lần rồi lưu lại). */
 export async function device(): Promise<DeviceInfo> {
@@ -130,6 +137,11 @@ export function refreshSession(): Promise<Session> {
     const current = session;
     refreshing = (async () => {
       if (!current) throw new AuthError('Bạn chưa đăng nhập', 401, '9998');
+      // Không có refresh token thì không thể làm mới: kết thúc phiên để người dùng đăng nhập lại.
+      if (!isMock && !current.refreshToken) {
+        await setSession(null);
+        throw new AuthError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401, '9998');
+      }
       try {
         const next = isMock
           ? (await sleep(150), mock.refresh(current.refreshToken))
