@@ -2,7 +2,7 @@ export type media_type = 'image' | 'video';
 export type post_type = 'SOCIAL_POST' | 'LEARNING_VIDEO' | 'QUESTION_APPROVED_NOTIFICATION';
 export type reaction_type = 'LIKE' | 'LOVE' | 'WOW' | 'NONE';
 export type target_type = 'POST' | 'COMMENT' | 'QUESTION';
-export type search_type = 'ALL' | 'POST' | 'USER' | 'QUESTION';
+export type search_type = 'ALL' | 'POST' | 'USER' | 'QUESTION' | 'SESSION' | 'SUBJECT';
 export type visibility_type = 'PUBLIC' | 'ONLY_ME' | 'FRIENDS';
 
 export interface media_asset {
@@ -81,13 +81,43 @@ export interface search_question {
   id: string;
   subjectName: string;
   content: string;
+  /** EASY / MEDIUM / HARD / UNCLASSIFIED */
   difficulty?: string;
+  code?: string;
+  topicName?: string;
+  sessionId?: string;
+  avgRating?: number;
+  ratingCount?: number;
+  /** Câu hỏi đã bị thu hồi do xác nhận sai sót. */
+  confirmedError?: boolean;
+}
+
+/** Phiên đóng góp câu hỏi (GET /search?type=SESSION). */
+export interface search_session {
+  id: string;
+  code?: string;
+  title: string;
+  content?: string;
+  subjectName?: string;
+  /** PENDING / REVIEWING / RESOLVED */
+  status?: string;
+  questionCount?: number;
+}
+
+export interface search_subject {
+  id: string;
+  code: string;
+  name: string;
 }
 
 export interface search_results {
   posts: post[];
   users: social_user[];
   questions: search_question[];
+  sessions: search_session[];
+  subjects: search_subject[];
+  /** Tổng số kết quả (total_hits). */
+  totalHits?: number;
   after?: string;
   hasNext: boolean;
 }
@@ -207,6 +237,8 @@ export interface raw_search_item {
   post?: raw_post;
   user?: Record<string, unknown>;
   question?: Record<string, unknown>;
+  session?: Record<string, unknown>;
+  subject?: Record<string, unknown>;
 }
 
 export interface raw_search_response {
