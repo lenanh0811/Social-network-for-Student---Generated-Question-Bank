@@ -10,7 +10,7 @@ import { PostScreen } from '@/modules/social-score/screens/post';
 import { confirmAction, notify } from '@/modules/social-score/utils/dialog';
 
 export default function PostRoute() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
   const { user } = useAuth();
   const [post, setPost] = useState<post | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,5 +38,5 @@ export default function PostRoute() {
   if (error) return <Screen><ErrorBox message={error} onRetry={() => router.back()} /></Screen>;
   if (!post) return <Screen><Loading /></Screen>;
 
-  return <PostScreen post={post} canManage={post.isOwner ?? post.author.id === user.id} onDelete={deletePost} onUpdate={setPost} />;
+  return <PostScreen post={post} canManage={post.isOwner ?? post.author.id === user.id} onDelete={deletePost} onUpdate={setPost} startEditing={edit === '1'} />;
 }

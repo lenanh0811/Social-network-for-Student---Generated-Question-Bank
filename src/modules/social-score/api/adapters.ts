@@ -81,7 +81,8 @@ export function toPost(value: raw_post | unknown, actor?: unknown): post {
     author: toUser(rawPost.author ?? actor),
     createdAt: String(rawPost.created_at ?? rawPost.createdAt ?? ''),
     mediaUrls: toMediaUrls(rawPost.media_urls ?? rawPost.mediaUrls ?? rawPost.media_url),
-    visibility: visibility === 'ONLY_ME' || visibility === 'FRIENDS' ? visibility : 'PUBLIC',
+    // Bảng tin có thể không gửi visibility: để trống thay vì đoán 'PUBLIC', giao diện sẽ không hiện icon quyền xem.
+    visibility: visibility === 'ONLY_ME' || visibility === 'FRIENDS' || visibility === 'PUBLIC' ? visibility : undefined,
     postType: typeof rawPost.post_type === 'string' ? rawPost.post_type as post['postType'] : undefined,
     subjectId: rawPost.subject_id === undefined ? undefined : String(rawPost.subject_id),
     subjectName: typeof rawPost.subject_name === 'string' ? rawPost.subject_name : undefined,
@@ -202,41 +203,66 @@ function toSearchPost(value: unknown): post {
   });
 }
 
+const toSearchQuestion = (value: unknown): search_results['questions'][number] => {
+  const q = asRecord(value);
+  return {
+    id: String(q.question_id ?? q.id ?? ''),
+    subjectName: String(q.subject_name ?? ''),
+    content: String(q.content ?? ''),
+    difficulty: typeof q.difficulty === 'string' ? q.difficulty : undefined,
+    code: typeof q.question_code === 'string' ? q.question_code : undefined,
+    topicName: typeof q.topic_name === 'string' ? q.topic_name : undefined,
+    sessionId: q.session_id === undefined || q.session_id === null ? undefined : String(q.session_id),
+    avgRating: typeof q.avg_rating === 'number' ? q.avg_rating : undefined,
+    ratingCount: typeof q.rating_count === 'number' ? q.rating_count : undefined,
+    confirmedError: q.confirmed_error === undefined ? undefined : asBoolean(q.confirmed_error),
+  };
+};
+
+const toSearchSession = (value: unknown): search_results['sessions'][number] => {
+  const x = asRecord(value);
+  return {
+    id: String(x.session_id ?? x.id ?? ''),
+    code: typeof x.session_code === 'string' ? x.session_code : undefined,
+    title: String(x.title ?? x.session_code ?? 'Phiên đóng góp'),
+    content: typeof x.content === 'string' ? x.content : undefined,
+    subjectName: typeof x.subject_name === 'string' ? x.subject_name : undefined,
+    status: typeof x.status === 'string' ? x.status : undefined,
+    questionCount: typeof x.question_count === 'number' ? x.question_count : undefined,
+  };
+};
+
+const toSearchSubject = (value: unknown): search_results['subjects'][number] => {
+  const x = asRecord(value);
+  return { id: String(x.subject_id ?? x.id ?? ''), code: String(x.subject_code ?? x.code ?? ''), name: String(x.subject_name ?? x.name ?? '') };
+};
+
+/** GET /search: mỗi phần tử có `type` (POST/USER/QUESTION/SESSION/SUBJECT) và object tương ứng. */
 export function toSearchResults(value: raw_search_response | unknown): search_results {
   const response = asRecord(value);
-  const posts: post[] = [];
-  const users: social_user[] = [];
-  const questions: search_results['questions'] = [];
+  const out: search_results = { posts: [], users: [], questions: [], sessions: [], subjects: [], hasNext: false };
 
   if (Array.isArray(response.items)) {
     for (const rawItem of response.items) {
       const item = asRecord(rawItem);
-      if (item.type === 'POST' && item.post) posts.push(toSearchPost(item.post));
-      if (item.type === 'USER' && item.user) users.push(toUser(item.user));
-      if (item.type === 'QUESTION' && item.question) {
-        const question = asRecord(item.question);
-        questions.push({
-          id: String(question.question_id ?? question.id ?? ''),
-          subjectName: String(question.subject_name ?? ''),
-          content: String(question.content ?? ''),
-          difficulty: typeof question.difficulty === 'string' ? question.difficulty : undefined,
-        });
-      }
+      if (item.type === 'POST' && item.post) out.posts.push(toSearchPost(item.post));
+      if (item.type === 'USER' && item.user) out.users.push(toUser(item.user));
+      if (item.type === 'QUESTION' && item.question) out.questions.push(toSearchQuestion(item.question));
+      if (item.type === 'SESSION' && item.session) out.sessions.push(toSearchSession(item.session));
+      if (item.type === 'SUBJECT' && item.subject) out.subjects.push(toSearchSubject(item.subject));
     }
   } else {
     const results = asRecord(response.results);
-    posts.push(...asList(results.posts).map(toSearchPost));
-    users.push(...asList(results.users).map((user) => toUser(user)));
-    questions.push(...asList(results.questions).map((value) => {
-      const question = asRecord(value);
-      return {
-        id: String(question.question_id ?? question.id ?? ''),
-        subjectName: String(question.subject_name ?? ''),
-        content: String(question.content ?? ''),
-        difficulty: typeof question.difficulty === 'string' ? question.difficulty : undefined,
-      };
-    }));
+    out.posts.push(...asList(results.posts).map(toSearchPost));
+    out.users.push(...asList(results.users).map((user) => toUser(user)));
+    out.questions.push(...asList(results.questions).map(toSearchQuestion));
+    out.sessions.push(...asList(results.sessions).map(toSearchSession));
+    out.subjects.push(...asList(results.subjects).map(toSearchSubject));
   }
 
-  return { posts, users, questions, ...toPage(value) };
+  return {
+    ...out,
+    totalHits: typeof response.total_hits === 'number' ? response.total_hits : undefined,
+    ...toPage(value),
+  };
 }

@@ -16,13 +16,15 @@ const MAX_POST_WORDS = 500;
 const isVideoUrl = (url: string) => /\.(mp4|mov|m4v|webm)(?:$|[?#])/i.test(url);
 
 /** Chi tiết bài viết: nội dung, (chủ bài) sửa/xóa, bình luận. Tiêu đề và nút quay lại do thanh tiêu đề của Stack lo. */
-export function PostScreen({ post, canManage, onDelete, onUpdate }: {
+export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing = false }: {
   post: post;
   canManage: boolean;
   onDelete: () => void;
   onUpdate: (post: post) => void;
+  /** Mở sẵn chế độ sửa (đi từ mục "Chỉnh sửa bài viết" trong menu "…"). */
+  startEditing?: boolean;
 }) {
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(canManage && startEditing);
   const [content, setContent] = useState(post.content);
   const [media, setMedia] = useState<media_asset[]>(
     post.mediaUrls.map((url) => ({
@@ -74,7 +76,7 @@ export function PostScreen({ post, canManage, onDelete, onUpdate }: {
           <Button title="Lưu thay đổi" onPress={saveEdit} loading={saving} />
         </Card>
       ) : (
-        <PostCard post={post} onOpen={() => undefined} onUpdate={onUpdate} />
+        <PostCard post={post} onOpen={() => undefined} onUpdate={onUpdate} inlineComments={false} menu={false} />
       )}
       <Card style={{ padding: 0, gap: 0 }}>
         <CommentSection

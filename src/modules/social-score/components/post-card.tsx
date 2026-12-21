@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
@@ -11,14 +11,26 @@ import { go } from '@/utils/navigation';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import { ReactionButton, REACTIONS, reactionOf } from '@/modules/social-score/components/reaction-button';
 import { ReactionIcon } from '@/modules/social-score/components/reaction-icon';
+import { InlineComments, type InlineCommentsHandle } from '@/modules/social-score/components/inline-comments';
+import { PostMenu } from '@/modules/social-score/components/post-menu';
+import { VisibilityIcon } from '@/modules/social-score/components/audience-picker';
 import { timeAgo } from '@/utils/time-ago';
 import { colors } from '@/theme';
 
-export function PostCard({ post, onOpen, onUpdate }: {
+export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = true, menu = true }: {
   post: post;
   onOpen: () => void;
   onUpdate: (post: post) => void;
+  /** Gỡ bài khỏi danh sách sau khi xoá. Không truyền thì menu "…" không có mục Xoá. */
+  onDeleted?: (id: string) => void;
+  /** Nút "…" ở góc phải. Tắt ở trang chi tiết bài viết vì trang đó đã có nút Sửa / Xoá riêng. */
+  menu?: boolean;
+  /** Bình luận ngay dưới bài (Bảng tin, trang cá nhân). Tắt ở trang chi tiết bài viết vì trang đó đã có khu bình luận đầy đủ. */
+  inlineComments?: boolean;
 }) {
+  const comments = useRef<InlineCommentsHandle>(null);
+  const openComments = () => (inlineComments ? comments.current?.open() : onOpen());
+  const focusComment = () => (inlineComments ? comments.current?.focus() : onOpen());
   const [reacting, setReacting] = useState(false);
   const [width, setWidth] = useState(0);
 
@@ -55,12 +67,16 @@ export function PostCard({ post, onOpen, onUpdate }: {
               <Avatar user={post.author} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.authorName, (s as Interaction).hovered && styles.underline]} numberOfLines={1}>{post.author.name}</Text>
-                <Text style={styles.timestamp}>{timeAgo(post.createdAt)}{post.isEdited ? ' · Đã chỉnh sửa' : ''}</Text>
+                <View style={styles.metaRow}>
+                  <Text style={styles.timestamp}>{timeAgo(post.createdAt)}{post.isEdited ? ' · Đã chỉnh sửa' : ''}{post.visibility ? ' ·' : ''}</Text>
+                  {post.visibility ? <VisibilityIcon value={post.visibility} /> : null}
+                </View>
               </View>
             </>
           )}
         </Pressable>
         {tag ? <Badge label={tag} fg={colors.primary} bg={colors.primarySoft} /> : null}
+        {menu ? <PostMenu post={post} onUpdate={onUpdate} onDeleted={onDeleted} /> : null}
       </View>
 
       <Pressable onPress={onOpen}><Text style={styles.content}>{post.content}</Text></Pressable>
@@ -85,15 +101,22 @@ export function PostCard({ post, onOpen, onUpdate }: {
         </View>
       ) : null}
 
-      <Summary post={post} onOpenComments={onOpen} />
+      <Summary post={post} onOpenComments={openComments} />
 
       <View style={styles.actionRow}>
         <ReactionButton value={post.myReaction} onReact={react} disabled={reacting} />
-        <Pressable accessibilityRole="button" onPress={onOpen} style={(s) => [styles.action, smooth, hoverBg(s)]}>
+        <Pressable accessibilityRole="button" onPress={focusComment} style={(s) => [styles.action, smooth, hoverBg(s)]}>
           <Ionicons name="chatbubble-outline" size={20} color={colors.muted} />
           <Text style={styles.actionText}>Bình luận</Text>
         </Pressable>
       </View>
+
+      {inlineComments ? (
+        <InlineComments
+          ref={comments} postId={post.id} total={post.commentCount}
+          onCountChange={(d) => onUpdate({ ...post, commentCount: Math.max(0, post.commentCount + d) })}
+        />
+      ) : null}
     </Card>
   );
 }
@@ -134,7 +157,8 @@ const styles = StyleSheet.create({
   authorRow: { padding: 16, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   authorLink: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   authorName: { color: colors.text, fontSize: 15, fontWeight: '600' },
-  timestamp: { marginTop: 2, color: colors.muted, fontSize: 12 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
+  timestamp: { color: colors.muted, fontSize: 12 },
   content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 14, color: colors.text, fontSize: 15, lineHeight: 22 },
   video: { height: 220, backgroundColor: '#111827', alignItems: 'center', justifyContent: 'center' },
   counter: { position: 'absolute', right: 10, bottom: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
