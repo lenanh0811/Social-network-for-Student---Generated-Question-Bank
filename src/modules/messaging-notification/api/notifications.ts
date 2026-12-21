@@ -27,3 +27,15 @@ export function getNotifications(after?: number, limit = 20) {
     })) };
   });
 }
+
+/** POST /notifications/{id}/read — đánh dấu một thông báo đã đọc; server trả lại số chưa đọc còn lại. */
+export function markNotificationRead(id: string) {
+  return api<unknown>('POST', `/notifications/${encodeURIComponent(id)}/read`, {
+    mock: () => ({ notification_id: Number(id), read_at: new Date().toISOString(), unread_count: 0, read: true }),
+  }).then((raw) => fromApi<{ readAt?: string | null; unreadCount?: number }>(raw));
+}
+
+/** POST /notifications/read-all — đánh dấu tất cả thông báo của tôi là đã đọc. */
+export function markAllNotificationsRead() {
+  return api<unknown>('POST', '/notifications/read-all', { mock: () => null });
+}
