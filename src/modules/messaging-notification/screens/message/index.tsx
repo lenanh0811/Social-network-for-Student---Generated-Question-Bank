@@ -12,7 +12,8 @@ import type { ConversationItemData, MessageItemData } from "@/modules/messaging-
 import { GlassCard } from "@/modules/messaging-notification/components/glass-card";
 import { ConversationList } from "@/modules/messaging-notification/components/conversation-list";
 import { ChatWindow } from "@/modules/messaging-notification/components/chat-window";
-import { deleteMessage } from "@/modules/messaging-notification/api/messages";
+import { createDirectConversation, deleteMessage } from "@/modules/messaging-notification/api/messages";
+import type { Person } from "@/modules/relationship-privacy/api/types";
 
 const HEADER_HEIGHT = 56;
 const EMPTY_MESSAGES: ReturnType<
@@ -23,6 +24,8 @@ export default function MessageScreen() {
   const { width } = useWindowDimensions();
   const isWide = width >= 900;
   const [selected, setSelected] = useState<ConversationItemData | null>(null);
+  const [starting, setStarting] = useState<string | null>(null);
+  const [startError, setStartError] = useState<string | null>(null);
   const conversationData = useChatStore((state) => state.conversations);
   const rawMessages = useChatStore((state) =>
     selected
@@ -50,6 +53,29 @@ export default function MessageScreen() {
     sendTyping(Number(selected.id), false);
   };
 
+  /** Bấm một người bạn khi tìm kiếm: tạo (hoặc lấy lại) cuộc trò chuyện 1-1 rồi mở luôn. */
+  const startChat = async (person: Person) => {
+    setStarting(person.id);
+    setStartError(null);
+    try {
+      const created = await createDirectConversation(person.id);
+      const id = Number(created.conversationId);
+      const store = useChatStore.getState();
+      if (!store.conversations.some((c) => Number(c.conversationId) === id)) {
+        store.setConversations([
+          { conversationId: id, type: "direct", displayName: person.name, displayAvatarUrl: person.avatarUrl ?? null, lastMessage: null, unreadCount: 0 },
+          ...store.conversations,
+        ]);
+      }
+      const existing = useChatStore.getState().conversations.find((c) => Number(c.conversationId) === id);
+      setSelected(existing ? toConversationItem(existing) : { id: String(id), name: person.name, avatarUrl: person.avatarUrl });
+    } catch (e) {
+      setStartError(e instanceof Error ? e.message : "Không thể mở cuộc trò chuyện.");
+    } finally {
+      setStarting(null);
+    }
+  };
+
   const handleDelete = async (messageId: string, scope: DeleteMessageScope) => {
     if (!selected) return;
     const conversationId = Number(selected.id);
@@ -63,11 +89,13 @@ export default function MessageScreen() {
         items={conversations}
         loading={loadingConversations}
         error={
-          error || (connection === "disconnected" ? "Đang mất kết nối realtime" : null)
+          startError || error || (connection === "disconnected" ? "Đang mất kết nối realtime" : null)
         }
         selectedId={selected?.id}
         onSelect={setSelected}
-        onRetry={retry}
+        onRetry={startError ? () => setStartError(null) : retry}
+        onStartChat={startChat}
+        startingId={starting}
       />
     </GlassCard>
   );
