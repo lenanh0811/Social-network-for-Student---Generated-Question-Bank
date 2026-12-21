@@ -14,9 +14,9 @@ export const SIDEBAR_W = 260;
 export const hasRightSidebar = (path: string) => path === '/' || path.startsWith('/social');
 /**
  * Các trang ẩn sidebar trái như Facebook: trang cá nhân (ảnh bìa trải hết chiều ngang), trang Bạn bè (có cột điều hướng riêng)
- * và các trang chính trên navbar (Đóng góp / Trò chơi của sinh viên, Duyệt câu hỏi / Đề thi của giảng viên).
+ * trang Tin nhắn (có cột danh sách trò chuyện riêng) và các trang chính trên navbar (Đóng góp / Trò chơi của sinh viên, Duyệt câu hỏi / Đề thi của giảng viên).
  */
-const NO_LEFT_SIDEBAR = ['/profile', '/users/', '/friends', '/contribute', '/games', '/review', '/exams'];
+const NO_LEFT_SIDEBAR = ['/profile', '/users/', '/friends', '/messages', '/contribute', '/games', '/review', '/exams'];
 export const hasLeftSidebar = (path: string) => !NO_LEFT_SIDEBAR.some((p) => path.startsWith(p));
 /** Trang `wide` không có sidebar: giới hạn bề rộng để nội dung không kéo dài hết màn hình lớn. */
 export const FULL_PAGE_MAX_W = 1280;
@@ -33,11 +33,12 @@ export function UserAvatar({ size = 36 }: { size?: number }) {
   return <Avatar name={user.name} uri={user.avatarUrl} size={size} />;
 }
 
-function Item({ onPress, active, children }: { onPress: () => void; active?: boolean; children: React.ReactNode }) {
+/** Một dòng trong sidebar. `onWhite`: nằm trên cột nền trắng (sidebar trái) nên dùng màu hover nhạt hơn. */
+function Item({ onPress, active, onWhite, children }: { onPress: () => void; active?: boolean; onWhite?: boolean; children: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="link" accessibilityState={{ selected: !!active }} style={(s) => [
       { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 999 },
-      smooth, active ? { backgroundColor: colors.hoverOnBg } : hoverBg(s, { onBg: true }),
+      smooth, active ? { backgroundColor: onWhite ? colors.hover : colors.hoverOnBg } : hoverBg(s, { onBg: !onWhite }),
     ]}>
       {children}
     </Pressable>
@@ -51,23 +52,27 @@ export function Sidebar({ top }: { top: number }) {
   const path = usePathname();
   const go = (href: string) => router.navigate(href as never);
   return (
-    <View style={{ width: SIDEBAR_W, paddingTop: top + 8, paddingHorizontal: 8, paddingBottom: 8 }}>
+    // Cột nền trắng chạy hết chiều cao (giống cột "Bạn bè" ở trang Bạn bè) để không bị trống.
+    <View style={{
+      width: SIDEBAR_W, paddingTop: top + 8, paddingHorizontal: 8, paddingBottom: 8, backgroundColor: '#fff',
+      borderRightWidth: 1, borderRightColor: colors.hoverOnBg, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 1, height: 0 },
+    }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
-        <Item onPress={() => go('/profile')} active={path.startsWith('/profile')}>
+        <Item onWhite onPress={() => go('/profile')} active={path.startsWith('/profile')}>
           <UserAvatar size={36} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontWeight: '600', fontSize: 15, color: colors.text }} numberOfLines={1}>{user.name}</Text>
             <Text style={{ fontSize: 12, color: colors.muted }}>{roleLabel(role)}</Text>
           </View>
         </Item>
-        <Item onPress={() => router.push('/friends' as never)} active={path.startsWith('/friends')}>
+        <Item onWhite onPress={() => router.push('/friends' as never)} active={path.startsWith('/friends')}>
           <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="people" size={26} color="#1877F2" /></View>
           <Text style={{ fontWeight: '500', fontSize: 15, color: colors.text }}>Bạn bè & theo dõi</Text>
         </Item>
         {items.map((i) => {
           const active = path.startsWith(i.href);
           return (
-            <Item key={i.href} onPress={() => go(i.href)} active={active}>
+            <Item onWhite key={i.href} onPress={() => go(i.href)} active={active}>
               <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name={i.icon} size={25} color={colors.primary} />
               </View>
