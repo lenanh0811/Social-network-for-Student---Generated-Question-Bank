@@ -1,7 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
+import { hoverBg, smooth } from '@/components/interaction';
+import type { PhotoKind } from '@/modules/auth-user/components/use-profile-photo';
 import { TabBar } from '@/components/tab-bar';
 import { colors, glass, radius } from '@/theme';
 
@@ -13,12 +16,14 @@ export const PROFILE_W = 1100;
  * bên trong là ảnh bìa bo góc dưới, ảnh đại diện lớn đè lên bìa, tên + số liệu, nút hành động bên phải và thanh tab.
  * Dùng cho cả hồ sơ của tôi lẫn của người khác để hai trang giống hệt nhau.
  */
-export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, subtitle, meta, bio, badge, action, tabs, tab, setTab }: {
+export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, subtitle, meta, bio, badge, action, tabs, tab, setTab, photo }: {
   name: string; avatarUrl?: string; coverUrl?: string; subtitle?: string;
   /** Dòng số liệu dưới tên, vd "12 bạn bè · 30 người theo dõi". */
   meta?: ReactNode;
   bio?: string; badge?: ReactNode; action?: ReactNode;
   tabs: readonly (readonly [T, string])[]; tab: T; setTab: (t: T) => void;
+  /** Chỉ trang của tôi: nút đổi ảnh bìa / ảnh đại diện. */
+  photo?: { busy: PhotoKind | null; onChange: (kind: PhotoKind) => void };
 }) {
   const { width } = useWindowDimensions();
   const narrow = width < 700;
@@ -31,10 +36,28 @@ export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, subti
           {coverUrl
             ? <Image source={{ uri: coverUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
             : <LinearGradient colors={['#F0F2F5', '#DADDE1', '#B9BCC2']} locations={[0, 0.7, 1]} style={StyleSheet.absoluteFill} />}
+          {photo ? (
+            <Pressable
+              onPress={() => photo.onChange('cover')} disabled={!!photo.busy} accessibilityRole="button"
+              style={(st) => [s.coverBtn, smooth, hoverBg(st, { base: '#fff' })]}
+            >
+              {photo.busy === 'cover' ? <ActivityIndicator size="small" color={colors.text} /> : <Ionicons name="camera" size={18} color={colors.text} />}
+              {narrow ? null : <Text style={s.coverBtnText}>{photo.busy === 'cover' ? 'Đang tải ảnh…' : coverUrl ? 'Chỉnh sửa ảnh bìa' : 'Thêm ảnh bìa'}</Text>}
+            </Pressable>
+          ) : null}
         </View>
         <View style={[s.head, narrow && s.headNarrow]}>
           <View style={{ marginTop: narrow ? -size / 2 - 4 : -size / 2 + 8 }}>
             <Avatar name={name} uri={avatarUrl} size={size} ring={4} />
+            {photo?.busy === 'avatar' ? <View style={[s.avatarBusy, { borderRadius: size / 2 + 4 }]}><ActivityIndicator color="#fff" /></View> : null}
+            {photo ? (
+              <Pressable
+                onPress={() => photo.onChange('avatar')} disabled={!!photo.busy} accessibilityRole="button" accessibilityLabel="Đổi ảnh đại diện"
+                style={(st) => [s.avatarBtn, smooth, hoverBg(st, { base: colors.secondary })]}
+              >
+                <Ionicons name="camera" size={20} color={colors.text} />
+              </Pressable>
+            ) : null}
           </View>
           <View style={[s.info, narrow ? { alignItems: 'center' } : { paddingTop: 20 }]}>
             <Text style={[s.name, narrow && { textAlign: 'center', fontSize: 26 }]}>{name}</Text>
@@ -64,5 +87,12 @@ const s = StyleSheet.create({
   sub: { fontSize: 15, color: colors.muted },
   bio: { fontSize: 15, color: colors.text, lineHeight: 20 },
   action: { alignSelf: 'flex-end', marginLeft: 'auto', paddingBottom: 4, zIndex: 3 },
+  coverBtn: {
+    position: 'absolute', right: 16, bottom: 16, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 36, borderRadius: 999,
+    shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
+  },
+  coverBtnText: { fontSize: 15, fontWeight: '600', color: colors.text },
+  avatarBtn: { position: 'absolute', right: 6, bottom: 10, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
+  avatarBusy: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   divider: { height: 1, backgroundColor: colors.hoverOnBg, marginHorizontal: 8 },
 });

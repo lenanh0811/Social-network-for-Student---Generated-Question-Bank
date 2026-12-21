@@ -23,7 +23,7 @@ export interface UserProfile extends User {
 }
 
 /** Hồ sơ công khai (GET /users/{userId}) — server ẩn email, ngày sinh. */
-export type PublicProfile = Pick<UserProfile, 'id' | 'name' | 'role' | 'avatarUrl' | 'faculty' | 'major' | 'className' | 'bio'>;
+export type PublicProfile = Pick<UserProfile, 'id' | 'name' | 'role' | 'avatarUrl' | 'coverUrl' | 'faculty' | 'major' | 'className' | 'bio'>;
 
 export interface Session {
   accessToken: string;
@@ -65,6 +65,7 @@ export interface UpdateProfileInput {
   gender?: Gender;
   dateOfBirth?: string;
   avatarUrl?: string;
+  coverUrl?: string;
 }
 
 /** Lỗi API đã chuẩn hoá: `status` là HTTP status, `code` là mã nghiệp vụ trong envelope. */

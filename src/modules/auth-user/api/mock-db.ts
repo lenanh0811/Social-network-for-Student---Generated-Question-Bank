@@ -154,12 +154,12 @@ const handlers = {
     me(token);
     const u = users.find((x) => x.id === id);
     if (!u) throw new AuthError('Không tìm thấy người dùng (USER_NOT_FOUND)', 404, 'USER_NOT_FOUND');
-    return { id: u.id, name: u.name, role: u.role, avatarUrl: u.avatarUrl, faculty: u.faculty, major: u.major, className: u.className, bio: u.bio };
+    return { id: u.id, name: u.name, role: u.role, avatarUrl: u.avatarUrl, coverUrl: u.coverUrl, faculty: u.faculty, major: u.major, className: u.className, bio: u.bio };
   },
   updateMe(token: string | null, p: UpdateProfileInput) {
     const { u } = me(token);
     invalid(collect({ fullName: p.fullName.trim() ? undefined : 'Vui lòng nhập họ tên' }));
-    Object.assign(u, { name: p.fullName.trim(), bio: p.bio, gender: p.gender, dateOfBirth: p.dateOfBirth, avatarUrl: p.avatarUrl ?? u.avatarUrl, profileCompleted: true });
+    Object.assign(u, { name: p.fullName.trim(), bio: p.bio, gender: p.gender, dateOfBirth: p.dateOfBirth, avatarUrl: p.avatarUrl ?? u.avatarUrl, coverUrl: p.coverUrl ?? u.coverUrl, profileCompleted: true });
     return strip(u);
   },
   deleteMe(token: string | null) {

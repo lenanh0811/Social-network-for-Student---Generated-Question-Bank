@@ -9,6 +9,7 @@ import { ActivityIndicator } from 'react-native';
 import { countApprovedQuestions, getCheckIn, getLeaderboard, listReviewableSessions } from '@/modules/exam-bank/api/client';
 import { isMock } from '@/modules/auth-user/api/client';
 import { PROFILE_W, ProfileHero } from '@/modules/auth-user/components/profile-hero';
+import { useProfilePhoto } from '@/modules/auth-user/components/use-profile-photo';
 import { ActionRow, InfoRow, Notice } from '@/modules/auth-user/components/auth-ui';
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
@@ -115,7 +116,7 @@ function PostList() {
       {error ? <Card><Muted>{error}</Muted></Card> : null}
       {!loading && !error && posts.length === 0 ? <Card style={{ alignItems: 'center', paddingVertical: 28 }}><Muted>Bạn chưa có bài viết nào.</Muted></Card> : null}
       {posts.map((p) => (
-        <PostCard key={p.id} post={p} onOpen={() => go(`/posts/${p.id}`)} onUpdate={(u) => setPosts((c) => c.map((x) => (x.id === u.id ? u : x)))} />
+        <PostCard key={p.id} post={p} onOpen={() => go(`/posts/${p.id}`)} onUpdate={(u) => setPosts((c) => c.map((x) => (x.id === u.id ? u : x)))} onDeleted={(id) => setPosts((c) => c.filter((x) => x.id !== id))} />
       ))}
     </>
   );
@@ -125,6 +126,7 @@ function PostList() {
 function Hero({ tab, setTab }: { tab: 'posts' | 'about' | 'more'; setTab: (t: 'posts' | 'about' | 'more') => void }) {
   const { user, role } = useAuth();
   const friends = useLoad(listFriends);
+  const photo = useProfilePhoto();
   return (
     <ProfileHero
       name={user.name} avatarUrl={user.avatarUrl} coverUrl={user.coverUrl}
@@ -139,6 +141,7 @@ function Hero({ tab, setTab }: { tab: 'posts' | 'about' | 'more'; setTab: (t: 'p
         </View>
       )}
       tabs={[['posts', 'Bài viết'], ['about', 'Giới thiệu'], ['more', 'Tiện ích & tài khoản']] as const}
+      photo={{ busy: photo.busy, onChange: (k) => void photo.change(k) }}
       tab={tab} setTab={setTab}
     />
   );

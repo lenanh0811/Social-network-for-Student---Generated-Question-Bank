@@ -31,7 +31,7 @@ function UserPosts({ userId }: { userId: string }) {
       {error ? <Card><Muted>{error}</Muted></Card> : null}
       {!loading && !error && posts.length === 0 ? <Card style={{ alignItems: 'center', paddingVertical: 28 }}><Muted>Chưa có bài viết nào.</Muted></Card> : null}
       {posts.map((p) => (
-        <PostCard key={p.id} post={p} onOpen={() => go(`/posts/${p.id}`)} onUpdate={(u) => setPosts((c) => c.map((x) => (x.id === u.id ? u : x)))} />
+        <PostCard key={p.id} post={p} onOpen={() => go(`/posts/${p.id}`)} onUpdate={(u) => setPosts((c) => c.map((x) => (x.id === u.id ? u : x)))} onDeleted={(id) => setPosts((c) => c.filter((x) => x.id !== id))} />
       ))}
     </>
   );
@@ -72,7 +72,7 @@ function Loaded({ u }: { u: PublicProfile }) {
       wide
       hero={(
         <ProfileHero
-          name={u.name} avatarUrl={u.avatarUrl} meta={rel.meta}
+          name={u.name} avatarUrl={u.avatarUrl} coverUrl={u.coverUrl} meta={rel.meta}
           subtitle={[ROLE[u.role], u.faculty, u.role === 'student' ? u.major : undefined].filter(Boolean).join(' · ')}
           bio={u.bio} action={rel.actions}
           tabs={[['posts', 'Bài viết'], ['about', 'Giới thiệu']] as const}

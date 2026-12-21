@@ -186,27 +186,34 @@ export function mockReact(postId: string, reactionType: post['myReaction']) {
 
 export function mockSearch(query: string, type: search_type, after?: string, limit = 20) {
   const term = query.toLocaleLowerCase();
-  const posts = type === 'USER' || type === 'QUESTION'
+  const posts = type !== 'ALL' && type !== 'POST'
     ? []
     : MOCK_POSTS.filter((post) => post.content.toLocaleLowerCase().includes(term));
-  const users = type === 'POST' || type === 'QUESTION'
+  const users = type !== 'ALL' && type !== 'USER'
     ? []
     : [...new Map(MOCK_POSTS.map((post) => [post.author.id, post.author])).values()]
       .filter((user) => user.name.toLocaleLowerCase().includes(term));
   const questions: search_results['questions'] = [];
+  const subjects = type === 'ALL' || type === 'SUBJECT'
+    ? MOCK_SUBJECTS.filter((s) => s.name.toLocaleLowerCase().includes(term) || s.code.toLocaleLowerCase().includes(term))
+    : [];
   const all = [...posts.map((post) => ({ kind: 'post' as const, item: post })), ...users.map((user) => ({ kind: 'user' as const, item: user }))];
   const start = after ? Math.max(0, all.findIndex((entry) => entry.item.id === after) + 1) : 0;
   const items = all.slice(start, start + limit);
   const pagedPosts = items.flatMap((entry) => entry.kind === 'post' ? [entry.item] : []);
   const pagedUsers = items.flatMap((entry) => entry.kind === 'user' ? [entry.item] : []);
   const hasNext = start + items.length < all.length;
-  return { posts: pagedPosts, users: pagedUsers, questions, after: hasNext ? items[items.length - 1]?.item.id : undefined, hasNext };
+  return {
+    posts: pagedPosts, users: pagedUsers, questions, sessions: [], subjects: after ? [] : subjects,
+    totalHits: all.length + subjects.length, after: hasNext ? items[items.length - 1]?.item.id : undefined, hasNext,
+  };
 }
 
 export function mockUploadMedia(asset: media_asset): media_asset {
   return {
     ...asset,
     key: `mock/${asset.name}`,
-    url: `https://example.invalid/mock/${encodeURIComponent(asset.name)}`,
+    // Demo không có máy chủ ảnh: dùng luôn ảnh vừa chọn trên máy (blob:/file:) để xem được trong phiên này.
+    url: asset.uri,
   };
 }

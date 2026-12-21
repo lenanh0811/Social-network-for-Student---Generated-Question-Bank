@@ -318,11 +318,21 @@ export const getUser = (id: string) =>
   authed<unknown>('GET', `/users/${encodeURIComponent(id)}`, undefined, (t) => mock.getUser(t, id))
     .then((u): PublicProfile => asUser(u));
 
-/** PUT /users/me — chỉ gửi các trường Swagger cho phép (full_name, bio, gender, date_of_birth, avatar_url). */
+/** PUT /users/me — chỉ gửi các trường Swagger cho phép (full_name, bio, gender, date_of_birth, avatar_url, cover_url). */
 export const updateMe = (p: UpdateProfileInput) =>
   authed<unknown>('PUT', '/users/me', {
-    full_name: p.fullName.trim(), bio: p.bio ?? '', gender: p.gender, date_of_birth: p.dateOfBirth, avatar_url: p.avatarUrl,
+    full_name: p.fullName.trim(), bio: p.bio ?? '', gender: p.gender, date_of_birth: p.dateOfBirth, avatar_url: p.avatarUrl, cover_url: p.coverUrl,
   }, (t) => mock.updateMe(t, p)).then(asUser);
+
+/**
+ * Đổi ảnh đại diện / ảnh bìa. PUT /users/me nhận cả hồ sơ, nên gửi kèm các trường hiện có
+ * để không vô tình xoá họ tên, giới thiệu, ngày sinh… của người dùng.
+ */
+export const updateProfilePhoto = (me: UserProfile, patch: { avatarUrl?: string; coverUrl?: string }) =>
+  updateMe({
+    fullName: me.name, bio: me.bio, gender: me.gender, dateOfBirth: me.dateOfBirth,
+    avatarUrl: patch.avatarUrl ?? me.avatarUrl, coverUrl: patch.coverUrl ?? me.coverUrl,
+  });
 
 /** DELETE /users/me — sau đó xoá phiên. */
 export async function deleteMe() {
