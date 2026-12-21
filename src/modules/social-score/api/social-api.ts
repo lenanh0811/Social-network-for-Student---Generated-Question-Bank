@@ -43,7 +43,7 @@ type post_input = {
   visibility?: visibility_type;
 };
 
-const mockSavedSearches: saved_searches = { recent: [], trending: [] };
+const mockSavedSearches: saved_searches = { recent: [], trending: ['Công nghệ Web', 'Giải thuật', 'REST API', 'Cấu trúc dữ liệu'] };
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -84,10 +84,11 @@ function normalizeSavedSearches(value: unknown): saved_searches {
   const recent = asList(record.recent ?? record.history ?? record.saved_searches ?? record.items)
     .map((item): saved_search => {
       const entry = asRecord(item);
+      // Swagger: SavedSearchDto { saved_search_id, query_text, last_searched_at }
       return {
-        id: String(entry.id ?? entry.search_id ?? ''),
-        query: String(entry.query ?? entry.keyword ?? entry.search_query ?? ''),
-        createdAt: typeof entry.created_at === 'string' ? entry.created_at : undefined,
+        id: String(entry.saved_search_id ?? entry.id ?? entry.search_id ?? ''),
+        query: String(entry.query_text ?? entry.query ?? entry.keyword ?? entry.search_query ?? ''),
+        createdAt: typeof (entry.last_searched_at ?? entry.created_at) === 'string' ? String(entry.last_searched_at ?? entry.created_at) : undefined,
       };
     })
     .filter((entry) => entry.query.length > 0);

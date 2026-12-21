@@ -39,6 +39,7 @@ export default function EditProfileScreen() {
     try {
       setUser(await updateMe({
         fullName: f.fullName, bio: f.bio.trim(), gender: gender || undefined, dateOfBirth: f.dateOfBirth.trim() || undefined,
+        avatarUrl: user.avatarUrl, coverUrl: user.coverUrl, // giữ ảnh hiện có
       }));
       router.back();
     } catch (e) {

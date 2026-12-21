@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { getNotifications, type NotificationItem } from "@/modules/messaging-notification/api/notifications";
+import { getNotifications, markAllNotificationsRead, markNotificationRead, type NotificationItem } from "@/modules/messaging-notification/api/notifications";
 import { useAuth } from "@/context/auth";
 
 type NotificationState = {
   items: NotificationItem[]; unread: number; open: boolean; setOpen: (open: boolean) => void;
   loading: boolean; error: string; hasMore: boolean; reload: () => Promise<void>; loadMore: () => Promise<void>;
+  /** Đánh dấu một thông báo đã đọc (đổi giao diện ngay, lỗi thì trả lại như cũ). */
+  markRead: (id: string) => Promise<void>;
+  markAllRead: () => Promise<void>;
 };
 const Ctx = createContext<NotificationState>(null as never);
 export const useNotifications = () => useContext(Ctx);
@@ -51,8 +54,37 @@ function UserNotifications({ children }: { children: ReactNode }) {
     void reload();
     return () => { generation.current += 1; busy.current = false; };
   }, [reload]);
+  const markRead = useCallback(async (id: string) => {
+    const target = items.find((item) => item.notificationId === id);
+    if (!target || target.readAt) return;
+    const now = new Date().toISOString();
+    setItems((list) => list.map((item) => (item.notificationId === id ? { ...item, readAt: now } : item)));
+    setUnread((n) => Math.max(0, n - 1));
+    try {
+      const res = await markNotificationRead(id);
+      if (typeof res.unreadCount === "number") setUnread(res.unreadCount);
+    } catch (err) {
+      setItems((list) => list.map((item) => (item.notificationId === id ? { ...item, readAt: target.readAt } : item)));
+      setUnread((n) => n + 1);
+      setError(err instanceof Error ? err.message : "Không đánh dấu được thông báo đã đọc.");
+    }
+  }, [items]);
+  const markAllRead = useCallback(async () => {
+    const before = items;
+    const beforeUnread = unread;
+    const now = new Date().toISOString();
+    setItems((list) => list.map((item) => (item.readAt ? item : { ...item, readAt: now })));
+    setUnread(0);
+    try {
+      await markAllNotificationsRead();
+    } catch (err) {
+      setItems(before);
+      setUnread(beforeUnread);
+      setError(err instanceof Error ? err.message : "Không đánh dấu được tất cả thông báo.");
+    }
+  }, [items, unread]);
   const toggleOpen = useCallback((value: boolean) => { setOpen(value); if (value) void reload(); }, [reload]);
-  const value = useMemo(() => ({ items, unread, open, setOpen: toggleOpen, loading, error, hasMore, reload, loadMore }),
-    [items, unread, open, toggleOpen, loading, error, hasMore, reload, loadMore]);
+  const value = useMemo(() => ({ items, unread, open, setOpen: toggleOpen, loading, error, hasMore, reload, loadMore, markRead, markAllRead }),
+    [items, unread, open, toggleOpen, loading, error, hasMore, reload, loadMore, markRead, markAllRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

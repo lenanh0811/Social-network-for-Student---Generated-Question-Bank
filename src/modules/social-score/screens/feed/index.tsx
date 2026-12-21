@@ -76,6 +76,7 @@ export function FeedScreen({ onOpenPost, onCreatePost }: { onOpenPost: (post: po
               post={post}
               onOpen={() => onOpenPost(post)}
               onUpdate={(updated) => setPosts((current) => current.map((item) => (item.id === updated.id ? updated : item)))}
+              onDeleted={(id) => setPosts((current) => current.filter((item) => item.id !== id))}
             />
           ))}
           {error ? <ErrorBox message={error} onRetry={loadMore} /> : null}

@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BRAND, MENU_ITEMS } from '@/constants';
 import { useAuth } from '@/context/auth';
 import { useNotifications } from '@/context/notifications';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import { colors, glass, hoverOf } from '@/theme';
+import { SearchBox } from '@/modules/social-score/components/search-box';
 import { SIDEBAR_W, UserAvatar, contentMaxWidth, hasLeftSidebar, hasRightSidebar } from './side-menu';
 
 export const WIDE_BREAKPOINT = 900;
@@ -64,8 +65,6 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
   const { width } = useWindowDimensions();
   const wide = width >= WIDE_BREAKPOINT;
   const path = usePathname();
-  const [q, setQ] = useState('');
-  const search = () => { if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}` as never); };
   const { unread, open, setOpen } = useNotifications();
   const { role } = useAuth();
   const h = (Platform.OS === 'web' ? 0 : insets.top) + 56;
@@ -94,15 +93,7 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
         <View style={wide ? { width: SIDEBAR_W - 12, flexGrow: 0, flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 8 } : { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Logo />
-          <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: '#F0F2F5' }}>
-            <Ionicons name="search" size={18} color={colors.muted} />
-            <TextInput
-              value={q} onChangeText={setQ} onSubmitEditing={search} returnKeyType="search"
-              placeholder="Tìm kiếm trên QuizHub" placeholderTextColor={colors.muted}
-              style={[{ flex: 1, fontSize: 14, color: colors.text, padding: 0, minWidth: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
-            />
-            {q ? <Ionicons name="close-circle" size={18} color={colors.muted} onPress={() => setQ('')} /> : null}
-          </View>
+          <SearchBox />
         </View>
 
         {wide ? (
