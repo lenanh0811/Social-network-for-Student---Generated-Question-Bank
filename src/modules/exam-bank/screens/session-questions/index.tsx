@@ -237,9 +237,9 @@ function Navigator({ qs, picks, results, onJump }: {
           <Pressable key={q.id} onPress={() => onJump(q.id)} accessibilityRole="button" accessibilityLabel={`Tới câu ${i + 1}`}
             style={(st) => [smooth, {
               width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center',
-              backgroundColor: bg ?? ((st as Interaction).hovered ? colors.hover : '#fff'), borderWidth: 1, borderColor: bg ?? colors.border,
+              backgroundColor: bg ?? ((st as Interaction).hovered ? colors.hover : colors.card), borderWidth: 1, borderColor: bg ?? colors.border,
             }]}>
-            <Text style={{ fontWeight: '600', fontSize: 13, color: bg ? '#fff' : colors.text }}>{i + 1}</Text>
+            <Text style={{ fontWeight: '600', fontSize: 13, color: bg ? colors.onPrimary : colors.text }}>{i + 1}</Text>
           </Pressable>
         );
       })}

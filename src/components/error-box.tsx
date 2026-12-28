@@ -5,7 +5,7 @@ import { colors } from '@/theme';
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <Card style={{ backgroundColor: 'rgba(253,232,232,0.8)' }}>
+    <Card style={{ backgroundColor: colors.dangerSoft }}>
       <Text style={{ color: colors.danger, fontWeight: '600' }}>{message}</Text>
       {onRetry ? <Button title="Thử lại" variant="outline" small onPress={onRetry} /> : null}
     </Card>

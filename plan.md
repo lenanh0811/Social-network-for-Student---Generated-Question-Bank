@@ -174,13 +174,20 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
   - `components/`: `PostCard.tsx`, `CommentSection.tsx`, `MediaUpload.tsx`
 
   Cẩn thận khi xoá: các file đang dùng có tên gần giống (`post-card.tsx`, `comment-section.tsx`, `media-upload.tsx`).
-- [ ] **4.2 Gỡ `axios`** khỏi `package.json`; không có file nào dùng.
-- [ ] **4.3 Đưa màu về `src/theme.ts`.** Ngoài các file ở 4.1, còn khoảng 180 chỗ ghi màu trực tiếp trong 53 file. Đặt tên theo công dụng (nền mờ, chữ trên nền màu…), rồi thay theo từng module. Bắt đầu từ các file nhiều nhất: `create-post/index.tsx`, `top-bar.tsx`, `hue.ts`, `profile-hero.tsx`.
-- [ ] **4.4 Thống nhất thành phần.** Ưu tiên `Button`, `Card`, `Field`, `Loading`, `ErrorBox`, `Empty` trong `src/components/`. Gộp hai kiểu bình luận (`inline-comments.tsx` và `comment-section.tsx`) thành một.
-- [ ] **4.5 Thống nhất chữ.** Chọn một cách viết ("Xoá" hay "Xóa", "Huỷ" hay "Hủy").
-- [ ] **4.6 Sửa lỗi lint** ở `verify-email/index.tsx` (hiện có 1 lỗi, 7 cảnh báo).
+- [x] **4.2 Gỡ `axios`** khỏi `package.json`.
+- [x] **4.3 Đưa màu về `src/theme.ts`.** Không còn mã màu nào nằm ngoài file này. Tên đặt theo công dụng (`onPrimary`, `scrim`, `tint`…); màu môn học, trò chơi, huy hiệu, xếp hạng là các bảng riêng trong cùng file.
+- [x] **4.4 Thống nhất thành phần.** Bảng tin và trang chi tiết dùng chung một phần bình luận (`inline-comments.tsx`); hai trang cá nhân dùng chung `user-post-list.tsx`. Màn chờ, báo lỗi, màn trống ở các trang chính dùng `Loading`, `ErrorBox`, `Empty`.
+- [x] **4.5 Thống nhất chữ.** Viết "Xoá", "Huỷ", "Khoá", "Tuỳ" (dấu đặt ở nguyên âm cuối).
+- [x] **4.6 Sửa lỗi lint.** Còn 0 lỗi, 0 cảnh báo.
 
-*Xong khi:* `npx tsc --noEmit` và `npm run lint` không có lỗi; tìm mã màu trong `src/` chỉ còn `theme.ts`.
+Sửa thêm trong lúc làm:
+
+- Trang chi tiết bài viết chỉ tải 20 bình luận đầu; nay có "Xem thêm bình luận".
+- Trang cá nhân chỉ hiện trang bài đầu tiên; nay có "Xem thêm bài viết".
+- Ở bảng tin, gửi bình luận khi chưa mở danh sách thì các bình luận cũ bị che mất.
+- Menu "…" của bài viết và bình luận mở ra ngoài màn hình khi nằm sát đáy.
+
+*Xong khi:* `npx tsc --noEmit` và `npm run lint` không có lỗi; tìm mã màu trong `src/` chỉ còn `theme.ts`. Đã đạt ngày 28/12.
 
 ## 7. Giai đoạn 5: Thông báo đẩy và phần nâng cao
 

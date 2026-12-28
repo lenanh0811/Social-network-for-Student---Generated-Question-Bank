@@ -5,7 +5,7 @@ import type { DeleteMessageResult, DeleteMessageScope, GetConversationMessagesDa
 
 export function deleteMessage(id: number, scope: DeleteMessageScope) {
   if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Tin nhắn chưa có ID từ máy chủ.');
-  if (scope !== 'me' && scope !== 'everyone') throw new Error('Phạm vi xóa không hợp lệ.');
+  if (scope !== 'me' && scope !== 'everyone') throw new Error('Phạm vi xoá không hợp lệ.');
   return api<unknown>('DELETE', '/messages/' + id, {
     body: toApi({ scope }),
   }).then(fromApi<DeleteMessageResult>);

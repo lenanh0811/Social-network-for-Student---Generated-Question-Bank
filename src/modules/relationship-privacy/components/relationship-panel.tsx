@@ -194,7 +194,7 @@ const s = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   more: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   menu: {
-    position: 'absolute', top: 46, right: 0, zIndex: 40, width: 260, backgroundColor: '#fff', borderRadius: 8, padding: 8,
+    position: 'absolute', top: 46, right: 0, zIndex: 40, width: 260, backgroundColor: colors.card, borderRadius: 8, padding: 8,
     ...glass.shadow, shadowOpacity: 0.2, shadowRadius: 12, elevation: 8,
   },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 999 },

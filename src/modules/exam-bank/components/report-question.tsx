@@ -84,9 +84,9 @@ function Chip({ on, label, disabled, onPress }: { on: boolean; label: string; di
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="radio" accessibilityState={{ checked: on, disabled }}
       style={[smooth, {
         minWidth: 40, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, alignItems: 'center', borderWidth: 1,
-        borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : '#fff', opacity: disabled ? 0.4 : 1,
+        borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.card, opacity: disabled ? 0.4 : 1,
       }]}>
-      <Text style={{ fontWeight: '600', color: on ? '#fff' : colors.text }}>{label}</Text>
+      <Text style={{ fontWeight: '600', color: on ? colors.onPrimary : colors.text }}>{label}</Text>
     </Pressable>
   );
 }

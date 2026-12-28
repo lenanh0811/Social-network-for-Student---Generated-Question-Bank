@@ -21,14 +21,14 @@ export function Avatar({ name, uri, size = 40, online, ring }: {
   const box = { width: size, height: size, borderRadius: size / 2 };
   const dot = Math.max(10, Math.round(size * 0.3));
   return (
-    <View style={[box, ring ? { borderWidth: ring, borderColor: '#fff', width: size + ring * 2, height: size + ring * 2, borderRadius: size / 2 + ring } : null]}>
+    <View style={[box, ring ? { borderWidth: ring, borderColor: colors.card, width: size + ring * 2, height: size + ring * 2, borderRadius: size / 2 + ring } : null]}>
       {showImage ? <Image source={{ uri }} style={box} onError={() => setFailed(uri)} accessibilityIgnoresInvertColors /> : (
         <View style={[box, { backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }]}>
           <Text style={{ color: colors.primary, fontWeight: '700', fontSize: size * 0.38 }}>{initialsOf(name)}</Text>
         </View>
       )}
       {online ? (
-        <View style={{ position: 'absolute', right: 0, bottom: 0, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: '#31A24C', borderWidth: 2, borderColor: '#fff' }} />
+        <View style={{ position: 'absolute', right: 0, bottom: 0, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: colors.online, borderWidth: 2, borderColor: colors.card }} />
       ) : null}
     </View>
   );

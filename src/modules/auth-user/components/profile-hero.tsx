@@ -6,7 +6,7 @@ import { Avatar } from '@/components/avatar';
 import { hoverBg, smooth } from '@/components/interaction';
 import type { PhotoKind } from '@/modules/auth-user/components/use-profile-photo';
 import { TabBar } from '@/components/tab-bar';
-import { colors, glass, radius } from '@/theme';
+import { colors, coverGradient, glass, radius } from '@/theme';
 
 /** Bề rộng nội dung trang cá nhân (đầu trang và phần thân bên dưới thẳng mép nhau). */
 export const PROFILE_W = 1100;
@@ -37,11 +37,11 @@ export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, frame
         <View style={[s.cover, { height: narrow ? 180 : Math.min(400, Math.max(240, width * 0.24)) }]}>
           {coverUrl
             ? <Image source={{ uri: coverUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-            : <LinearGradient colors={['#F0F2F5', '#DADDE1', '#B9BCC2']} locations={[0, 0.7, 1]} style={StyleSheet.absoluteFill} />}
+            : <LinearGradient colors={coverGradient} locations={[0, 0.7, 1]} style={StyleSheet.absoluteFill} />}
           {photo ? (
             <Pressable
               onPress={() => photo.onChange('cover')} disabled={!!photo.busy} accessibilityRole="button"
-              style={(st) => [s.coverBtn, smooth, hoverBg(st, { base: '#fff' })]}
+              style={(st) => [s.coverBtn, smooth, hoverBg(st, { base: colors.card })]}
             >
               {photo.busy === 'cover' ? <ActivityIndicator size="small" color={colors.text} /> : <Ionicons name="camera" size={18} color={colors.text} />}
               {narrow ? null : <Text style={s.coverBtnText}>{photo.busy === 'cover' ? 'Đang tải ảnh…' : coverUrl ? 'Chỉnh sửa ảnh bìa' : 'Thêm ảnh bìa'}</Text>}
@@ -55,7 +55,7 @@ export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, frame
               <Image source={{ uri: frameUrl }} pointerEvents="none" resizeMode="contain" accessibilityIgnoresInvertColors
                 style={{ position: 'absolute', left: -size * 0.1, top: -size * 0.1, width: size * 1.2 + 8, height: size * 1.2 + 8 }} />
             ) : null}
-            {photo?.busy === 'avatar' ? <View style={[s.avatarBusy, { borderRadius: size / 2 + 4 }]}><ActivityIndicator color="#fff" /></View> : null}
+            {photo?.busy === 'avatar' ? <View style={[s.avatarBusy, { borderRadius: size / 2 + 4 }]}><ActivityIndicator color={colors.onPrimary} /></View> : null}
             {photo ? (
               <Pressable
                 onPress={() => photo.onChange('avatar')} disabled={!!photo.busy} accessibilityRole="button" accessibilityLabel="Đổi ảnh đại diện"
@@ -82,7 +82,7 @@ export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, frame
 }
 
 const s = StyleSheet.create({
-  band: { backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: glass.border, ...glass.shadow, zIndex: 2 },
+  band: { backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: glass.border, ...glass.shadow, zIndex: 2 },
   inner: { width: '100%', maxWidth: PROFILE_W, alignSelf: 'center', paddingHorizontal: 16 },
   cover: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.secondary },
   // Ảnh đại diện đè lên ảnh bìa; tên bắt đầu ngay dưới bìa; nút hành động bám đáy bên phải, hết chỗ thì xuống dòng.
@@ -95,10 +95,10 @@ const s = StyleSheet.create({
   action: { alignSelf: 'flex-end', marginLeft: 'auto', paddingBottom: 4, zIndex: 3 },
   coverBtn: {
     position: 'absolute', right: 16, bottom: 16, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 36, borderRadius: 999,
-    shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
+    shadowColor: colors.shadow, shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
   },
   coverBtnText: { fontSize: 15, fontWeight: '600', color: colors.text },
-  avatarBtn: { position: 'absolute', right: 6, bottom: 10, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
-  avatarBusy: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
+  avatarBtn: { position: 'absolute', right: 6, bottom: 10, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.card },
+  avatarBusy: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.scrimDark, alignItems: 'center', justifyContent: 'center' },
   divider: { height: 1, backgroundColor: colors.hoverOnBg, marginHorizontal: 8 },
 });

@@ -7,7 +7,7 @@ import type { IconName } from '@/types';
 export function Empty({ icon = 'file-tray-outline', text, action }: { icon?: IconName; text: string; action?: ReactNode }) {
   return (
     <View style={styles.empty}>
-      <Ionicons name={icon} size={44} color="rgba(0,0,0,0.18)" />
+      <Ionicons name={icon} size={44} color={colors.faint} />
       <Text style={{ color: colors.muted, textAlign: 'center' }}>{text}</Text>
       {action}
     </View>

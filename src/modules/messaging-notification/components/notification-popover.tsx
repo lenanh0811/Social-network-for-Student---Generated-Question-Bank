@@ -2,11 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNotifications } from "@/modules/messaging-notification/hooks/notifications-context";
-import { colors } from "@/theme";
+import { colors, hoverOf } from "@/theme";
 import { Glass } from "@/components/glass";
 import { smooth, type Interaction } from "@/components/interaction";
 import type { NotificationItem } from "@/modules/messaging-notification/api/notifications";
 import { router } from "expo-router";
+import { Empty } from "@/components/empty";
+import { ErrorBox } from "@/components/error-box";
 
 /** Trang cần mở khi bấm thông báo. Chỉ các loại đích chắc chắn có trang tương ứng trong app; loại khác chỉ đánh dấu đã đọc. */
 const targetHref = (item: NotificationItem) => {
@@ -53,7 +55,7 @@ export function NotificationPopover() {
               const { hovered, pressed } = st as Interaction;
               const base = item.readAt ? "transparent" : colors.primarySoft;
               return [{ flexDirection: "row", gap: 10, padding: 10, borderRadius: 16 }, smooth,
-                { backgroundColor: pressed ? colors.pressed : hovered ? (item.readAt ? colors.hover : "#DBE7F2") : base }];
+                { backgroundColor: pressed ? colors.pressed : hovered ? (item.readAt ? colors.hover : hoverOf[colors.primarySoft]) : base }];
             }}>
             {item.iconUrl ? <Image source={{ uri: item.iconUrl }} style={{ width: 40, height: 40, borderRadius: 20 }} /> :
               <Ionicons name="notifications-outline" size={28} color={colors.primary} />}
@@ -68,11 +70,9 @@ export function NotificationPopover() {
             </View>
             {!item.readAt && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary, alignSelf: "center" }} />}
           </Pressable>)}
-          {!!error && <View style={{ gap: 8 }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text>
-            <Pressable onPress={() => void (items.length && hasMore ? loadMore() : reload())}><Text style={{ color: colors.primary }}>Thử lại</Text></Pressable>
-          </View>}
+          {error ? <ErrorBox message={error} onRetry={() => void (items.length && hasMore ? loadMore() : reload())} /> : null}
           {loading && <ActivityIndicator color={colors.primary} />}
-          {!loading && !error && !items.length && <Text style={{ textAlign: "center", padding: 24, color: colors.muted }}>Chưa có thông báo.</Text>}
+          {!loading && !error && !items.length && <Empty icon="notifications-outline" text="Chưa có thông báo." />}
           {hasMore && !error && <Pressable disabled={loading} onPress={() => void loadMore()} accessibilityRole="button" style={{ padding: 12 }}>
             <Text style={{ color: colors.primary, textAlign: "center" }}>Tải thêm</Text>
           </Pressable>}

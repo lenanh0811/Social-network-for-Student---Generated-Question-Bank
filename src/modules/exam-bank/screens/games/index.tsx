@@ -9,7 +9,7 @@ import { Mg1, Mg2, Mg4 } from './number-games';
 import { Mg3, Mg5, Mg6 } from './other-games';
 import { GAME_META, describeData } from './meta';
 import { useLoad } from '@/hooks/use-load';
-import { colors, glass } from '@/theme';
+import { colors, glass, huePalette, medalColors } from '@/theme';
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
@@ -22,7 +22,6 @@ import { Row } from '@/components/row';
 import { Button } from '@/components/button';
 import { BandCard, CardGrid, cardText, PanelItem, PanelSection, PanelTitle, SectionHead, SidePanelLayout } from '@/components/side-panel-layout';
 import { TabBar } from '@/components/tab-bar';
-import { HUES } from '@/utils/hue';
 import { Segmented } from '@/components/segmented';
 
 const GAMES: { game: GameType; reward: string; Comp: (p: { onClose?: () => void }) => React.JSX.Element }[] = [
@@ -122,10 +121,10 @@ function Play() {
       <SectionHead title="Chọn trò chơi" count={`${GAMES.length} trò`} />
       <CardGrid items={GAMES} render={(x, w) => {
         const m = GAME_META[x.game];
-        const hue = HUES[(m.no - 1) % HUES.length];
+        const hue = huePalette[(m.no - 1) % huePalette.length];
         return (
           <BandCard key={x.game} width={w} hue={hue} bandTitle={`Trò ${m.no}`} bandSub={x.reward}
-            bandRight={<View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={m.icon} size={22} color={hue.fg} /></View>}
+            bandRight={<View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={m.icon} size={22} color={hue.fg} /></View>}
             onPress={() => setSel(x.game)} label={`${m.title}: ${m.short}`}
             footer={<Button title="Chơi" icon="play" onPress={() => setSel(x.game)} />}>
             {(hovered) => (
@@ -138,7 +137,7 @@ function Play() {
         );
       }} />
       <Modal visible={!!g} transparent animationType="fade" onRequestClose={() => setSel(undefined)}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: 'rgba(244,245,247,0.85)' }}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: colors.scrim }}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setSel(undefined)} accessibilityLabel="Đóng" />
           <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%' }}>
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -166,7 +165,7 @@ function HistoryList() {
       {data.map((p) => {
         const m = GAME_META[p.game]; const b = resultBadge(p); const on = open === p.id;
         return (
-          <Pressable key={p.id} onPress={() => setOpen(on ? undefined : p.id)} style={{ padding: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: glass.edge, backgroundColor: on ? 'rgba(255,255,255,0.5)' : 'transparent' }}>
+          <Pressable key={p.id} onPress={() => setOpen(on ? undefined : p.id)} style={{ padding: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: glass.edge, backgroundColor: on ? colors.card : 'transparent' }}>
             <Row style={{ flexWrap: 'nowrap', justifyContent: 'space-between' }}>
               <Row style={{ gap: 8, flexShrink: 1, flexWrap: 'nowrap' }}>
                 <Ionicons name={m.icon} size={18} color={m.color} />
@@ -198,7 +197,7 @@ function Board() {
   const subjects = useLoad(listSubjects);
   const sid = period === 'SUBJECT' ? subject ?? subjects.data?.[0]?.id : undefined;
   const { data, loading, error, reload } = useLoad(() => (period === 'SUBJECT' && !sid ? Promise.resolve(undefined) : getLeaderboard(period, sid)), [period, sid]);
-  const medalColor = [colors.accent, '#9AA0AB', '#C4824B'];
+  const medalColor = medalColors;
   // Tìm người trong bảng xếp hạng (GET /games/leaderboard/search) — có từ khoá thì thay danh sách top.
   const [q, setQ] = useState('');
   const term = q.trim();

@@ -49,7 +49,7 @@ export function QuestionEditor({ value, onChange, showErrors, showSource }: { va
             <Text style={{ fontWeight: '600', width: 18 }}>{LETTERS[i]}</Text>
             <TextInput
               value={o} onChangeText={(t) => setOpt(i, t)} placeholder={`Đáp án ${LETTERS[i]}`} placeholderTextColor={colors.muted}
-              style={{ flex: 1, borderWidth: 1, borderColor: showErrors && !o.trim() ? colors.danger : colors.border, borderRadius: radius.md, padding: 10, backgroundColor: 'rgba(255,255,255,0.65)', color: colors.text }}
+              style={{ flex: 1, borderWidth: 1, borderColor: showErrors && !o.trim() ? colors.danger : colors.border, borderRadius: radius.md, padding: 10, backgroundColor: colors.card, color: colors.text }}
             />
           </Row>
         ))}

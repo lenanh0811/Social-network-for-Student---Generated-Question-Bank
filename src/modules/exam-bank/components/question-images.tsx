@@ -46,7 +46,7 @@ export function QuestionImagesField({ urls, onChange }: { urls: string[]; onChan
           <View key={url}>
             <Image source={{ uri: url }} style={s.image} resizeMode="cover" accessibilityLabel={`Ảnh minh hoạ ${i + 1}`} />
             <Pressable onPress={() => onChange(urls.filter((u) => u !== url))} accessibilityRole="button" accessibilityLabel={`Gỡ ảnh ${i + 1}`} style={s.remove}>
-              <Ionicons name="close" size={16} color="#fff" />
+              <Ionicons name="close" size={16} color={colors.onPrimary} />
             </Pressable>
           </View>
         ))}
@@ -61,5 +61,5 @@ const s = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', color: colors.text },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   image: { width: 96, height: 96, borderRadius: radius.md, backgroundColor: colors.bg },
-  remove: { position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
+  remove: { position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.scrimDark, alignItems: 'center', justifyContent: 'center' },
 });

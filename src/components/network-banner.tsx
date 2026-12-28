@@ -9,7 +9,7 @@ export function NetworkBanner() {
   return (
     <View style={s.wrap} pointerEvents="none">
       <View style={s.banner} accessibilityRole="alert">
-        <Ionicons name="cloud-offline-outline" size={20} color="#fff" />
+        <Ionicons name="cloud-offline-outline" size={20} color={colors.onPrimary} />
         <Text style={s.text}>Mất kết nối mạng. Nội dung có thể chưa được cập nhật.</Text>
       </View>
     </View>
@@ -19,5 +19,5 @@ export function NetworkBanner() {
 const s = StyleSheet.create({
   wrap: { position: 'absolute', left: 12, right: 12, bottom: 72, alignItems: 'center', zIndex: 100 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.text, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12 },
-  text: { color: '#fff', fontSize: 14, fontWeight: '600', flexShrink: 1 },
+  text: { color: colors.onPrimary, fontSize: 14, fontWeight: '600', flexShrink: 1 },
 });

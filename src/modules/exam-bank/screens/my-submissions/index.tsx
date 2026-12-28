@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { listMySubmissions } from '@/modules/exam-bank/api/client';
 import type { Session, SessionStatus } from '@/modules/exam-bank/api/types';
 import { questionCountOf } from '@/modules/exam-bank/api/types';
 import { StatusBadge } from '@/modules/exam-bank/components/badges';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Loading } from '@/components/loading';
 import { Chip } from '@/components/chip';
 import { Empty } from '@/components/empty';
 import { ErrorBox } from '@/components/error-box';
@@ -86,7 +87,7 @@ export default function MySubmissions() {
     <SidePanelLayout panel={panel} compact={compact} onRefresh={reload} refreshing={loading && !!data}>
       <SectionHead title={f.l} count={data ? `${list.length} phiên` : undefined} />
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
-      {loading && !data ? <ActivityIndicator color={colors.primary} style={{ margin: 32 }} /> : null}
+      {loading && !data ? <Loading /> : null}
       {data && !list.length ? (
         <Card>
           <Empty icon="document-text-outline" text={`${f.empty}${filter === 'all' ? ' Đề xuất bộ câu hỏi đầu tiên để góp vào ngân hàng đề của lớp.' : ''}`}

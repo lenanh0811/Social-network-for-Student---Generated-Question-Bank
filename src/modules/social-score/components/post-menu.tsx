@@ -11,6 +11,8 @@ import { go } from '@/utils/navigation';
 
 type Item = { icon: keyof typeof Ionicons.glyphMap; label: string; hint?: string; danger?: boolean; onPress: () => void };
 
+/** Chiều cao lớn nhất của menu, đủ cho mọi mục. */
+const MENU_MAX_H = 200;
 const MENU_W = 340;
 
 /**
@@ -24,11 +26,12 @@ export function PostMenu({ post, onDeleted }: {
   const { user } = useAuth();
   const mine = post.isOwner ?? post.author.id === user.id;
   const button = useRef<ComponentRef<typeof Pressable>>(null);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [at, setAt] = useState<{ top: number; right: number } | null>(null);
 
   // Menu nằm trong Modal (không bị khung bài viết cắt mất), canh theo vị trí nút "…" trên màn hình.
-  const open = () => button.current?.measureInWindow((x, y, w, h) => setAt({ top: y + h + 4, right: Math.max(8, width - (x + w)) }));
+  // Bài sát đáy màn hình: đẩy menu lên để không bị khuất.
+  const open = () => button.current?.measureInWindow((x, y, w, h) => setAt({ top: Math.max(8, Math.min(y + h + 4, height - MENU_MAX_H)), right: Math.max(8, width - (x + w)) }));
   const close = () => setAt(null);
   const run = (fn: () => void) => () => { close(); fn(); };
 
@@ -92,8 +95,8 @@ export function PostMenu({ post, onDeleted }: {
 const s = StyleSheet.create({
   dots: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   menu: {
-    position: 'absolute', backgroundColor: '#fff', borderRadius: 12, padding: 8,
-    shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
+    position: 'absolute', backgroundColor: colors.card, borderRadius: 12, padding: 8,
+    shadowColor: colors.shadow, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
   },
   group: { borderTopWidth: 1, borderTopColor: colors.hoverOnBg, marginTop: 6, paddingTop: 6 },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 999 },

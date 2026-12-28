@@ -31,6 +31,6 @@ export function ImageGrid({ urls, height = 320 }: { urls: string[]; height?: num
 }
 
 const s = StyleSheet.create({
-  more: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
-  moreText: { color: '#fff', fontSize: 28, fontWeight: '700' },
+  more: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrimDark, alignItems: 'center', justifyContent: 'center' },
+  moreText: { color: colors.onPrimary, fontSize: 28, fontWeight: '700' },
 });

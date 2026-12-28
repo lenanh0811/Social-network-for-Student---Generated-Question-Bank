@@ -27,7 +27,7 @@ Xác thực, refresh token, envelope lỗi và mock transport được xử lý 
 | GET | `/posts/me` | `getMyPosts` |
 | GET | `/users/{userId}/posts` | `getUserPosts` |
 | GET | `/video-posts` | `getVideoPosts` |
-| GET | `/comments` | `getComments`, `getCommentsPage` |
+| GET | `/comments` | `getCommentsPage` |
 | POST | `/comments` | `createComment` |
 | DELETE | `/comments/{commentId}` | `deleteComment` |
 | POST | `/react` | `react` |

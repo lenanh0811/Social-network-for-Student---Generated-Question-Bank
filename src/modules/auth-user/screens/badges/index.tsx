@@ -30,7 +30,7 @@ export default function BadgesScreen() {
         return (
           <Pressable key={b.id} onPress={() => setOpen(got ?? b)} accessibilityRole="button">
             {(st) => (
-              <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, opacity: got ? 1 : 0.6, ...(hoverBg(st, { base: '#fff' }) as object), ...(smooth as object) }}>
+              <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, opacity: got ? 1 : 0.6, ...(hoverBg(st, { base: colors.card }) as object), ...(smooth as object) }}>
                 <BadgeIcon b={b} size={56} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text }}>{b.name}</Text>

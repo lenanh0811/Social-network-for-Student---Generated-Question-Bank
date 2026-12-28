@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { confirmEmailVerification, isMock, requestEmailVerification } from '@/modules/auth-user/api/client';
 import { MOCK_VERIFY_CODE } from '@/modules/auth-user/api/mock-db';
 import { AuthError } from '@/modules/auth-user/api/types';
@@ -23,15 +23,12 @@ export default function VerifyEmailScreen() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [sent, setSent] = useState(false);
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState(!user.verified); // vào màn là gửi mã luôn
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const busy = useRef(false);
 
-  const send = async () => {
-    setSending(true);
-    setInfo('');
-    setError('');
+  const requestCode = useCallback(async () => {
     try {
       await requestEmailVerification();
       setSent(true);
@@ -44,10 +41,21 @@ export default function VerifyEmailScreen() {
     } finally {
       setSending(false);
     }
+  }, []);
+  const send = () => {
+    setSending(true);
+    setInfo('');
+    setError('');
+    void requestCode();
   };
 
   // Vào màn là gửi mã luôn (nếu chưa xác thực).
-  useEffect(() => { if (!user.verified) send(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const autoSend = useRef(!user.verified);
+  useEffect(() => {
+    if (!autoSend.current) return;
+    autoSend.current = false;
+    void requestCode();
+  }, [requestCode]);
 
   const submit = async (value = code) => {
     const cErr = checkCode(value);

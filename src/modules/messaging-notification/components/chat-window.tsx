@@ -52,7 +52,7 @@ export function ChatWindow({
     try {
       await onDelete(actionMessage.id, deleteScope);
       setActionMessage(null); setDeleteScope(null);
-    } catch (error) { setDeleteError(error instanceof Error ? error.message : "Không thể xóa tin nhắn."); }
+    } catch (error) { setDeleteError(error instanceof Error ? error.message : "Không thể xoá tin nhắn."); }
     finally { setDeleting(false); }
   };
   // Offset zero is the newest message, so opening a chat requires no scroll.
@@ -92,7 +92,7 @@ export function ChatWindow({
             {conversation.name}
           </Text>
           {conversation.online !== undefined ? (
-            <Text style={[styles.headerSub, conversation.online && { color: "#31A24C" }]}>{conversation.online ? "Đang hoạt động" : "Không hoạt động"}</Text>
+            <Text style={[styles.headerSub, conversation.online && { color: colors.online }]}>{conversation.online ? "Đang hoạt động" : "Không hoạt động"}</Text>
           ) : null}
         </View>
         {onOpenInfo ? (
@@ -122,18 +122,18 @@ export function ChatWindow({
       <Text style={styles.typing}>{typingText || " "}</Text>
       <MessageInput key={`composer-${conversation.id}`} onSend={onSend} onTypingChange={onTypingChange} />
       <Modal visible={!!actionMessage} transparent animationType="fade" onRequestClose={closeActions}>
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 24, backgroundColor: "rgba(0,0,0,0.4)" }}>
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 24, backgroundColor: colors.scrimDark }}>
           <View style={{ width: "100%", maxWidth: 400, backgroundColor: colors.card, borderRadius: 20, padding: 20, gap: 14 }}>
-            <Text style={{ fontSize: 18, fontWeight: "700", color: colors.text }}>Xóa tin nhắn</Text>
+            <Text style={{ fontSize: 18, fontWeight: "700", color: colors.text }}>Xoá tin nhắn</Text>
             {deleteScope ? <>
-              <Text>{deleteScope === "me" ? "Tin nhắn sẽ chỉ bị xóa ở phía bạn." : "Tin nhắn sẽ được thu hồi với tất cả thành viên."}</Text>
+              <Text>{deleteScope === "me" ? "Tin nhắn sẽ chỉ bị xoá ở phía bạn." : "Tin nhắn sẽ được thu hồi với tất cả thành viên."}</Text>
               <Button title="Xác nhận" variant="danger" onPress={confirmDelete} loading={deleting} />
             </> : <>
-              <Button title="Xóa ở phía tôi" variant="outline" onPress={() => setDeleteScope("me")} />
+              <Button title="Xoá ở phía tôi" variant="outline" onPress={() => setDeleteScope("me")} />
               {actionMessage?.mine && !actionMessage.revoked ? <Button title="Thu hồi với mọi người" variant="danger" onPress={() => setDeleteScope("everyone")} /> : null}
             </>}
             {!!deleteError && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{deleteError}</Text>}
-            <Button title="Hủy" variant="outline" onPress={closeActions} disabled={deleting} />
+            <Button title="Huỷ" variant="outline" onPress={closeActions} disabled={deleting} />
           </View>
         </View>
       </Modal>

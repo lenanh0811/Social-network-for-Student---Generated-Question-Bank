@@ -59,7 +59,7 @@ export default function DevicesScreen() {
       {[...(data ?? [])].sort((a, b) => Number(b.current) - Number(a.current) || Number(b.active) - Number(a.active)).map((d) => (
         <Card key={d.id}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: d.active ? colors.primarySoft : 'rgba(0,0,0,0.06)', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: d.active ? colors.primarySoft : colors.tint, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={icon(d.platform)} size={22} color={d.active ? colors.primary : colors.muted} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
@@ -69,7 +69,7 @@ export default function DevicesScreen() {
             </View>
             {d.current
               ? <Badge label="Thiết bị này" fg={colors.success} bg={colors.successSoft} />
-              : !d.active ? <Badge label="Đã đăng xuất" fg={colors.muted} bg="rgba(0,0,0,0.06)" /> : null}
+              : !d.active ? <Badge label="Đã đăng xuất" fg={colors.muted} bg={colors.tint} /> : null}
           </View>
           {d.current ? null : (
             <Row style={{ justifyContent: 'flex-end' }}>

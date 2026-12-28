@@ -25,12 +25,12 @@ export default function PostRoute() {
   }, [id]);
 
   const deletePost = () => {
-    confirmAction('Xóa bài viết?', 'Bài viết sẽ bị xóa vĩnh viễn.', 'Xóa', async () => {
+    confirmAction('Xoá bài viết?', 'Bài viết sẽ bị xoá vĩnh viễn.', 'Xoá', async () => {
       try {
         await socialApi.deletePost(id);
         if (router.canGoBack()) router.back(); else router.replace('/social'); // mở thẳng bằng link thì không có trang trước
       } catch (cause) {
-        notify('Không thể xóa bài viết', cause instanceof Error ? cause.message : 'Vui lòng thử lại.');
+        notify('Không thể xoá bài viết', cause instanceof Error ? cause.message : 'Vui lòng thử lại.');
       }
     });
   };

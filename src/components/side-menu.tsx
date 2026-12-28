@@ -54,8 +54,8 @@ export function Sidebar({ top }: { top: number }) {
   return (
     // Cột nền trắng chạy hết chiều cao (giống cột "Bạn bè" ở trang Bạn bè) để không bị trống.
     <View style={{
-      width: SIDEBAR_W, paddingTop: top + 8, paddingHorizontal: 8, paddingBottom: 8, backgroundColor: '#fff',
-      borderRightWidth: 1, borderRightColor: colors.hoverOnBg, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 1, height: 0 },
+      width: SIDEBAR_W, paddingTop: top + 8, paddingHorizontal: 8, paddingBottom: 8, backgroundColor: colors.card,
+      borderRightWidth: 1, borderRightColor: colors.hoverOnBg, shadowColor: colors.shadow, shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 1, height: 0 },
     }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
         <Item onWhite onPress={() => go('/profile')} active={path.startsWith('/profile')}>
@@ -66,7 +66,7 @@ export function Sidebar({ top }: { top: number }) {
           </View>
         </Item>
         <Item onWhite onPress={() => router.push('/friends' as never)} active={path.startsWith('/friends')}>
-          <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="people" size={26} color="#1877F2" /></View>
+          <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="people" size={26} color={colors.primary} /></View>
           <Text style={{ fontWeight: '500', fontSize: 15, color: colors.text }}>Bạn bè & theo dõi</Text>
         </Item>
         {items.map((i) => {
@@ -91,7 +91,7 @@ export function BottomNav({ bottomInset }: { bottomInset: number }) {
   const path = usePathname();
   const all = [...items.filter((i) => !i.secondary).map((i) => ({ href: i.href, icon: i.icon, label: i.label })), { href: '/profile', icon: 'person-outline' as const, label: 'Cá nhân' }];
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E4E6EB', paddingBottom: bottomInset }}>
+    <View style={{ flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.hoverOnBg, paddingBottom: bottomInset }}>
       {all.map((i) => {
         const active = path.startsWith(i.href);
         return (

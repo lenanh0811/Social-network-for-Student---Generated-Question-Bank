@@ -3,6 +3,7 @@
  * Gọi qua api() chung (tự gắn token, tự làm mới khi 401); có dữ liệu mock để chạy `npm run demo`.
  */
 import { api } from '@/api/backend';
+import { tierColors, rarityColors } from '@/theme';
 
 type Obj = Record<string, unknown>;
 const num = (v: unknown) => (typeof v === 'number' ? v : Number(v ?? 0) || 0);
@@ -12,10 +13,10 @@ const list = (v: unknown): Obj[] => (Array.isArray(v) ? (v as Obj[]) : []);
 // ───────── Huy hiệu ─────────
 export type BadgeTier = 'BRONZE' | 'SILVER' | 'GOLD' | 'PLATINUM';
 export const TIER: Record<BadgeTier, { label: string; color: string }> = {
-  BRONZE: { label: 'Đồng', color: '#B87333' },
-  SILVER: { label: 'Bạc', color: '#8A949E' },
-  GOLD: { label: 'Vàng', color: '#E8A317' },
-  PLATINUM: { label: 'Bạch kim', color: '#5B8DB8' },
+  BRONZE: { label: 'Đồng', color: tierColors.bronze },
+  SILVER: { label: 'Bạc', color: tierColors.silver },
+  GOLD: { label: 'Vàng', color: tierColors.gold },
+  PLATINUM: { label: 'Bạch kim', color: tierColors.platinum },
 };
 export const TRIGGER: Record<string, string> = {
   APPROVED_QUESTIONS: 'Số câu hỏi được duyệt', PROPOSED_QUESTIONS: 'Số câu hỏi đề xuất', REVIEWED_SESSIONS: 'Số phiên đã duyệt',
@@ -56,8 +57,8 @@ export const getBadge = (badgeId: string) =>
 export type CosmeticType = 'AVATAR_FRAME' | 'CHAT_BUBBLE';
 export type Rarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
 export const RARITY: Record<Rarity, { label: string; color: string }> = {
-  COMMON: { label: 'Thường', color: '#65676B' }, RARE: { label: 'Hiếm', color: '#1877F2' },
-  EPIC: { label: 'Sử thi', color: '#8E44AD' }, LEGENDARY: { label: 'Huyền thoại', color: '#E8A317' },
+  COMMON: { label: 'Thường', color: rarityColors.common }, RARE: { label: 'Hiếm', color: rarityColors.rare },
+  EPIC: { label: 'Sử thi', color: rarityColors.epic }, LEGENDARY: { label: 'Huyền thoại', color: rarityColors.legendary },
 };
 export const COSMETIC_TYPE: Record<CosmeticType, string> = { AVATAR_FRAME: 'Khung ảnh đại diện', CHAT_BUBBLE: 'Bong bóng chat' };
 export interface Cosmetic {

@@ -83,10 +83,10 @@ const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   item: { width: 92, alignItems: 'center', gap: 4, padding: 6, borderRadius: 12 },
   itemName: { fontSize: 12, fontWeight: '600', color: colors.text, textAlign: 'center' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(244,245,247,0.85)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  backdrop: { flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 16 },
   dialog: {
-    width: '100%', maxWidth: 380, backgroundColor: '#fff', borderRadius: 12, padding: 20, alignItems: 'center', gap: 8,
-    shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12,
+    width: '100%', maxWidth: 380, backgroundColor: colors.card, borderRadius: 12, padding: 20, alignItems: 'center', gap: 8,
+    shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12,
   },
   name: { fontSize: 20, fontWeight: '700', color: colors.text, textAlign: 'center' },
   desc: { fontSize: 15, color: colors.text, textAlign: 'center' },

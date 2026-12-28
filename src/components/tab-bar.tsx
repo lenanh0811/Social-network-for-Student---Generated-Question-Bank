@@ -25,7 +25,7 @@ export function TabBar<T extends string>({ value, options, onChange }: {
               <Text style={[styles.label, { color: on ? colors.primary : colors.muted }]}>{o.label}</Text>
               {o.count ? (
                 <View style={[styles.count, on && { backgroundColor: colors.primary }]}>
-                  <Text style={[styles.countText, on && { color: '#fff' }]}>{o.count > 99 ? '99+' : o.count}</Text>
+                  <Text style={[styles.countText, on && { color: colors.onPrimary }]}>{o.count > 99 ? '99+' : o.count}</Text>
                 </View>
               ) : null}
             </Pressable>

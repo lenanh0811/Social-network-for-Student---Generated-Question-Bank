@@ -5,7 +5,6 @@ import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { media_asset, post } from '@/modules/social-score/api/types';
-import { CommentSection } from '@/modules/social-score/components/comment-section';
 import { MediaUpload } from '@/modules/social-score/components/media-upload';
 import { PostCard } from '@/modules/social-score/components/post-card';
 import { notify } from '@/modules/social-score/utils/dialog';
@@ -16,7 +15,7 @@ import { CommentContext } from '@/modules/social-score/components/comment-contex
 const MAX_POST_WORDS = 500;
 const isVideoUrl = (url: string) => /\.(mp4|mov|m4v|webm)(?:$|[?#])/i.test(url);
 
-/** Chi tiết bài viết: nội dung, (chủ bài) sửa/xóa, bình luận. Tiêu đề và nút quay lại do thanh tiêu đề của Stack lo. */
+/** Chi tiết bài viết: nội dung, (chủ bài) sửa/xoá, bình luận. Tiêu đề và nút quay lại do thanh tiêu đề của Stack lo. */
 export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing = false, focusCommentId }: {
   post: post;
   canManage: boolean;
@@ -61,10 +60,11 @@ export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing =
     <Screen>
       {canManage ? (
         <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'flex-end' }}>
-          <Button small variant="outline" icon={editing ? 'close' : 'create-outline'} title={editing ? 'Hủy sửa' : 'Sửa bài'} onPress={() => setEditing((current) => !current)} />
-          <Button small variant="danger" icon="trash-outline" title="Xóa" onPress={onDelete} />
+          <Button small variant="outline" icon={editing ? 'close' : 'create-outline'} title={editing ? 'Huỷ sửa' : 'Sửa bài'} onPress={() => setEditing((current) => !current)} />
+          <Button small variant="danger" icon="trash-outline" title="Xoá" onPress={onDelete} />
         </View>
       ) : null}
+      {focusCommentId ? <CommentContext commentId={focusCommentId} /> : null}
       {editing ? (
         <Card>
           <TextInput
@@ -79,15 +79,8 @@ export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing =
           <Button title="Lưu thay đổi" onPress={saveEdit} loading={saving} />
         </Card>
       ) : (
-        <PostCard post={post} onOpen={() => undefined} onUpdate={onUpdate} inlineComments={false} menu={!canManage} />
+        <PostCard post={post} onOpen={() => undefined} onUpdate={onUpdate} detail menu={!canManage} />
       )}
-      {focusCommentId ? <CommentContext commentId={focusCommentId} /> : null}
-      <Card style={{ padding: 0, gap: 0 }}>
-        <CommentSection
-          postId={post.id}
-          onCountChange={(change) => onUpdate({ ...post, commentCount: Math.max(0, post.commentCount + change) })}
-        />
-      </Card>
     </Screen>
   );
 }

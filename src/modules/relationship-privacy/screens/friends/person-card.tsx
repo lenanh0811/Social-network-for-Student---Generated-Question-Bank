@@ -23,7 +23,7 @@ export function PersonCard({ person, subtitle, width, children }: { person: Pers
                 {person.avatarUrl && !failed
                   ? <Image source={{ uri: person.avatarUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailed(true)} />
                   : <Text style={[styles.initials, { fontSize: width * 0.26 }]}>{initialsOf(person.name)}</Text>}
-                <View style={[StyleSheet.absoluteFill, smooth, { backgroundColor: hovered ? 'rgba(0,0,0,0.06)' : 'transparent' }]} />
+                <View style={[StyleSheet.absoluteFill, smooth, { backgroundColor: hovered ? colors.tint : 'transparent' }]} />
               </View>
               <View style={styles.head}>
                 <Text style={[styles.name, hovered && { textDecorationLine: 'underline' }]} numberOfLines={1}>{person.name}</Text>
@@ -53,7 +53,7 @@ export function CardGrid<T>({ items, render, min = 230 }: { items: T[]; render: 
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#fff', borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, ...glass.shadow },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, ...glass.shadow },
   photo: { aspectRatio: 1, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   initials: { fontWeight: '700', color: colors.primary },
   head: { paddingHorizontal: 12, paddingTop: 10, gap: 2 },

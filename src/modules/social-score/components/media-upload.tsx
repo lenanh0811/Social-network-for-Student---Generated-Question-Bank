@@ -86,7 +86,7 @@ export function MediaUpload({
         {value.map((asset, index) => (
           <View key={asset.url ?? asset.uri} style={styles.preview}>
             {asset.mediaType === 'image' ? <Image source={{ uri: asset.url ?? asset.uri }} style={styles.previewImage} /> : <View style={[styles.previewImage, styles.videoPreview]}><Ionicons name="videocam" size={28} color={colors.muted} /></View>}
-            <Pressable accessibilityRole="button" accessibilityLabel="Gỡ media" onPress={() => onChange(value.filter((_, i) => i !== index))} style={styles.remove}><Ionicons name="close" size={18} color="#fff" /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Gỡ media" onPress={() => onChange(value.filter((_, i) => i !== index))} style={styles.remove}><Ionicons name="close" size={18} color={colors.onPrimary} /></Pressable>
           </View>
         ))}
       </View>
@@ -118,7 +118,7 @@ export function MediaUpload({
               onPress={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}
               style={styles.remove}
             >
-              <Ionicons name="close" size={18} color="#fff" />
+              <Ionicons name="close" size={18} color={colors.onPrimary} />
             </Pressable>
           </View>
         ))}
@@ -147,5 +147,5 @@ const styles = StyleSheet.create({
   videoPreview: { alignItems: 'center', justifyContent: 'center' },
   videoText: { color: colors.text, fontWeight: '600' },
   remove: { position: 'absolute', top: 8, right: 8, height: 30, width: 30, borderRadius: 15, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' },
-  removeText: { color: '#fff', fontSize: 23, lineHeight: 26 },
+  removeText: { color: colors.onPrimary, fontSize: 23, lineHeight: 26 },
 });

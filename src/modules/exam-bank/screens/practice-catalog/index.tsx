@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
 import { listSubjects } from '@/modules/exam-bank/api/client';
 import { listPracticeCatalog, type PracticeSet } from '@/modules/exam-bank/api/extra';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Loading } from '@/components/loading';
 import { Chip } from '@/components/chip';
 import { Empty } from '@/components/empty';
 import { ErrorBox } from '@/components/error-box';
@@ -90,7 +91,7 @@ export default function PracticeCatalog() {
     <SidePanelLayout panel={panel} compact={compact} onRefresh={reload} refreshing={loading && !!data}>
       <SectionHead title={term ? `Kết quả cho “${term}”` : current ? current.name : 'Tất cả bộ câu hỏi'} count={data ? `${items.length}${data.hasNext ? '+' : ''} bộ` : undefined} />
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
-      {loading && !items.length ? <ActivityIndicator color={colors.primary} style={{ margin: 32 }} /> : null}
+      {loading && !items.length ? <Loading /> : null}
       {!loading && !error && !items.length ? (
         <Card><Empty icon="library-outline" text={term ? `Không có bộ câu hỏi nào khớp “${term}”. Thử từ khoá khác hoặc chọn “Tất cả môn”.` : 'Môn này chưa có bộ câu hỏi nào được chốt để luyện tập.'} /></Card>
       ) : null}

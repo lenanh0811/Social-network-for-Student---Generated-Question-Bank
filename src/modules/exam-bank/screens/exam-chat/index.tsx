@@ -79,13 +79,13 @@ export default function ExamChat() {
             {msgs.map((m) => (
               <View key={m.id} style={{ alignItems: m.from === 'lecturer' ? 'flex-end' : 'flex-start' }}>
                 {m.from === 'lecturer' ? (
-                  <View style={{ maxWidth: '88%', backgroundColor: colors.primary, borderRadius: 20, borderBottomRightRadius: 6, paddingVertical: 10, paddingHorizontal: 14 }}><Text style={{ color: '#fff' }}>{m.text}</Text></View>
+                  <View style={{ maxWidth: '88%', backgroundColor: colors.primary, borderRadius: 20, borderBottomRightRadius: 6, paddingVertical: 10, paddingHorizontal: 14 }}><Text style={{ color: colors.onPrimary }}>{m.text}</Text></View>
                 ) : (
                   <Glass strong style={{ maxWidth: '92%', borderRadius: 20, borderBottomLeftRadius: 6, padding: 12, gap: 8 }}>
                     <Row style={{ gap: 6 }}><Ionicons name="sparkles" size={16} color={colors.accent} /><Text style={{ fontWeight: '600', color: colors.text }}>AI</Text></Row>
                     <Text style={{ color: colors.text }}>{m.text}</Text>
                     {m.exam ? (
-                      <View style={{ backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 14, padding: 10, gap: 6, borderWidth: 1, borderColor: glass.edge }}>
+                      <View style={{ backgroundColor: colors.card, borderRadius: 14, padding: 10, gap: 6, borderWidth: 1, borderColor: glass.edge }}>
                         <Text style={{ fontWeight: '600', color: colors.text }}>{m.exam.title}</Text>
                         {m.exam.questions.slice(0, 4).map((q, i) => <Text key={q.id} numberOfLines={1} style={{ color: colors.text }}>{i + 1}. {q.content}</Text>)}
                         {m.exam.questions.length > 4 ? <Muted>… và {m.exam.questions.length - 4} câu nữa</Muted> : null}
@@ -109,9 +109,9 @@ export default function ExamChat() {
           </ScrollView>
           <Row style={{ flexWrap: 'nowrap' }}>
             <TextInput value={text} onChangeText={setText} onSubmitEditing={() => send()} placeholder="Mô tả đề thi bạn muốn tạo…" placeholderTextColor={colors.muted}
-              style={[{ flex: 1, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.8)', color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]} />
+              style={[{ flex: 1, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.card, color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]} />
             <Pressable onPress={() => send()} disabled={!text.trim() || busy} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || busy ? 0.45 : 1 }}>
-              <Ionicons name="arrow-up" size={22} color="#fff" />
+              <Ionicons name="arrow-up" size={22} color={colors.onPrimary} />
             </Pressable>
           </Row>
         </Glass>

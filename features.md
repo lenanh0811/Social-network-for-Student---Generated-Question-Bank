@@ -1,6 +1,6 @@
 # Checklist yêu cầu của thầy
 
-Cập nhật: 28/12/2026. Lấy từ slide đề bài, đối chiếu với code sau khi xong giai đoạn 3. Các việc cần làm nằm trong [plan.md](plan.md).
+Cập nhật: 28/12/2026. Lấy từ slide đề bài, đối chiếu với code sau khi xong giai đoạn 4. Các việc cần làm nằm trong [plan.md](plan.md).
 
 ## 1. Cách đọc
 
@@ -21,16 +21,16 @@ Cập nhật: 28/12/2026. Lấy từ slide đề bài, đối chiếu với code
 |---|---|---|---|---|---|
 | A. Tài khoản | 10 | 1 | 0 | 1 | 12 |
 | B. Bài viết và bảng tin | 22 | 1 | 0 | 0 | 23 |
-| C. Bình luận | 5 | 1 | 0 | 0 | 6 |
+| C. Bình luận | 6 | 0 | 0 | 0 | 6 |
 | D. Bạn bè, theo dõi, chặn | 10 | 0 | 0 | 0 | 10 |
 | E. Nhắn tin và thông báo | 6 | 1 | 0 | 1 | 8 |
 | F. Ngân hàng câu hỏi | 14 | 0 | 0 | 1 | 15 |
 | G. Minigame | 7 | 1 | 0 | 0 | 8 |
-| H. Yêu cầu chung của giao diện | 5 | 2 | 1 | 0 | 8 |
+| H. Yêu cầu chung của giao diện | 7 | 0 | 1 | 0 | 8 |
 | I. Test script và hồ sơ nộp | 0 | 2 | 0 | 1 | 3 |
-| **Tổng** | **79** | **9** | **1** | **4** | **93** |
+| **Tổng** | **82** | **6** | **1** | **4** | **93** |
 
-Đã kiểm chứng với backend thật: **38/93**. Các chức năng của giảng viên chưa kiểm chứng được vì chưa có tài khoản giảng viên (việc 0.3).
+Đã kiểm chứng với backend thật: **39/93**. Các chức năng của giảng viên chưa kiểm chứng được vì chưa có tài khoản giảng viên (việc 0.3).
 
 Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời: F6, G3 (mục 10 của plan.md).
 
@@ -66,38 +66,38 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 |---|---|---|---|---|---|---|---|---|
 | B1 | Đăng bài, tối đa 500 từ | 23 | ✅ | [kiểm tra số từ](src/modules/social-score/screens/create-post/index.tsx#L43)<br>[gọi API](src/modules/social-score/api/social-api.ts#L190) | App đã chặn; backend thì không: vẫn nhận bài 501 từ | – | PO-01, PO-02 | ✅ 28/12 |
 | B2 | Tối đa 4 ảnh mỗi bài | 23, 27 | ✅ | [kiểm tra số ảnh](src/modules/social-score/components/media-upload.tsx#L50) | App đã chặn; backend thì không: vẫn nhận bài 5 ảnh | – | PO-03 | ✅ 28/12 |
-| B3 | Ảnh tối đa 4 MB, không nhận ảnh động | 27 | ✅ | [giới hạn dung lượng](src/modules/social-score/api/social-api.ts#L33)<br>[chặn GIF](src/modules/social-score/api/social-api.ts#L404) | App đã chặn; backend thì không: vẫn nhận ảnh 4,5 MB và GIF | – | PO-03 | ✅ 28/12 |
-| B4 | Sửa, xoá bài của mình | 27 | ✅ | [menu của chủ bài](src/modules/social-score/components/post-menu.tsx#L47)<br>[sửa](src/modules/social-score/api/social-api.ts#L212)<br>[xoá](src/modules/social-score/api/social-api.ts#L235) | – | – | PO-01 | ✅ 28/12 |
-| B5 | Về trang phù hợp sau khi đăng, sửa, xoá | 27 | ✅ | [sau khi đăng](src/app/create.tsx#L5)<br>[sau khi sửa](src/modules/social-score/screens/post/index.tsx#L52)<br>[sau khi xoá](src/modules/social-score/screens/post-route/index.tsx#L30) | – | – | – | ☐ |
+| B3 | Ảnh tối đa 4 MB, không nhận ảnh động | 27 | ✅ | [giới hạn dung lượng](src/modules/social-score/api/social-api.ts#L33)<br>[chặn GIF](src/modules/social-score/api/social-api.ts#L400) | App đã chặn; backend thì không: vẫn nhận ảnh 4,5 MB và GIF | – | PO-03 | ✅ 28/12 |
+| B4 | Sửa, xoá bài của mình | 27 | ✅ | [menu của chủ bài](src/modules/social-score/components/post-menu.tsx#L50)<br>[sửa](src/modules/social-score/api/social-api.ts#L212)<br>[xoá](src/modules/social-score/api/social-api.ts#L235) | – | – | PO-01 | ✅ 28/12 |
+| B5 | Về trang phù hợp sau khi đăng, sửa, xoá | 27 | ✅ | [sau khi đăng](src/app/create.tsx#L5)<br>[sau khi sửa](src/modules/social-score/screens/post/index.tsx#L51)<br>[sau khi xoá](src/modules/social-score/screens/post-route/index.tsx#L30) | – | – | – | ☐ |
 | B6 | Bài viết chỉ có chế độ công khai | 23 | ✅ | [luôn gửi PUBLIC](src/modules/social-score/api/social-api.ts#L202) | Backend vẫn nhận chế độ bạn bè, chỉ mình tôi. Sửa bài cũ thì giữ chế độ xem đang có, để không làm lộ bài riêng tư | 1.3 | PO-04 | ✅ 28/12 |
 | B7 | Chỉ có một cảm xúc là "Thích" | 25 | ✅ | [nút Thích](src/modules/social-score/components/reaction-button.tsx#L7)<br>[thích, bỏ thích](src/modules/social-score/components/post-card.tsx#L40) | Backend vẫn nhận LOVE, WOW | 1.2 | RE-01 | ✅ 28/12 |
-| B8 | Thấy số lượt thích, không xem được danh sách người thích | 26 | ✅ | [chỉ hiện số lượt](src/modules/social-score/components/post-card.tsx#L115) | – | – | – | ☐ |
+| B8 | Thấy số lượt thích, không xem được danh sách người thích | 26 | ✅ | [chỉ hiện số lượt](src/modules/social-score/components/post-card.tsx#L113) | – | – | – | ☐ |
 | B9 | Bài dài có "Xem thêm", mở rồi không thu lại | 28 | ✅ | [ExpandableText](src/modules/social-score/components/expandable-text.tsx#L11) | – | 3.3 | – | ✅ 28/12 |
-| B10 | Xem ảnh toàn màn hình như Facebook | 27 | ✅ | [xem ảnh lớn](src/components/image-viewer.tsx#L7) | – | 3.2 | – | ✅ 28/12 |
+| B10 | Xem ảnh toàn màn hình như Facebook | 27 | ✅ | [xem ảnh lớn](src/components/image-viewer.tsx#L8) | – | 3.2 | – | ✅ 28/12 |
 | B11 | Ảnh hiển thị căn giữa | 28 | ✅ | [cắt ảnh quanh tâm](src/components/image-grid.tsx#L21) | – | – | – | ☐ |
 | B12 | Giảng viên đăng video bài giảng | 27, 56 | ✅ | [chọn loại bài video](src/modules/social-score/screens/create-post/index.tsx#L21)<br>[tải video theo phần](src/modules/social-score/components/media-upload.tsx#L69) | – | – | – | ☐ |
-| B13 | Xem video trong bài | 27 | ✅ | [trình phát video](src/components/video-player.web.tsx#L4)<br>[trong bài viết](src/modules/social-score/components/post-card.tsx#L81) | File video tải được, là H.264. Cần bấm phát thử một lần bằng Chrome | 3.1 | – | ☐ |
+| B13 | Xem video trong bài | 27 | ✅ | [trình phát video](src/components/video-player.web.tsx#L5)<br>[trong bài viết](src/modules/social-score/components/post-card.tsx#L81) | File video tải được, là H.264. Cần bấm phát thử một lần bằng Chrome | 3.1 | – | ☐ |
 | B14 | Trang danh sách video bài giảng | 56 | ✅ | [màn video](src/modules/social-score/screens/videos/index.tsx#L19) | Lọc được theo môn học | 3.9 | – | ✅ 28/12 |
 | B15 | Ghi chú của giảng viên trên bài viết | 56 | ✅ | [hiện và sửa ghi chú](src/modules/social-score/components/lecturer-note.tsx#L11)<br>[gọi API](src/modules/social-score/api/social-api.ts#L243) | Mới thử với phản hồi giả lập, chưa có tài khoản giảng viên | 3.10 | – | ☐ |
 | B16 | Bảng tin ưu tiên bạn bè, rồi người khác, theo thời gian | 25 | ⚠️ | [getFeed](src/modules/social-score/api/social-api.ts#L131)<br>[test](tests/reports/requirements-report.live.md#L138) | Backend chưa đạt: không trả bài của người chưa kết bạn; bài bạn bè cũ nằm sau tin của người khác | Chưa có | FE-01 | ☐ |
 | B17 | Kéo xuống để làm mới, kéo lên để tải thêm | 35 | ✅ | [nút làm mới](src/modules/social-score/screens/feed/index.tsx#L65)<br>[tự tải thêm](src/modules/social-score/screens/feed/index.tsx#L61) | Trên web làm mới bằng nút thay cho kéo xuống | 3.11 | – | ✅ 28/12 |
 | B18 | Báo có bài mới trên bảng tin | 58 | ✅ | [kiểm tra bài mới](src/modules/social-score/screens/feed/index.tsx#L52) | Kiểm tra mỗi 60 giây | 3.12 | – | ✅ 28/12 |
 | B19 | Lưu tạm bảng tin | 35 | ✅ | [đọc bản lưu](src/modules/social-score/screens/feed/index.tsx#L25)<br>[xoá khi đăng xuất](src/context/auth.tsx#L64) | Xoá khi đăng xuất | 3.7 | – | ✅ 28/12 |
-| B20 | Báo cáo bài viết của người khác | 24 | ✅ | [mục báo cáo](src/modules/social-score/components/post-menu.tsx#L54)<br>[gọi API](src/modules/relationship-privacy/api/client.ts#L120)<br>[ở trang chi tiết](src/modules/social-score/screens/post/index.tsx#L82) | Đã mở được màn báo cáo, chưa gửi thử | 3.4 | – | ☐ |
-| B21 | Tìm kiếm bài viết, người dùng; lịch sử tìm kiếm | 29, 58 | ✅ | [màn tìm kiếm](src/modules/social-score/screens/search/index.tsx#L62)<br>[từ khoá đã lưu](src/modules/social-score/components/search-box.tsx#L61) | – | – | – | ☐ |
-| B22 | Tìm đúng cả khi đảo thứ tự từ ("đội bóng Nam Việt đá") | 29 | ✅ | [search](src/modules/social-score/api/social-api.ts#L324)<br>[test](tests/reports/requirements-report.live.md#L147) | Backend trả đúng bài | – | SE-01 | ✅ 28/12 |
+| B20 | Báo cáo bài viết của người khác | 24 | ✅ | [mục báo cáo](src/modules/social-score/components/post-menu.tsx#L57)<br>[gọi API](src/modules/relationship-privacy/api/client.ts#L120)<br>[ở trang chi tiết](src/modules/social-score/screens/post/index.tsx#L82) | Đã mở được màn báo cáo, chưa gửi thử | 3.4 | – | ☐ |
+| B21 | Tìm kiếm bài viết, người dùng; lịch sử tìm kiếm | 29, 58 | ✅ | [màn tìm kiếm](src/modules/social-score/screens/search/index.tsx#L64)<br>[từ khoá đã lưu](src/modules/social-score/components/search-box.tsx#L61) | – | – | – | ☐ |
+| B22 | Tìm đúng cả khi đảo thứ tự từ ("đội bóng Nam Việt đá") | 29 | ✅ | [search](src/modules/social-score/api/social-api.ts#L320)<br>[test](tests/reports/requirements-report.live.md#L147) | Backend trả đúng bài | – | SE-01 | ✅ 28/12 |
 | B23 | Không có gắn thẻ người khác | 28 | ✅ | tìm "mention", "gắn thẻ" trong `src/` không có kết quả | – | – | – | ☐ |
 
 ### C. Bình luận
 
 | Mã | Yêu cầu | Slide | Tình trạng | Bằng chứng | Còn thiếu / ghi chú | Plan | Test | Backend thật |
 |---|---|---|---|---|---|---|---|---|
-| C1 | Viết bình luận, tối đa 500 từ | 23 | ✅ | [ở bảng tin](src/modules/social-score/components/inline-comments.tsx#L66)<br>[ở trang chi tiết](src/modules/social-score/components/comment-section.tsx#L52)<br>[gọi API](src/modules/social-score/api/social-api.ts#L276) | App đã chặn; backend thì không: vẫn nhận bình luận 501 từ | – | CM-01 | ✅ 28/12 |
-| C2 | Chỉ gồm chữ, link, biểu tượng cảm xúc | 26 | ✅ | [chỉ gửi nội dung chữ](src/modules/social-score/components/inline-comments.tsx#L72) | Link chưa bấm được, đề không bắt buộc | – | – | ☐ |
-| C3 | Không sửa được bình luận | 25 | ✅ | [bảng tin chỉ có Xoá](src/modules/social-score/components/comment-bubble.tsx#L53)<br>[trang chi tiết chỉ có Xóa](src/modules/social-score/components/comment-section.tsx#L98) | App không có nút sửa, nhưng backend vẫn cho sửa | 1.5 | CM-03 | ✅ 28/12 |
-| C4 | Chủ bài không xoá được bình luận của người khác | 25 | ✅ | [chỉ chủ bình luận thấy nút xoá (bảng tin)](src/modules/social-score/components/inline-comments.tsx#L102)<br>[trang chi tiết](src/modules/social-score/components/comment-section.tsx#L95) | – | – | CM-02 | ✅ 28/12 |
-| C5 | Không thả cảm xúc vào bình luận | 26 | ✅ | [bình luận chỉ có nút xoá](src/modules/social-score/components/comment-bubble.tsx#L15) | – | – | RE-02 | ✅ 28/12 |
-| C6 | Xem hết bình luận của bài | 23, 57 | ⚠️ | [bảng tin có tải thêm](src/modules/social-score/components/inline-comments.tsx#L45) | Trang chi tiết [chỉ tải 20 bình luận đầu](src/modules/social-score/components/comment-section.tsx#L33) | 4.4 | – | ☐ |
+| C1 | Viết bình luận, tối đa 500 từ | 23 | ✅ | [kiểm tra số từ](src/modules/social-score/components/inline-comments.tsx#L64)<br>[gọi API](src/modules/social-score/api/social-api.ts#L272) | App đã chặn; backend thì không: vẫn nhận bình luận 501 từ | – | CM-01 | ✅ 28/12 |
+| C2 | Chỉ gồm chữ, link, biểu tượng cảm xúc | 26 | ✅ | [chỉ gửi nội dung chữ](src/modules/social-score/components/inline-comments.tsx#L70) | Link chưa bấm được, đề không bắt buộc | – | – | ☐ |
+| C3 | Không sửa được bình luận | 25 | ✅ | [menu chỉ có Xoá](src/modules/social-score/components/comment-bubble.tsx#L56) | App không có nút sửa, nhưng backend vẫn cho sửa | 1.5 | CM-03 | ✅ 28/12 |
+| C4 | Chủ bài không xoá được bình luận của người khác | 25 | ✅ | [chỉ chủ bình luận thấy nút xoá](src/modules/social-score/components/inline-comments.tsx#L101) | – | – | CM-02 | ✅ 28/12 |
+| C5 | Không thả cảm xúc vào bình luận | 26 | ✅ | [bình luận chỉ có nút xoá](src/modules/social-score/components/comment-bubble.tsx#L17) | – | – | RE-02 | ✅ 28/12 |
+| C6 | Xem hết bình luận của bài | 23, 57 | ✅ | [bảng tin có tải thêm](src/modules/social-score/components/inline-comments.tsx#L47)<br>[trang chi tiết mở sẵn, tải thêm được](src/modules/social-score/components/inline-comments.tsx#L47) | – | 4.4 | – | ✅ 28/12 |
 
 ### D. Bạn bè, theo dõi, chặn
 
@@ -109,8 +109,8 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | D4 | Chặn, bỏ chặn, chặn lại bất cứ lúc nào | 24, 62 | ✅ | [nút chặn](src/modules/relationship-privacy/components/relationship-panel.tsx#L136)<br>[danh sách đã chặn](src/modules/relationship-privacy/screens/blocked-users/index.tsx#L25)<br>[gọi API](src/modules/relationship-privacy/api/client.ts#L94) | – | – | BL-04 | ✅ 28/12 |
 | D5 | Chặn thì tự huỷ kết bạn | 24 | ✅ | [gọi API chặn](src/modules/relationship-privacy/api/client.ts#L94)<br>[test](tests/reports/requirements-report.live.md#L179) | Backend xử lý | – | BL-01 | ✅ 28/12 |
 | D6 | Chặn thì không nhắn tin được cho nhau | 24 | ✅ | [mở chat](src/modules/messaging-notification/api/messages.ts#L33)<br>[test](tests/reports/requirements-report.live.md#L186) | Backend xử lý | – | BL-02 | ✅ 28/12 |
-| D7 | Chặn thì không xem được trang cá nhân của nhau | 24 | ✅ | [màn trang cá nhân](src/modules/auth-user/screens/user-profile/index.tsx#L71)<br>[test](tests/reports/requirements-report.live.md#L186) | App tự ẩn ở cả hai phía; backend chưa đạt: vẫn trả hồ sơ | 3.13 | BL-02 | ✅ 28/12 |
-| D8 | Người chặn không thấy bình luận, lượt thích cũ; dữ liệu không bị xoá | 24 | ✅ | [lọc ở bảng tin](src/modules/social-score/components/inline-comments.tsx#L94)<br>[lọc ở trang chi tiết](src/modules/social-score/components/comment-section.tsx#L25)<br>[test](tests/reports/requirements-report.live.md#L197) | App tự ẩn bình luận; backend chưa đạt: vẫn trả về. Lượt thích chỉ hiện tổng số nên không lộ tên | 3.14 | BL-03 | ✅ 28/12 |
+| D7 | Chặn thì không xem được trang cá nhân của nhau | 24 | ✅ | [màn trang cá nhân](src/modules/auth-user/screens/user-profile/index.tsx#L53)<br>[test](tests/reports/requirements-report.live.md#L186) | App tự ẩn ở cả hai phía; backend chưa đạt: vẫn trả hồ sơ | 3.13 | BL-02 | ✅ 28/12 |
+| D8 | Người chặn không thấy bình luận, lượt thích cũ; dữ liệu không bị xoá | 24 | ✅ | [lọc bình luận](src/modules/social-score/components/inline-comments.tsx#L93)<br>[test](tests/reports/requirements-report.live.md#L197) | App tự ẩn bình luận; backend chưa đạt: vẫn trả về. Lượt thích chỉ hiện tổng số nên không lộ tên | 3.14 | BL-03 | ✅ 28/12 |
 | D9 | Bảng tin không có bài của người đã chặn | 25 | ✅ | [getFeed](src/modules/social-score/api/social-api.ts#L131)<br>[test](tests/reports/requirements-report.live.md#L205) | Backend xử lý | – | BL-04 | ✅ 28/12 |
 | D10 | Báo cáo người dùng | 62 | ✅ | [mục báo cáo](src/modules/relationship-privacy/components/relationship-panel.tsx#L139)<br>[gọi API](src/modules/relationship-privacy/api/client.ts#L120) | – | – | – | ☐ |
 
@@ -119,11 +119,11 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | Mã | Yêu cầu | Slide | Tình trạng | Bằng chứng | Còn thiếu / ghi chú | Plan | Test | Backend thật |
 |---|---|---|---|---|---|---|---|---|
 | E1 | Chat 1-1 theo thời gian thực | 32, 39, 64 | ✅ | [gửi tin](src/modules/messaging-notification/hooks/use-chat-socket.ts#L297)<br>[kênh nhận](src/modules/messaging-notification/api/realtime/stomp.config.ts#L17)<br>[mở chat](src/modules/messaging-notification/api/messages.ts#L33) | – | – | CH-01 | ✅ 28/12 |
-| E2 | Báo đang nhập | 39, 64 | ✅ | [hiện "đang nhập"](src/modules/messaging-notification/screens/message/index.tsx#L146)<br>[kênh gửi](src/modules/messaging-notification/api/realtime/stomp.config.ts#L16) | – | – | CH-01 | ✅ 28/12 |
+| E2 | Báo đang nhập | 39, 64 | ✅ | [hiện "đang nhập"](src/modules/messaging-notification/screens/message/index.tsx#L144)<br>[kênh gửi](src/modules/messaging-notification/api/realtime/stomp.config.ts#L16) | – | – | CH-01 | ✅ 28/12 |
 | E3 | Báo đã đọc | 64 | ✅ | [sendRead](src/modules/messaging-notification/hooks/use-chat-socket.ts#L55)<br>[kênh gửi](src/modules/messaging-notification/api/realtime/stomp.config.ts#L15) | – | – | CH-01 | ✅ 28/12 |
 | E4 | Không có chat nhóm | 25, 27 | ✅ | [lọc bỏ nhóm cũ](src/modules/messaging-notification/api/adapters.ts#L26)<br>[bỏ qua tin nhắn nhóm](src/modules/messaging-notification/hooks/use-chat-socket.ts#L136) | Backend vẫn có API tạo nhóm. Chưa thử app với tài khoản đang có nhóm | 1.4 | CH-02 | ☐ |
-| E5 | Danh sách thông báo, đánh dấu đã đọc | 65 | ✅ | [bảng thông báo](src/modules/messaging-notification/components/notification-popover.tsx#L23)<br>[đọc một](src/modules/messaging-notification/api/notifications.ts#L38)<br>[đọc tất cả](src/modules/messaging-notification/api/notifications.ts#L43) | – | – | – | ☐ |
-| E6 | Bật, tắt thông báo đẩy theo loại | 29, 65 | ✅ | [màn cài đặt](src/modules/auth-user/screens/push-settings/index.tsx#L47)<br>[gọi API](src/modules/auth-user/api/extra.ts#L150) | Chỉ có tác dụng khi đã có thông báo đẩy (dòng dưới) | – | – | ☐ |
+| E5 | Danh sách thông báo, đánh dấu đã đọc | 65 | ✅ | [bảng thông báo](src/modules/messaging-notification/components/notification-popover.tsx#L25)<br>[đọc một](src/modules/messaging-notification/api/notifications.ts#L38)<br>[đọc tất cả](src/modules/messaging-notification/api/notifications.ts#L43) | – | – | – | ☐ |
+| E6 | Bật, tắt thông báo đẩy theo loại | 29, 65 | ✅ | [màn cài đặt](src/modules/auth-user/screens/push-settings/index.tsx#L47)<br>[gọi API](src/modules/auth-user/api/extra.ts#L151) | Chỉ có tác dụng khi đã có thông báo đẩy (dòng dưới) | – | – | ☐ |
 | E7 | Nhận thông báo đẩy | 26, 32 | ❌ | – | Hàm [setPushToken](src/modules/auth-user/api/client.ts#L360) chưa được gọi | 5.1 | – | ☐ |
 | E8 | Âm thanh: tắt, mặc định, giọng nói | 29 | ⚠️ | [bật/tắt âm thanh](src/modules/auth-user/screens/push-settings/index.tsx#L70) | Chưa có lựa chọn giọng nói | 5.3 | – | ☐ |
 
@@ -157,8 +157,8 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | G4 | MG4: đoán quy mô ngân hàng, lấy top 3 | 30, 54 | ✅ | [Mg4](src/modules/exam-bank/screens/games/number-games.tsx#L100)<br>[gọi API](src/modules/exam-bank/api/client.ts#L172) | Top 3 do backend tính | – | GA-02 | ☐ |
 | G5 | MG5: báo câu lỗi, giảng viên xác nhận | 30 | ✅ | [báo lỗi](src/modules/exam-bank/components/report-question.tsx#L42)<br>[giảng viên xử lý](src/modules/exam-bank/screens/error-report-detail/index.tsx#L74) | – | – | GA-03 | ☐ |
 | G6 | MG6: tìm câu do AI tạo, mỗi phiên một lần | 30, 54 | ✅ | [Mg6](src/modules/exam-bank/screens/games/other-games.tsx#L80)<br>[gọi API](src/modules/exam-bank/api/client.ts#L191) | Chỉ mở thứ Bảy | – | GA-04 | ☐ |
-| G7 | Bảng xếp hạng, lịch sử dự đoán | 54 | ✅ | [xếp hạng](src/modules/exam-bank/screens/games/index.tsx#L195)<br>[lịch sử](src/modules/exam-bank/screens/games/index.tsx#L158) | – | – | – | ☐ |
-| G8 | Cửa hàng vật phẩm, trang bị (tuỳ chọn) | 66 | ✅ | [màn cửa hàng](src/modules/auth-user/screens/shop/index.tsx#L63)<br>[mua](src/modules/auth-user/api/extra.ts#L95)<br>[trang bị](src/modules/auth-user/api/extra.ts#L116) | – | – | – | ☐ |
+| G7 | Bảng xếp hạng, lịch sử dự đoán | 54 | ✅ | [xếp hạng](src/modules/exam-bank/screens/games/index.tsx#L194)<br>[lịch sử](src/modules/exam-bank/screens/games/index.tsx#L157) | – | – | – | ☐ |
+| G8 | Cửa hàng vật phẩm, trang bị (tuỳ chọn) | 66 | ✅ | [màn cửa hàng](src/modules/auth-user/screens/shop/index.tsx#L63)<br>[mua](src/modules/auth-user/api/extra.ts#L96)<br>[trang bị](src/modules/auth-user/api/extra.ts#L117) | – | – | – | ☐ |
 
 ### H. Yêu cầu chung của giao diện
 
@@ -167,10 +167,10 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | H1 | Màn chờ và báo lỗi, có nút thử lại | 35 | ✅ | [Loading](src/components/loading.tsx#L4)<br>[ErrorBox](src/components/error-box.tsx#L6) | – | – | – | ☐ |
 | H2 | Kiểm tra dữ liệu nhập trước, rồi mới gọi mạng | 35, 36 | ✅ | [đăng nhập](src/modules/auth-user/screens/login/index.tsx#L26)<br>[đăng bài](src/modules/social-score/screens/create-post/index.tsx#L43) | – | – | – | ☐ |
 | H3 | Báo lỗi kết nối rõ ràng, thống nhất | 35, 36 | ✅ | [câu báo lỗi chung](src/api/http.ts#L31) | – | 3.6 | – | ✅ 28/12 |
-| H4 | Báo sớm khi mất mạng | 36 | ✅ | [màn chat có báo](src/modules/messaging-notification/screens/message/index.tsx#L116)<br>[thanh báo mất mạng](src/components/network-banner.tsx#L7) | – | 3.6 | – | ✅ 28/12 |
-| H5 | Hiệu ứng chuyển động như Facebook | 35 | ✅ | [hiệu ứng rê chuột](src/components/interaction.ts#L19)<br>[menu mờ dần](src/modules/social-score/components/post-menu.tsx#L68) | – | – | – | ☐ |
-| H6 | Mã màu nằm trong một file duy nhất | 37 | ⚠️ | [theme.ts](src/theme.ts#L1) | Còn khoảng 180 chỗ ghi màu trực tiếp | 4.3 | – | ☐ |
-| H7 | Dung lượng cài đặt nhỏ | 37 | ⚠️ | – | Còn thư viện thừa [axios](package.json#L8) | 4.2 | – | ☐ |
+| H4 | Báo sớm khi mất mạng | 36 | ✅ | [màn chat có báo](src/modules/messaging-notification/screens/message/index.tsx#L114)<br>[thanh báo mất mạng](src/components/network-banner.tsx#L7) | – | 3.6 | – | ✅ 28/12 |
+| H5 | Hiệu ứng chuyển động như Facebook | 35 | ✅ | [hiệu ứng rê chuột](src/components/interaction.ts#L19)<br>[menu mờ dần](src/modules/social-score/components/post-menu.tsx#L71) | – | – | – | ☐ |
+| H6 | Mã màu nằm trong một file duy nhất | 37 | ✅ | [theme.ts](src/theme.ts#L1) | – | 4.3 | – | ☐ |
+| H7 | Dung lượng cài đặt nhỏ | 37 | ✅ | [package.json](package.json#L5) | Đã gỡ thư viện thừa axios. Chưa đo dung lượng bản cài điện thoại | 4.2 | – | ☐ |
 | H8 | Không bị treo, thoát đột ngột | 35 | 🧪 | – | Cần chạy thử tay toàn bộ app với backend thật | 6.2 | – | ☐ |
 
 ### I. Test script và hồ sơ nộp

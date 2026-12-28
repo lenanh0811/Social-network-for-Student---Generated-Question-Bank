@@ -111,7 +111,7 @@ export function SearchBox() {
                 </Row>
               ))}
               <Row onPress={() => submit()}>
-                <View style={[s.iconCircle, { backgroundColor: colors.primary }]}><Ionicons name="search" size={18} color="#fff" /></View>
+                <View style={[s.iconCircle, { backgroundColor: colors.primary }]}><Ionicons name="search" size={18} color={colors.onPrimary} /></View>
                 <Text style={[s.title, { flex: 1, color: colors.primary }]} numberOfLines={1}>Tìm kiếm “{term}”</Text>
               </Row>
             </>
@@ -163,8 +163,8 @@ const s = StyleSheet.create({
   field: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.bg },
   input: { flex: 1, fontSize: 14, color: colors.text, padding: 0, minWidth: 0 },
   panel: {
-    position: 'absolute', top: 46, left: -52, backgroundColor: '#fff', borderRadius: 12, padding: 8, zIndex: 50,
-    shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
+    position: 'absolute', top: 46, left: -52, backgroundColor: colors.card, borderRadius: 12, padding: 8, zIndex: 50,
+    shadowColor: colors.shadow, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
   },
   heading: { fontSize: 17, fontWeight: '700', color: colors.text, paddingHorizontal: 8, paddingVertical: 6 },
   empty: { color: colors.muted, fontSize: 14, paddingHorizontal: 8, paddingBottom: 8 },

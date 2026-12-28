@@ -139,7 +139,9 @@ Làm đủ **3 việc**, mỗi việc một dòng:
    - `roles`: bỏ trống = ai cũng thấy.
    - Chỉ thêm **dòng của mình**, không đổi thứ tự/dòng của người khác (tránh xung đột khi gộp code).
 
-**Giao diện dùng chung:** nút, ô nhập, thẻ, màu… lấy từ `@/components/*` và `@/theme`. Không tự chế màu / nút riêng.
+**Giao diện dùng chung:** nút, ô nhập, thẻ, màu… lấy từ `@/components/*` và `@/theme`. Không tự chế màu / nút riêng. Cần màu mới thì thêm vào `src/theme.ts`, đặt tên theo công dụng.
+
+**Cách viết chữ:** "Xoá", "Huỷ", "Khoá", "Tuỳ" (không viết "Xóa", "Hủy", "Khóa", "Tùy").
 
 ---
 

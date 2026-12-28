@@ -53,7 +53,7 @@ export function PanelItem({ icon, label, hint, count, active, onPress, iconBg, i
     <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: !!active }}
       style={(st) => [s.item, smooth, active ? { backgroundColor: colors.hover } : hoverBg(st)]}>
       <View style={[s.icon, { backgroundColor: active && !iconBg ? colors.primary : iconBg ?? colors.secondary }]}>
-        <Ionicons name={icon} size={20} color={active && !iconBg ? '#fff' : iconColor ?? colors.text} />
+        <Ionicons name={icon} size={20} color={active && !iconBg ? colors.onPrimary : iconColor ?? colors.text} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={[s.itemLabel, active && { color: colors.primary }]} numberOfLines={2}>{label}</Text>
@@ -108,7 +108,7 @@ export function BandCard({ width, hue, bandTitle, bandSub, bandRight, onPress, l
                 {bandRight ? <View style={s.bandRight}>{bandRight}</View> : null}
                 <Text style={[s.bandTitle, { color: hue.fg }]} numberOfLines={1}>{bandTitle}</Text>
                 {bandSub ? <Text style={[s.bandSub, { color: hue.fg }]} numberOfLines={1}>{bandSub}</Text> : null}
-                <View style={[StyleSheet.absoluteFill, smooth, { backgroundColor: hovered ? 'rgba(0,0,0,0.04)' : 'transparent' }]} />
+                <View style={[StyleSheet.absoluteFill, smooth, { backgroundColor: hovered ? colors.tint : 'transparent' }]} />
               </View>
               <View style={s.body}>{children(hovered)}</View>
             </>
@@ -129,7 +129,7 @@ export const cardText = StyleSheet.create({
 
 const s = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row', backgroundColor: colors.bg },
-  panel: { width: 360, flexGrow: 0, backgroundColor: '#fff', borderRightWidth: 1, borderRightColor: colors.hoverOnBg, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 1, height: 0 } },
+  panel: { width: 360, flexGrow: 0, backgroundColor: colors.card, borderRightWidth: 1, borderRightColor: colors.hoverOnBg, shadowColor: colors.shadow, shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 1, height: 0 } },
   panelContent: { paddingHorizontal: 12, paddingBottom: 24, gap: 10 },
   panelTitle: { fontSize: 24, fontWeight: '700', color: colors.text, paddingHorizontal: 4 },
   panelSection: { fontSize: 17, fontWeight: '700', color: colors.text, paddingHorizontal: 4, marginTop: 6 },
@@ -142,7 +142,7 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headTitle: { flexShrink: 1, fontSize: 20, fontWeight: '700', color: colors.text },
   headCount: { flexShrink: 0, fontSize: 17, color: colors.muted },
-  card: { backgroundColor: '#fff', borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: colors.hoverOnBg, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+  card: { backgroundColor: colors.card, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: colors.hoverOnBg, shadowColor: colors.shadow, shadowOpacity: 0.06, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
   band: { height: 96, paddingHorizontal: 16, justifyContent: 'flex-end', paddingBottom: 12 },
   bandRight: { position: 'absolute', top: 12, right: 12 },
   bandTitle: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },

@@ -28,10 +28,10 @@ export function Dialog({ visible, title, onClose, children, footer }: {
 }
 
 const s = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(244,245,247,0.85)", alignItems: "center", justifyContent: "center", padding: 12 },
+  backdrop: { flex: 1, backgroundColor: colors.scrim, alignItems: "center", justifyContent: "center", padding: 12 },
   dialog: {
-    width: "100%", maxWidth: 520, maxHeight: "92%", backgroundColor: "#fff", borderRadius: 12, overflow: "hidden",
-    shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12,
+    width: "100%", maxWidth: 520, maxHeight: "92%", backgroundColor: colors.card, borderRadius: 12, overflow: "hidden",
+    shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12,
   },
   head: { height: 60, alignItems: "center", justifyContent: "center", borderBottomWidth: 1, borderBottomColor: colors.hoverOnBg },
   title: { fontSize: 20, fontWeight: "700", color: colors.text },

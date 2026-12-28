@@ -95,7 +95,7 @@ export default function ReviewSession() {
         <H1>{meta?.title ?? `Phiên #${id}`}</H1>
         <Muted>{[meta?.authorName, meta?.subject, meta?.className].filter(Boolean).join(' · ')}{meta ? ' · ' : ''}{data.questions.length} câu hỏi</Muted>
       </Card>
-      <Card style={{ backgroundColor: 'rgba(230,236,248,0.75)' }}>
+      <Card style={{ backgroundColor: colors.primarySoft }}>
         <Muted>💡 Tích chọn các câu chưa duyệt rồi bấm Duyệt hoặc Từ chối. Chạm vào câu hỏi để xem, sửa hoặc nhờ AI tinh chỉnh. Xong thì bấm “Chốt hoàn tất duyệt”.</Muted>
       </Card>
       {msg ? <Text style={{ color: msg.ok ? colors.success : colors.danger, fontWeight: '600' }}>{msg.t}</Text> : null}

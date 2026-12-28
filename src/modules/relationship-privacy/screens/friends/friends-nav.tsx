@@ -30,7 +30,7 @@ export function FriendsNav({ value, onChange, requests, top }: {
               style={(st) => [s.item, smooth, on ? { backgroundColor: colors.hover } : hoverBg(st)]}
             >
               <View style={[s.icon, on && { backgroundColor: colors.primary }]}>
-                <Ionicons name={n.icon} size={20} color={on ? '#fff' : colors.text} />
+                <Ionicons name={n.icon} size={20} color={on ? colors.onPrimary : colors.text} />
               </View>
               <Text style={s.label} numberOfLines={1}>{n.label}</Text>
               {n.value === 'requests' && requests ? <View style={s.badge}><Text style={s.badgeText}>{requests > 99 ? '99+' : requests}</Text></View> : null}
@@ -44,11 +44,11 @@ export function FriendsNav({ value, onChange, requests, top }: {
 }
 
 const s = StyleSheet.create({
-  panel: { width: 360, backgroundColor: '#fff', paddingHorizontal: 8, borderRightWidth: 1, borderRightColor: colors.hoverOnBg, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 1, height: 0 } },
+  panel: { width: 360, backgroundColor: colors.card, paddingHorizontal: 8, borderRightWidth: 1, borderRightColor: colors.hoverOnBg, shadowColor: colors.shadow, shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 1, height: 0 } },
   title: { fontSize: 24, fontWeight: '700', color: colors.text, paddingHorizontal: 8, paddingBottom: 8 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 999 },
   icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' },
   label: { flex: 1, fontSize: 17, fontWeight: '600', color: colors.text },
-  badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: '#E41E3F', alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.badge, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
 });

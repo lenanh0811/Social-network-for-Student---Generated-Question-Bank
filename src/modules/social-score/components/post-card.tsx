@@ -19,7 +19,7 @@ import { PostMenu } from '@/modules/social-score/components/post-menu';
 import { timeAgo } from '@/utils/time-ago';
 import { colors } from '@/theme';
 
-export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = true, menu = true }: {
+export function PostCard({ post, onOpen, onUpdate, onDeleted, detail = false, menu = true }: {
   post: post;
   onOpen: () => void;
   onUpdate: (post: post) => void;
@@ -27,12 +27,12 @@ export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = t
   onDeleted?: (id: string) => void;
   /** Nút "…" ở góc phải. Tắt ở trang chi tiết bài của mình vì trang đó đã có nút Sửa / Xoá riêng. */
   menu?: boolean;
-  /** Bình luận ngay dưới bài (Bảng tin, trang cá nhân). Tắt ở trang chi tiết bài viết vì trang đó đã có khu bình luận đầy đủ. */
-  inlineComments?: boolean;
+  /** Trang chi tiết bài viết: hiện hết nội dung và mở sẵn bình luận. */
+  detail?: boolean;
 }) {
   const comments = useRef<InlineCommentsHandle>(null);
-  const openComments = () => (inlineComments ? comments.current?.open() : onOpen());
-  const focusComment = () => (inlineComments ? comments.current?.focus() : onOpen());
+  const openComments = () => comments.current?.open();
+  const focusComment = () => comments.current?.focus();
   const [reacting, setReacting] = useState(false);
 
   /** Đổi giao diện ngay (lạc quan), rồi đồng bộ với kết quả server; lỗi thì trả lại như cũ. */
@@ -75,7 +75,7 @@ export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = t
         {menu ? <PostMenu post={post} onDeleted={onDeleted} /> : null}
       </View>
 
-      <ExpandableText text={post.content} onPress={onOpen} full={!inlineComments} />
+      <ExpandableText text={post.content} onPress={onOpen} full={detail} />
 
       <ImageGrid urls={post.mediaUrls.filter((url) => !isVideo(url))} />
       {post.mediaUrls.filter(isVideo).map((url) => <VideoPlayer key={url} uri={url} />)}
@@ -91,12 +91,10 @@ export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = t
         </Pressable>
       </View>
 
-      {inlineComments ? (
-        <InlineComments
-          ref={comments} postId={post.id} total={post.commentCount}
-          onCountChange={(d) => onUpdate({ ...post, commentCount: Math.max(0, post.commentCount + d) })}
-        />
-      ) : null}
+      <InlineComments
+        ref={comments} postId={post.id} total={post.commentCount} startOpen={detail}
+        onCountChange={(d) => onUpdate({ ...post, commentCount: Math.max(0, post.commentCount + d) })}
+      />
     </Card>
   );
 }
@@ -113,7 +111,7 @@ function Summary({ post, onOpenComments }: { post: post; onOpenComments: () => v
     <View style={styles.summary}>
       {post.reactionCount ? (
         <View style={styles.summaryLeft} accessibilityLabel={`${post.reactionCount} lượt thích`}>
-          <View style={styles.likeIcon}><Ionicons name="thumbs-up" size={10} color="#fff" /></View>
+          <View style={styles.likeIcon}><Ionicons name="thumbs-up" size={10} color={colors.onPrimary} /></View>
           <Text style={styles.summaryText}>{post.myReaction !== 'NONE' ? (others > 0 ? `Bạn và ${others} người khác` : 'Bạn') : post.reactionCount}</Text>
         </View>
       ) : <View />}

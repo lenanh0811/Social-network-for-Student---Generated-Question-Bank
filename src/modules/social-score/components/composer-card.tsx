@@ -27,7 +27,7 @@ export function ComposerCard({ onCreate }: { onCreate: () => void }) {
           <Text style={s.placeholder} numberOfLines={1}>{firstName} ơi, bạn đang nghĩ gì thế?</Text>
         </Pressable>
         <Pressable onPress={onCreate} accessibilityRole="button" accessibilityLabel="Đăng ảnh hoặc video" style={(st) => [s.icon, smooth, hoverBg(st)]}>
-          <Ionicons name="images" size={24} color="#45BD62" />
+          <Ionicons name="images" size={24} color={colors.photo} />
         </Pressable>
       </View>
     </Card>

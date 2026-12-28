@@ -19,7 +19,7 @@ export function MessageBubble({ data, onActions }: { data: MessageItemData; onAc
         )}
       </View>
       {onActions && Number(data.id) > 0 && !data.pending ? (
-        <Pressable onPress={onActions} hitSlop={8} accessibilityRole="button" accessibilityLabel="Tùy chọn tin nhắn" style={{ padding: 8, alignSelf: "center" }}>
+        <Pressable onPress={onActions} hitSlop={8} accessibilityRole="button" accessibilityLabel="Tuỳ chọn tin nhắn" style={{ padding: 8, alignSelf: "center" }}>
           <Ionicons name="ellipsis-horizontal" size={20} color={colors.muted} />
         </Pressable>
       ) : null}
@@ -47,6 +47,6 @@ const styles = StyleSheet.create({
   textMine: { color: colors.card, fontSize: 15 },
   textOther: { color: colors.text, fontSize: 15 },
   time: { fontSize: 11, color: colors.muted, marginTop: 4 },
-  timeMine: { color: "rgba(255,255,255,0.8)" },
+  timeMine: { color: colors.onPrimaryMuted },
   status: { fontSize: 10, color: colors.muted, marginTop: 2 },
 });

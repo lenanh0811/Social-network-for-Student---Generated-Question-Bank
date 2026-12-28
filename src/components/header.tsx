@@ -20,7 +20,7 @@ export const screenOptions = (title: string) => ({
       <Ionicons name="arrow-back" size={26} color={colors.primary} />
     </Pressable>
   ),
-  headerBackground: () => <View style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: glass.border, ...glass.shadow }]} />,
+  headerBackground: () => <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: glass.border, ...glass.shadow }]} />,
 });
 
 export function Header({ title }: { title: string }) {

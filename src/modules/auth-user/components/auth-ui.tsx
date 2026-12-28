@@ -74,7 +74,7 @@ export function PasswordStrength({ value }: { value: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -4 }}>
       {[0, 1, 2, 3].map((i) => (
-        <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < score ? level.color : 'rgba(0,0,0,0.08)' }} />
+        <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < score ? level.color : colors.tint }} />
       ))}
       <Text style={{ fontSize: 12, fontWeight: '600', color: level.color, width: 72, textAlign: 'right' }}>{level.label}</Text>
     </View>
@@ -178,17 +178,17 @@ const s = StyleSheet.create({
   tagline: { fontSize: 17, lineHeight: 23, color: colors.text, textAlign: 'center', maxWidth: 500 },
   col: { width: '100%', maxWidth: 420 },
   card: {
-    backgroundColor: '#fff', borderRadius: radius.lg, padding: space.lg, paddingTop: 20, gap: space.md,
-    shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4,
+    backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, paddingTop: 20, gap: space.md,
+    shadowColor: colors.shadow, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4,
   },
   title: { fontSize: 22, fontWeight: '700', color: colors.text },
   rule: { height: 1, backgroundColor: colors.hoverOnBg, marginVertical: 4 },
   eye: { position: 'absolute', right: 18, top: 37 },
   notice: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: radius.lg, alignItems: 'flex-start' },
   codeRow: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-  codeBox: { width: 46, height: 56, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  codeBox: { width: 46, height: 56, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   codeText: { fontSize: 24, fontWeight: '600', color: colors.text },
   info: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, marginHorizontal: -12, borderRadius: 999 },
-  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(0,0,0,0.12)' },
+  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });

@@ -71,12 +71,12 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
 
 
   return (
-    <View style={{ flex: 1, backgroundColor: 'rgba(244,245,247,0.85)', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+    <View style={{ flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 12 }}>
       <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onPress={close} accessibilityLabel="Đóng" />
-      <View style={{ width: '100%', maxWidth: 560, maxHeight: height - 24, backgroundColor: '#fff', borderRadius: 12, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12, overflow: 'hidden' }}>
-        <View style={{ height: 60, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#E4E6EB' }}>
+      <View style={{ width: '100%', maxWidth: 560, maxHeight: height - 24, backgroundColor: colors.card, borderRadius: 12, shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12, overflow: 'hidden' }}>
+        <View style={{ height: 60, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.hoverOnBg }}>
           <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>Tạo bài viết</Text>
-          <Pressable onPress={close} accessibilityLabel="Đóng" style={{ position: 'absolute', right: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4E6EB', alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={close} accessibilityLabel="Đóng" style={{ position: 'absolute', right: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="close" size={22} color={colors.muted} />
           </Pressable>
         </View>
@@ -118,18 +118,18 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
             renderTrigger={(open, uploading, previews) => (
               <View style={{ gap: 12 }}>
                 {previews}
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: '#CED0D4', borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8 }}>
                   <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{uploading ? 'Đang tải lên…' : 'Thêm vào bài viết của bạn'}</Text>
-                  <Pressable onPress={open} disabled={uploading} accessibilityLabel="Ảnh / video" style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? '#F0F2F5' : 'transparent' })}>
-                    <Ionicons name="images" size={26} color="#45BD62" />
+                  <Pressable onPress={open} disabled={uploading} accessibilityLabel="Ảnh / video" style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.bg : 'transparent' })}>
+                    <Ionicons name="images" size={26} color={colors.photo} />
                   </Pressable>
                 </View>
               </View>
             )}
           />
 
-          <Pressable onPress={submit} disabled={!canPost} style={{ height: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: canPost ? colors.primary : '#E4E6EB' }}>
-            <Text style={{ fontSize: 15, fontWeight: '600', color: canPost ? '#fff' : '#BCC0C4' }}>{saving ? 'Đang đăng…' : 'Đăng'}</Text>
+          <Pressable onPress={submit} disabled={!canPost} style={{ height: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: canPost ? colors.primary : colors.secondary }}>
+            <Text style={{ fontSize: 15, fontWeight: '600', color: canPost ? colors.onPrimary : colors.disabled }}>{saving ? 'Đang đăng…' : 'Đăng'}</Text>
           </Pressable>
         </ScrollView>
       </View>

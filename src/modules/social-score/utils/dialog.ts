@@ -6,8 +6,8 @@ export function notify(title: string, message?: string) {
   Alert.alert(title, message);
 }
 
-/** Hỏi xác nhận trước khi làm việc không hoàn tác được (xóa…). */
+/** Hỏi xác nhận trước khi làm việc không hoàn tác được (xoá…). */
 export function confirmAction(title: string, message: string, confirmLabel: string, onConfirm: () => void) {
   if (Platform.OS === 'web') { if (window.confirm(`${title}\n${message}`)) onConfirm(); return; }
-  Alert.alert(title, message, [{ text: 'Hủy', style: 'cancel' }, { text: confirmLabel, style: 'destructive', onPress: onConfirm }]);
+  Alert.alert(title, message, [{ text: 'Huỷ', style: 'cancel' }, { text: confirmLabel, style: 'destructive', onPress: onConfirm }]);
 }

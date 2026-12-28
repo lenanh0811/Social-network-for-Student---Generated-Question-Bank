@@ -8,6 +8,8 @@ import { colors } from '@/theme';
 import { go } from '@/utils/navigation';
 import { timeAgo } from '@/utils/time-ago';
 
+const MENU_H = 56;
+
 /**
  * Một bình luận kiểu Facebook: ảnh đại diện + bong bóng xám (tên, nội dung) + thời gian.
  * Bình luận của tôi: rê chuột hiện nút "…" → Xoá. Không cho sửa bình luận (theo đề).
@@ -18,9 +20,10 @@ export function CommentBubble({ c, mine, onDelete }: {
   const [hover, setHover] = useState(false);
   const [menuAt, setMenuAt] = useState<{ top: number; left: number } | null>(null);
   const dots = useRef<ComponentRef<typeof Pressable>>(null);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
 
-  const openMenu = () => dots.current?.measureInWindow((x, y, w, h) => setMenuAt({ top: y + h + 4, left: Math.min(x, width - 228) }));
+  // Bình luận sát đáy màn hình: mở menu lên trên để không bị khuất.
+  const openMenu = () => dots.current?.measureInWindow((x, y, w, h) => setMenuAt({ top: y + h + 4 + MENU_H > height ? y - MENU_H - 4 : y + h + 4, left: Math.min(x, width - 228) }));
   // Điện thoại không có rê chuột: luôn hiện nút "…" cho bình luận của tôi.
   const showDots = mine && (hover || !!menuAt || Platform.OS !== 'web');
   return (
@@ -75,8 +78,8 @@ const s = StyleSheet.create({
   time: { fontSize: 12, color: colors.muted, marginLeft: 12 },
   dots: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
   menu: {
-    position: 'absolute', width: 220, backgroundColor: '#fff', borderRadius: 12, padding: 8,
-    shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
+    position: 'absolute', width: 220, backgroundColor: colors.card, borderRadius: 12, padding: 8,
+    shadowColor: colors.shadow, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
   },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 999 },
   itemText: { fontSize: 15, fontWeight: '600', color: colors.text },

@@ -1,5 +1,4 @@
-import { Tabs } from "expo-router";
-import { usePathname } from "expo-router";
+import { Tabs, usePathname } from "expo-router";
 import { View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/context/auth";

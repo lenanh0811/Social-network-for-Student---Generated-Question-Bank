@@ -27,7 +27,57 @@ export const colors = {
   pressed: '#E4E6EB',
   /** Màu từng loại cảm xúc (giống Facebook). */
   like: '#1877F2',
+  /** Chữ, biểu tượng nằm trên nền màu hoặc nền tối. */
+  onPrimary: '#FFFFFF',
+  /** Nút, chữ đang bị khoá. */
+  disabled: '#BCC0C4',
+  /** Chấm số thông báo. */
+  badge: '#E41E3F',
+  /** Đang hoạt động. */
+  online: '#31A24C',
+  /** Biểu tượng chọn ảnh, video. */
+  photo: '#45BD62',
+  /** Nút xám phụ khi đang nhấn. */
+  secondaryPressed: '#CED0D4',
+  /** Lớp phủ rất nhạt: rãnh thanh tiến độ, nền ô phụ, ảnh khi rê chuột. */
+  tint: 'rgba(0,0,0,0.06)',
+  /** Biểu tượng mờ ở màn trống. */
+  faint: 'rgba(0,0,0,0.18)',
+  /** Nền mờ phía sau hộp thoại. */
+  scrim: 'rgba(244,245,247,0.85)',
+  /** Lớp phủ tối trên ảnh. */
+  scrimDark: 'rgba(0,0,0,0.5)',
+  /** Nền màn xem ảnh lớn. */
+  viewer: 'rgba(0,0,0,0.92)',
+  /** Nền chú thích khi rê chuột. */
+  tooltip: 'rgba(0,0,0,0.8)',
+  /** Nút trong suốt trên nền tối. */
+  onDarkSoft: 'rgba(255,255,255,0.2)',
+  /** Chữ phụ trên nền màu. */
+  onPrimaryMuted: 'rgba(255,255,255,0.8)',
+  black: '#000000',
+  shadow: '#000000',
 };
+
+/** Nền nhạt + chữ đậm cùng tông cho dải màu thẻ (môn học, trò chơi…), đủ tương phản để đọc. */
+export const huePalette = [
+  { bg: '#E7F3FF', fg: '#1259B8' },
+  { bg: '#E3F5EA', fg: '#17703F' },
+  { bg: '#F1E9FB', fg: '#6B3FA0' },
+  { bg: '#FFF1D6', fg: '#8A5300' },
+  { bg: '#E0F4F4', fg: '#13706F' },
+  { bg: '#FDE8EF', fg: '#A3264F' },
+] as const;
+/** Màu riêng của trò chơi 1 và 6; các trò khác dùng `colors`. */
+export const gameColors = { participants: '#4472C4', llm: '#7B4DD6' };
+/** Hạng huy hiệu. */
+export const tierColors = { bronze: '#B87333', silver: '#8A949E', gold: colors.accent, platinum: '#5B8DB8' };
+/** Độ hiếm vật phẩm. */
+export const rarityColors = { common: colors.muted, rare: colors.primary, epic: '#8E44AD', legendary: colors.accent };
+/** Hạng 1, 2, 3 trên bảng xếp hạng. */
+export const medalColors = [colors.accent, '#9AA0AB', '#C4824B'];
+/** Ảnh bìa khi người dùng chưa chọn ảnh. */
+export const coverGradient = [colors.bg, '#DADDE1', '#B9BCC2'] as const;
 
 /** Hover nền tối hơn một nấc cho từng màu nút. */
 export const hoverOf: Record<string, string> = {
@@ -46,7 +96,7 @@ export const glass = {
   tint: '#FFFFFF',
   tintStrong: '#FFFFFF',
   border: '#E4E6EB',
-  edge: 'rgba(0,0,0,0.06)',
+  edge: colors.tint,
   blur: 0,
-  shadow: { shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  shadow: { shadowColor: colors.shadow, shadowOpacity: 0.1, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
 };

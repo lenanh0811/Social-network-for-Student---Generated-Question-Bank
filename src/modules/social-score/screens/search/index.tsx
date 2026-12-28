@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { ErrorBox } from '@/components/error-box';
+import { Loading } from '@/components/loading';
 import { Empty } from '@/components/empty';
 import { type Interaction } from '@/components/interaction';
 import { Screen } from '@/components/screen';
@@ -108,8 +110,8 @@ export function SearchScreen({ query, initialType = 'ALL', onOpenPost }: {
       </Card>
 
       {!query ? <Card><Empty icon="search-outline" text="Nhập từ khoá vào ô tìm kiếm phía trên để tìm bài viết, mọi người, câu hỏi, phiên đóng góp và môn học." /></Card> : null}
-      {loading ? <ActivityIndicator color={colors.primary} style={{ margin: 24 }} /> : null}
-      {error ? <Card><Text style={{ color: colors.danger }}>{error}</Text><Button small variant="outline" title="Thử lại" onPress={retry} /></Card> : null}
+      {loading ? <Loading /> : null}
+      {error ? <ErrorBox message={error} onRetry={retry} /> : null}
       {query && !loading && !error && total === 0 ? (
         <Card><Empty icon="search-outline" text={`Không tìm thấy kết quả nào cho “${query}”. Hãy thử từ khoá khác hoặc chọn tab khác.`} /></Card>
       ) : null}

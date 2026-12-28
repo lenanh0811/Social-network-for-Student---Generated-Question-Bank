@@ -12,7 +12,7 @@ export function OptionButton({ index, text, selected, verdict, disabled, onPress
   index: number; text: string; selected: boolean; verdict?: 'correct' | 'wrong'; disabled?: boolean; onPress: () => void;
 }) {
   const accent = verdict === 'correct' ? colors.success : verdict === 'wrong' ? colors.danger : selected ? colors.primary : undefined;
-  const soft = verdict === 'correct' ? colors.successSoft : verdict === 'wrong' ? colors.dangerSoft : selected ? colors.primarySoft : '#fff';
+  const soft = verdict === 'correct' ? colors.successSoft : verdict === 'wrong' ? colors.dangerSoft : selected ? colors.primarySoft : colors.card;
   return (
     <Pressable
       disabled={disabled} onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: selected, disabled }}
@@ -23,7 +23,7 @@ export function OptionButton({ index, text, selected, verdict, disabled, onPress
       }]}
     >
       <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: accent ?? colors.bg }}>
-        <Text style={{ fontWeight: '600', color: accent ? '#fff' : colors.text }}>{LETTERS[index]}</Text>
+        <Text style={{ fontWeight: '600', color: accent ? colors.onPrimary : colors.text }}>{LETTERS[index]}</Text>
       </View>
       <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>{text}</Text>
       {verdict === 'correct' ? <Ionicons name="checkmark-circle" size={22} color={colors.success} />

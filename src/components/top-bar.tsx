@@ -17,7 +17,7 @@ export const useTopBarHeight = () => { const { top } = useSafeAreaInsets(); retu
 export const Logo = () => (
   <Pressable onPress={() => router.navigate('/social' as never)} accessibilityLabel="Về bảng tin" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
     <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 24 }}>{BRAND.initial}</Text>
+      <Text style={{ color: colors.onPrimary, fontWeight: '700', fontSize: 24 }}>{BRAND.initial}</Text>
     </View>
   </Pressable>
 );
@@ -26,7 +26,7 @@ export const Logo = () => (
 const circle = (on?: boolean) => (s: Interaction) => [
   { width: 40, height: 40, borderRadius: 20, alignItems: 'center' as const, justifyContent: 'center' as const },
   smooth,
-  { backgroundColor: on ? colors.primarySoft : s.pressed ? '#CED0D4' : s.hovered ? hoverOf[colors.secondary] : colors.secondary },
+  { backgroundColor: on ? colors.primarySoft : s.pressed ? colors.secondaryPressed : s.hovered ? hoverOf[colors.secondary] : colors.secondary },
 ];
 
 /** Một tab ở giữa navbar: icon lớn, gạch chân xanh khi đang chọn. */
@@ -51,8 +51,8 @@ function CenterTab({ icon, activeIcon, label, href, active }: { icon: any; activ
 function Tooltip({ label }: { label: string }) {
   if (Platform.OS !== 'web') return null;
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', top: 54, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.8)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, zIndex: 20 }}>
-      <Text style={{ color: '#fff', fontSize: 13, fontWeight: '500' }} numberOfLines={1}>{label}</Text>
+    <View pointerEvents="none" style={{ position: 'absolute', top: 54, alignSelf: 'center', backgroundColor: colors.tooltip, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, zIndex: 20 }}>
+      <Text style={{ color: colors.onPrimary, fontSize: 13, fontWeight: '500' }} numberOfLines={1}>{label}</Text>
     </View>
   );
 }
@@ -89,7 +89,7 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
   ];
 
   return (
-    <View style={{ height: h, paddingTop: Platform.OS === 'web' ? 0 : insets.top, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: glass.border, ...glass.shadow }}>
+    <View style={{ height: h, paddingTop: Platform.OS === 'web' ? 0 : insets.top, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: glass.border, ...glass.shadow }}>
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
         <View style={wide ? { width: SIDEBAR_W - 12, flexGrow: 0, flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 8 } : { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Logo />
@@ -112,14 +112,14 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
           <Pressable onPress={() => { setMenu(null); setOpen(!open); }} accessibilityLabel="Thông báo" style={circle(open) as never}>
             <Ionicons name={open ? 'notifications' : 'notifications'} size={20} color={open ? colors.primary : colors.text} />
             {unread > 0 ? (
-              <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#E41E3F', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>{unread > 9 ? '9+' : unread}</Text>
+              <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.badge, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: colors.onPrimary, fontSize: 10, fontWeight: '700' }}>{unread > 9 ? '9+' : unread}</Text>
               </View>
             ) : null}
           </Pressable>
           <Pressable onPress={() => { setOpen(false); setMenu(menu === 'account' ? null : 'account'); }} accessibilityLabel="Tài khoản" style={(s) => [{ borderRadius: 20 }, smooth, { opacity: (s as Interaction).hovered ? 0.85 : 1 }]}>
             <UserAvatar size={40} />
-            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 16, height: 16, borderRadius: 8, backgroundColor: '#E4E6EB', borderWidth: 1, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="chevron-down" size={11} color={colors.text} />
             </View>
           </Pressable>
@@ -137,7 +137,7 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
 function MenuRow({ icon, label, onPress }: { icon: any; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="menuitem" style={(s) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 999 }, smooth, hoverBg(s)]}>
-      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4E6EB', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name={icon} size={20} color={colors.text} />
       </View>
       <Text style={{ flex: 1, fontSize: 15, fontWeight: '500', color: colors.text }}>{label}</Text>
@@ -154,7 +154,7 @@ export function AccountMenu({ menu, onClose, top }: { menu: MenuKind; onClose: (
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 30 }}>
       <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onPress={onClose} accessibilityLabel="Đóng menu" />
-      <View style={{ position: 'absolute', top: top + 4, right: 10, width: 360, maxWidth: '96%', backgroundColor: '#fff', borderRadius: 8, padding: 8, gap: 2, ...glass.shadow, shadowOpacity: 0.25, shadowRadius: 12, elevation: 8 }}>
+      <View style={{ position: 'absolute', top: top + 4, right: 10, width: 360, maxWidth: '96%', backgroundColor: colors.card, borderRadius: 8, padding: 8, gap: 2, ...glass.shadow, shadowOpacity: 0.25, shadowRadius: 12, elevation: 8 }}>
         {menu === 'apps' ? (
           <>
         <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text, padding: 8 }}>Menu</Text>
@@ -169,7 +169,7 @@ export function AccountMenu({ menu, onClose, top }: { menu: MenuKind; onClose: (
           <UserAvatar size={40} />
           <Text style={{ flex: 1, fontSize: 17, fontWeight: '600', color: colors.text }} numberOfLines={1}>{user.name}</Text>
         </Pressable>
-        <View style={{ height: 1, backgroundColor: '#E4E6EB', marginVertical: 4 }} />
+        <View style={{ height: 1, backgroundColor: colors.secondary, marginVertical: 4 }} />
         <MenuRow icon="person" label="Xem trang cá nhân" onPress={() => go('/profile')} />
         <MenuRow icon="create" label="Chỉnh sửa hồ sơ" onPress={() => go('/account/edit')} />
         <MenuRow icon="storefront" label="Cửa hàng vật phẩm" onPress={() => go('/account/shop')} />

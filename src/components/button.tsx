@@ -8,9 +8,9 @@ type Variant = 'primary' | 'outline' | 'danger' | 'soft' | 'success';
 
 /** Nền / chữ của từng kiểu nút. `outline` là nút xám phụ của Facebook (Huỷ, Chỉnh sửa…). */
 const LOOK: Record<Variant, { bg: string; fg: string }> = {
-  primary: { bg: colors.primary, fg: '#fff' },
-  success: { bg: colors.success, fg: '#fff' },
-  danger: { bg: colors.danger, fg: '#fff' },
+  primary: { bg: colors.primary, fg: colors.onPrimary },
+  success: { bg: colors.success, fg: colors.onPrimary },
+  danger: { bg: colors.danger, fg: colors.onPrimary },
   soft: { bg: colors.primarySoft, fg: colors.primary },
   outline: { bg: colors.secondary, fg: colors.text },
 };

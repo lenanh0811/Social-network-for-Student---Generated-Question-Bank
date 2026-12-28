@@ -93,13 +93,13 @@ export default function QuestionAi() {
               <View key={m.id} style={{ alignItems: m.from === 'lecturer' ? 'flex-end' : 'flex-start' }}>
                 <View style={{ maxWidth: '88%', gap: 8 }}>
                   {m.from === 'lecturer' ? (
-                    <View style={{ backgroundColor: colors.primary, borderRadius: 20, borderBottomRightRadius: 6, paddingVertical: 10, paddingHorizontal: 14 }}><Text style={{ color: '#fff' }}>{m.text}</Text></View>
+                    <View style={{ backgroundColor: colors.primary, borderRadius: 20, borderBottomRightRadius: 6, paddingVertical: 10, paddingHorizontal: 14 }}><Text style={{ color: colors.onPrimary }}>{m.text}</Text></View>
                   ) : (
                     <Glass strong style={{ borderRadius: 20, borderBottomLeftRadius: 6, padding: 12, gap: 8 }}>
                       <Row style={{ gap: 6 }}><Ionicons name="sparkles" size={16} color={colors.accent} /><Text style={{ fontWeight: '600', color: colors.text }}>AI</Text></Row>
                       <Text style={{ color: colors.text }}>{m.text}</Text>
                       {m.suggestion ? (
-                        <View style={{ backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 14, padding: 10, gap: 4, borderWidth: 1, borderColor: glass.edge }}>
+                        <View style={{ backgroundColor: colors.card, borderRadius: 14, padding: 10, gap: 4, borderWidth: 1, borderColor: glass.edge }}>
                           <Text style={{ fontWeight: '600', color: colors.text }}>{m.suggestion.content}</Text>
                           {m.suggestion.options.map((o, i) => <Text key={i} style={{ color: i === m.suggestion!.correctIndex ? colors.success : colors.text }}>{LETTERS[i]}. {o}</Text>)}
                           {m.suggestion.explanation ? <Muted>Giải thích: {m.suggestion.explanation}</Muted> : null}
@@ -134,9 +134,9 @@ export default function QuestionAi() {
           </ScrollView>
           <Row style={{ flexWrap: 'nowrap' }}>
             <TextInput value={text} onChangeText={setText} onSubmitEditing={() => send()} placeholder="Nhắn cho AI: “Viết lại cho dễ hiểu hơn...”" placeholderTextColor={colors.muted}
-              style={[{ flex: 1, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.8)', color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]} />
+              style={[{ flex: 1, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.card, color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]} />
             <Pressable onPress={() => send()} disabled={!text.trim() || thinking} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || thinking ? 0.45 : 1 }}>
-              <Ionicons name="arrow-up" size={22} color="#fff" />
+              <Ionicons name="arrow-up" size={22} color={colors.onPrimary} />
             </Pressable>
           </Row>
         </Glass>

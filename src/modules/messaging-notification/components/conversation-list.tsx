@@ -13,6 +13,7 @@ import { colors, radius, glass } from "@/theme";
 import { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
 import { ConversationItem } from "@/modules/messaging-notification/components/conversation-item";
 import { Avatar } from "@/components/avatar";
+import { ErrorBox } from "@/components/error-box";
 import { hoverBg, smooth } from "@/components/interaction";
 import { useLoad } from "@/hooks/use-load";
 import { listFriends } from "@/modules/relationship-privacy/api/client";
@@ -86,14 +87,7 @@ export function ConversationList({
       {loading ? (
         <ActivityIndicator style={styles.state} color={colors.primary} />
       ) : error && !q ? (
-        <View style={styles.state}>
-          <Text style={styles.stateText}>{error}</Text>
-          {onRetry && (
-            <Pressable style={styles.retry} onPress={onRetry}>
-              <Text style={styles.retryText}>Thử lại</Text>
-            </Pressable>
-          )}
-        </View>
+        <View style={{ padding: 12 }}><ErrorBox message={error} onRetry={onRetry} /></View>
       ) : (
         <>
         {error ? <Text style={styles.errorLine} numberOfLines={2}>{error}</Text> : null}
@@ -183,11 +177,4 @@ const styles = StyleSheet.create({
   person: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8, borderRadius: 999 },
   personName: { fontSize: 15, fontWeight: "600", color: colors.text },
   personHint: { fontSize: 13, color: colors.muted },
-  retry: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.pill,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-  },
-  retryText: { color: colors.card, fontWeight: "600" },
 });

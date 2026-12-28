@@ -46,7 +46,7 @@ export function Mg1({ onClose }: { onClose?: () => void }) {
         <>
           {data.map((c) => (
             <Pressable key={c.classId} disabled={c.alreadyPredicted} onPress={() => { setCls(c.classId); clear(); }} style={{ opacity: c.alreadyPredicted ? 0.6 : 1 }}>
-              <Row style={{ flexWrap: 'nowrap', padding: 10, borderRadius: 14, backgroundColor: cls === c.classId ? colors.primarySoft : 'rgba(255,255,255,0.5)', borderWidth: 1, borderColor: cls === c.classId ? colors.primary : 'rgba(255,255,255,0.9)' }}>
+              <Row style={{ flexWrap: 'nowrap', padding: 10, borderRadius: 14, backgroundColor: cls === c.classId ? colors.primarySoft : colors.card, borderWidth: 1, borderColor: cls === c.classId ? colors.primary : colors.card }}>
                 <Ionicons name={cls === c.classId ? 'radio-button-on' : 'radio-button-off'} size={22} color={cls === c.classId ? colors.primary : colors.muted} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontWeight: '600', color: colors.text }}>{c.subjectName} · {c.classCode}</Text>

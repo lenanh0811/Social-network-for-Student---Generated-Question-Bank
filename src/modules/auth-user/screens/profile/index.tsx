@@ -1,11 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useState } from 'react';
-import { socialApi } from '@/modules/social-score/api/social-api';
-import { PostCard } from '@/modules/social-score/components/post-card';
+import { UserPostList } from '@/modules/social-score/components/user-post-list';
 import { ComposerCard } from '@/modules/social-score/components/composer-card';
 import { listFriends } from '@/modules/relationship-privacy/api/client';
-import { ActivityIndicator } from 'react-native';
 import { countApprovedQuestions, getCheckIn, getLeaderboard, listReviewableSessions } from '@/modules/exam-bank/api/client';
 import { isMock } from '@/modules/auth-user/api/client';
 import { PROFILE_W, ProfileHero } from '@/modules/auth-user/components/profile-hero';
@@ -24,7 +22,6 @@ import { fmtDate } from '@/utils/format-date';
 import { go } from '@/utils/navigation';
 import { H2 } from '@/components/heading';
 import { Muted } from '@/components/muted';
-import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { Segmented } from '@/components/segmented';
 
@@ -108,22 +105,7 @@ function MyPosts() {
   return (
     <>
       <ComposerCard onCreate={() => go('/create')} />
-      <PostList />
-    </>
-  );
-}
-
-function PostList() {
-  const [posts, setPosts] = useState<import('@/modules/social-score/api/types').post[]>([]);
-  const { loading, error } = useLoad(async () => { const p = await socialApi.getMyPosts(); setPosts(p.posts); return p; });
-  return (
-    <>
-      {loading ? <ActivityIndicator color={colors.primary} style={{ margin: 20 }} /> : null}
-      {error ? <Card><Muted>{error}</Muted></Card> : null}
-      {!loading && !error && posts.length === 0 ? <Card style={{ alignItems: 'center', paddingVertical: 28 }}><Muted>Bạn chưa có bài viết nào.</Muted></Card> : null}
-      {posts.map((p) => (
-        <PostCard key={p.id} post={p} onOpen={() => go(`/posts/${p.id}`)} onUpdate={(u) => setPosts((c) => c.map((x) => (x.id === u.id ? u : x)))} onDeleted={(id) => setPosts((c) => c.filter((x) => x.id !== id))} />
-      ))}
+      <UserPostList />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { forwardRef, useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { smooth, type Interaction } from '@/components/interaction';
 import { useAuth } from '@/context/auth';
@@ -14,6 +14,10 @@ import { colors } from '@/theme';
 
 const MAX_COMMENT_WORDS = 500;
 const PAGE = 5;
+const DETAIL_PAGE = 20;
+
+/** Nối hai danh sách, không lặp bình luận. */
+const merge = (a: comment[], b: comment[]) => [...new Map([...a, ...b].map((c) => [c.id, c])).values()];
 
 export type InlineCommentsHandle = {
   /** Mở danh sách bình luận (tải trang đầu nếu chưa tải). */
@@ -23,39 +27,33 @@ export type InlineCommentsHandle = {
 };
 
 /**
- * Bình luận ngay dưới bài viết trong Bảng tin, kiểu Facebook: danh sách bình luận (mở khi cần) + ô "Bình luận dưới tên …".
+ * Bình luận dưới bài viết, kiểu Facebook: danh sách bình luận + ô "Bình luận dưới tên …". Dùng cho cả Bảng tin và trang chi tiết.
+ * Bảng tin chỉ tải khi bấm mở; trang chi tiết (`startOpen`) tải ngay khi vào.
  * Bình luận của tôi có nút "…" để xoá (DELETE /comments/{id}).
  */
 export const InlineComments = forwardRef<InlineCommentsHandle, {
-  postId: string; total: number; onCountChange: (change: number) => void;
-}>(function InlineComments({ postId, total, onCountChange }, ref) {
+  postId: string; total: number; onCountChange: (change: number) => void; startOpen?: boolean;
+}>(function InlineComments({ postId, total, onCountChange, startOpen = false }, ref) {
   const { user } = useAuth();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [comments, setComments] = useState<comment[] | null>(null);
   const [after, setAfter] = useState<string>();
   const [hasNext, setHasNext] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(startOpen);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const firstName = user.name.trim().split(/\s+/).pop() ?? '';
 
-  const loadPage = async (cursor?: string) => {
-    setLoading(true);
-    try {
-      const page = await socialApi.getCommentsPage(postId, cursor, PAGE);
-      setComments((cur) => {
-        const merged = new Map((cursor ? cur ?? [] : []).map((c) => [c.id, c]));
-        page.comments.forEach((c) => merged.set(c.id, c));
-        return [...merged.values()];
-      });
+  const fetchPage = useCallback((cursor?: string) => socialApi.getCommentsPage(postId, cursor, startOpen ? DETAIL_PAGE : PAGE)
+    .then((page) => {
+      setComments((cur) => merge(cur ?? [], page.comments));
       setAfter(page.after);
       setHasNext(page.hasNext);
-    } catch (error) {
-      notify('Không thể tải bình luận', error instanceof Error ? error.message : 'Vui lòng thử lại.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    })
+    .catch((error: unknown) => notify('Không thể tải bình luận', error instanceof Error ? error.message : 'Vui lòng thử lại.'))
+    .finally(() => setLoading(false)), [postId, startOpen]);
+  const loadPage = (cursor?: string) => { setLoading(true); return fetchPage(cursor); };
+  useEffect(() => { if (startOpen) void fetchPage(); }, [startOpen, fetchPage]);
 
   const open = () => { if (comments === null && !loading && total > 0) void loadPage(); };
   useImperativeHandle(ref, () => ({ open, focus: () => { open(); input.current?.focus(); } }));
@@ -70,7 +68,8 @@ export const InlineComments = forwardRef<InlineCommentsHandle, {
     setSending(true);
     try {
       const created = await socialApi.createComment(postId, content);
-      setComments((cur) => [...(cur ?? []), created]);
+      if (comments === null && total > 0) await loadPage(); // chưa mở danh sách thì tải bình luận cũ trước, để không bị che mất
+      setComments((cur) => merge(cur ?? [], [created]));
       setDraft('');
       onCountChange(1);
     } catch (error) {
@@ -104,6 +103,7 @@ export const InlineComments = forwardRef<InlineCommentsHandle, {
         />
       ))}
       {loading ? <ActivityIndicator color={colors.primary} style={{ alignSelf: 'flex-start', marginLeft: 44 }} /> : null}
+      {startOpen && comments !== null && !visible.length && !hasNext && !loading ? <Text style={s.empty}>Chưa có bình luận. Hãy bắt đầu cuộc trò chuyện!</Text> : null}
       {comments !== null && hasNext && !loading ? (
         <TextButton label="Xem thêm bình luận" onPress={() => loadPage(after)} />
       ) : comments === null && total > 0 && !loading ? (
@@ -122,7 +122,7 @@ export const InlineComments = forwardRef<InlineCommentsHandle, {
           />
           <Pressable onPress={send} disabled={!canSend} accessibilityRole="button" accessibilityLabel="Gửi bình luận" hitSlop={6}
             style={(st) => [s.send, smooth, (st as Interaction).hovered && canSend && { backgroundColor: colors.hoverOnBg }]}>
-            {sending ? <ActivityIndicator size="small" color={colors.primary} /> : <Ionicons name="send" size={18} color={canSend ? colors.primary : '#BCC0C4'} />}
+            {sending ? <ActivityIndicator size="small" color={colors.primary} /> : <Ionicons name="send" size={18} color={canSend ? colors.primary : colors.disabled} />}
           </Pressable>
         </View>
       </View>
@@ -141,6 +141,7 @@ function TextButton({ label, onPress }: { label: string; onPress: () => void }) 
 const s = StyleSheet.create({
   wrap: { marginHorizontal: 12, paddingHorizontal: 4, paddingTop: 8, paddingBottom: 12, gap: 8, borderTopWidth: 1, borderTopColor: colors.hoverOnBg },
   more: { fontSize: 15, fontWeight: '600', color: colors.muted },
+  empty: { fontSize: 14, color: colors.muted },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   field: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg, borderRadius: 20, paddingLeft: 12, paddingRight: 4, minHeight: 36 },
   input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 8 },

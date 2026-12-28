@@ -127,7 +127,7 @@ export async function getSubjects(): Promise<subject[]> {
   return items.map((item) => A.toSubject(item as raw_subject));
 }
 
-/** GET /activity-feeds — dòng hoạt động cá nhân hóa. */
+/** GET /activity-feeds — dòng hoạt động cá nhân hoá. */
 export async function getFeed(after?: string, limit = 20): Promise<feed_page> {
   const result = await api<unknown>('GET', '/activity-feeds', {
     query: { after: after ? toId(after) : undefined, limit: pageSize(limit) },
@@ -268,10 +268,6 @@ export async function getCommentsPage(
   return isMock ? result as comment_page : A.toCommentPage(result as raw_cursor_page<raw_comment>);
 }
 
-export async function getComments(targetId: string, after?: string, limit = 20): Promise<comment[]> {
-  return (await getCommentsPage(targetId, after, limit)).comments;
-}
-
 /** POST /comments — supports nested replies with parent_comment_id. */
 export async function createComment(
   targetId: string,
@@ -334,7 +330,7 @@ export async function search(
   return isMock ? result as search_results : A.toSearchResults(result as raw_search_response);
 }
 
-/** GET /search/saved — lịch sử cá nhân và các từ khóa thịnh hành. */
+/** GET /search/saved — lịch sử cá nhân và các từ khoá thịnh hành. */
 export async function getSavedSearches(): Promise<saved_searches> {
   const result = await api<unknown>('GET', '/search/saved', {
     mock: () => mockSavedSearches,
@@ -345,7 +341,7 @@ export async function getSavedSearches(): Promise<saved_searches> {
 /** POST /search/saved — lưu một lượt tìm kiếm đã xác nhận. */
 export async function recordSavedSearch(query: string): Promise<saved_search> {
   const normalizedQuery = query.trim();
-  if (!normalizedQuery) throw new Error('Từ khóa tìm kiếm không được để trống.');
+  if (!normalizedQuery) throw new Error('Từ khoá tìm kiếm không được để trống.');
   const result = await api<raw_saved_search | saved_search>('POST', '/search/saved', {
     body: { query: normalizedQuery },
     mock: () => {
@@ -541,7 +537,6 @@ export const socialApi = {
   updatePost,
   deletePost,
   updateLecturerNote,
-  getComments,
   getCommentsPage,
   createComment,
   deleteComment,

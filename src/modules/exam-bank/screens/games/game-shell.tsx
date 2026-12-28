@@ -17,7 +17,7 @@ export function GameShell({ no, title, icon, rule, reward, color = colors.primar
     <Card style={{ gap: 14 }}>
       <Row style={{ flexWrap: 'nowrap' }}>
         <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={icon} size={26} color="#fff" />
+          <Ionicons name={icon} size={26} color={colors.onPrimary} />
         </View>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ fontWeight: '600', fontSize: 18, color: colors.text }}>Minigame {no}: {title}</Text>
@@ -25,7 +25,7 @@ export function GameShell({ no, title, icon, rule, reward, color = colors.primar
         </View>
         {onClose ? <Pressable onPress={onClose} hitSlop={8}><Ionicons name="close-circle" size={28} color={colors.muted} /></Pressable> : null}
       </Row>
-      <View style={{ backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 14, padding: 12 }}>
+      <View style={{ backgroundColor: colors.card, borderRadius: 14, padding: 12 }}>
         <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
           <Ionicons name="information-circle" size={18} color={colors.blue} />
           <Muted style={{ flex: 1 }}>{rule}</Muted>

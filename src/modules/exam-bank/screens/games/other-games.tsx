@@ -38,7 +38,7 @@ export function Mg5({ onClose }: { onClose?: () => void }) {
   const rule = 'Phát hiện câu hỏi sai đề hoặc sai đáp án? Báo lỗi cho giảng viên thẩm định. Nếu giảng viên xác nhận là lỗi thật, bạn được cộng điểm còn tác giả bị trừ điểm.';
   return (
     <GameShell onClose={onClose} color={m.color} no={m.no} title={m.title} icon={m.icon} reward="Lỗi được xác nhận → cộng điểm" rule={rule}>
-      <Card style={{ backgroundColor: 'rgba(255,255,255,0.5)' }}>
+      <Card style={{ backgroundColor: colors.card }}>
         <Text style={{ color: colors.text }}>Mở một câu hỏi bất kỳ, vào tab <Text style={{ fontWeight: '600' }}>Đánh giá</Text> rồi bấm <Text style={{ fontWeight: '600' }}>“Báo câu này bị lỗi”</Text> kèm mô tả lỗi.</Text>
       </Card>
       <MyErrorReports />
@@ -102,7 +102,7 @@ export function Mg6({ onClose }: { onClose?: () => void }) {
             const on = pick.includes(q.id);
             return (
               <Pressable key={q.id} disabled={done} onPress={() => toggle(q.id)}>
-                <View style={{ gap: 4, padding: 10, borderRadius: 14, backgroundColor: on ? colors.primarySoft : 'rgba(255,255,255,0.5)', borderWidth: 1, borderColor: on ? colors.primary : '#CED0D4' }}>
+                <View style={{ gap: 4, padding: 10, borderRadius: 14, backgroundColor: on ? colors.primarySoft : colors.card, borderWidth: 1, borderColor: on ? colors.primary : colors.border }}>
                   <Row style={{ flexWrap: 'nowrap' }}>
                     <Ionicons name={on ? 'hardware-chip' : 'hardware-chip-outline'} size={22} color={on ? colors.primary : colors.muted} />
                     <Text style={{ flex: 1, color: colors.text, fontWeight: '600' }}>{i + 1}. {q.content}</Text>

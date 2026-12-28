@@ -2,8 +2,6 @@ import { toConversationItem, toMessageItem } from '../../api/adapters';
 import { useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { messageBackground } from "../../theme";
 import { useAuth } from "@/context/auth";
 import { useChatSocket } from "@/modules/messaging-notification/hooks/use-chat-socket";
 import { useChatStore } from "@/modules/messaging-notification/store/chat-store";
@@ -151,7 +149,7 @@ export default function MessageScreen() {
   );
 
   return (
-    <LinearGradient colors={messageBackground} style={styles.fill}>
+    <View style={[styles.fill, { backgroundColor: colors.bg }]}>
       {/* Hộp thoại chỉ gắn khi mở: không gọi API thừa lúc tải trang, và mỗi lần mở là trạng thái mới. */}
       {dialog === "vault" ? <HiddenVault visible onClose={() => setDialog(null)} onOpen={setSelected} onChanged={() => void reloadConversations()} /> : null}
       {current && dialog === "info" ? (
@@ -170,7 +168,7 @@ export default function MessageScreen() {
           list
         )}
       </View>
-    </LinearGradient>
+    </View>
   );
 }
 
