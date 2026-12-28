@@ -17,7 +17,7 @@ const childEnv = {
   REL_EMAIL_B: env.SV_2_USER ?? '', REL_PASSWORD_B: env.SV_2_PASS ?? '',
 };
 let failed = false;
-for (const file of ['auth-api', 'relationship-api', 'requirements.live']) {
+for (const file of ['auth-api', 'relationship-api', 'core-features.live', 'requirements.live']) {
   console.log(`\n════ ${file} ════`);
   const path = fileURLToPath(new URL(`./${file}.test.mjs`, import.meta.url));
   failed = spawnSync(process.execPath, ['--test', path], { stdio: 'inherit', env: childEnv }).status !== 0 || failed;

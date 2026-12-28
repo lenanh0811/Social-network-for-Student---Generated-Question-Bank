@@ -154,6 +154,9 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
 | AC-01 | Không tự xoá tài khoản | Swagger có `DELETE /users/me` (không gọi thử) |
 | CH-02 | Không có chat nhóm | Swagger có `POST /conversations/group` (không gọi thử) |
 | Kiểm tra tay | Swagger: `active` cho biết người đối thoại đang hoạt động | `GET /conversations/presence` trả `false` dù người đó đang kết nối chat |
+| BV-03, BV-04, BV-10 | Không có trong đề | Nhận bài viết trống, bài chỉ có khoảng trắng, sửa bài thành trống |
+| DX-12 đến DX-15 | Không có trong đề | Nhận câu hỏi chỉ có 1 đáp án, không có đáp án đúng, đáp án trống, hai đáp án cùng ký tự. Giao diện đã chặn đáp án trống |
+| Chat | Tin đến theo thời gian thực | Khoảng một nửa số kết nối WebSocket được chấp nhận nhưng không nhận được sự kiện nào. Giao diện hỏi lại mỗi 4 giây để bù |
 | TC23 | Không có trong đề | Gửi họ tên toàn khoảng trắng thì báo thành công, dù tên không đổi |
 
 *Xong khi:* mọi dòng trong bảng 4.2 có kết quả Đạt, Không đạt, hoặc Bỏ qua kèm lý do.

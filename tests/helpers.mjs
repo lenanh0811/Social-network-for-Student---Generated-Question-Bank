@@ -119,11 +119,11 @@ const SKIP = '⏭️ Bỏ qua';
 export function createSuite() {
   const cases = [];
   const cleanups = [];
-  /** TEST_ONLY=QB-08,NO-01: chỉ chạy vài test case và không ghi đè báo cáo đầy đủ. */
+  /** TEST_ONLY=QB-08,NO-01 hoặc cả nhóm TEST_ONLY=DN: chỉ chạy các test case đó và không ghi đè báo cáo đầy đủ. */
   const only = env.TEST_ONLY?.split(',').map((s) => s.trim());
 
   function tc(id, requirement, fn, skip) {
-    if (only && !only.includes(id)) return;
+    if (only && !only.some((o) => id === o || id.startsWith(`${o}-`))) return;
     test(`${id} ${requirement}`, async (t) => {
       const row = { id, requirement, steps: [], result: PASS, reason: '' };
       cases.push(row);
