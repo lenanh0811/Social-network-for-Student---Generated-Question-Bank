@@ -33,6 +33,18 @@ const SUCCESS = new Set(['0000', '1000', 'SUCCESS']);
 const forbidden = (method, path) =>
   /^\/(auth\/)?admin(\/|$)/.test(path) || (method === 'DELETE' && /^\/users\/me(\/|\?|$)/.test(path));
 
+/** Các lần gọi API của bước đang chạy, để ghi Input và Output thực tế vào báo cáo. */
+const calls = [];
+export const logCall = (method, path, body, result) => calls.push({ method, path, body, result });
+const ACCOUNT = { SV_1_USER: '<email SV1>', SV_1_PASS: '<mật khẩu SV1>', SV_2_USER: '<email SV2>', SV_2_PASS: '<mật khẩu SV2>', GV_USER: '<email GV>', GV_PASS: '<mật khẩu GV>' };
+/** Viết lại các lần gọi API cho dễ đọc; tài khoản thật được thay bằng tên gọi. */
+const describeInput = () => calls.map(({ method, path, body }) => {
+  const { device_name: _, ...shown } = body instanceof FormData ? { file: '(tệp)' } : body ?? {};
+  let s = `${method} ${path}${body === undefined ? '' : ` ${JSON.stringify(shown)}`}`;
+  for (const [key, label] of Object.entries(ACCOUNT)) if (env[key]) s = s.replaceAll(env[key], label);
+  return s.length > 420 ? `${s.slice(0, 420)}… (dài ${s.length} ký tự)` : s;
+}).join('  →  ');
+
 export async function call(method, path, { token, body } = {}) {
   assert.ok(!forbidden(method, path), `Test không được gọi ${method} ${path}`);
   const isForm = body instanceof FormData;
@@ -50,10 +62,12 @@ export async function call(method, path, { token, body } = {}) {
   let json = null;
   try { json = text ? JSON.parse(text) : null; } catch { /* không phải JSON */ }
   const code = json?.code === undefined ? undefined : String(json.code);
-  return {
+  const result = {
     status: res.status, code, data: json?.data ?? null, message: json?.message ?? '',
     ok: res.ok && (code === undefined || SUCCESS.has(code)),
   };
+  logCall(method, path, body, result);
+  return result;
 }
 
 export const show = (r) => `HTTP ${r.status}${r.code ? ` · ${r.code}` : ''}${!r.ok && r.message ? ` (${String(r.message).slice(0, 90)})` : ''}`;
@@ -116,7 +130,8 @@ const SKIP = '⏭️ Bỏ qua';
  * Bộ test ghi báo cáo theo yêu cầu của đề. Mỗi case gồm nhiều bước: một bước hỏng thì case không đạt,
  * nhưng các bước sau vẫn chạy để thấy đủ các chỗ sai.
  */
-export function createSuite() {
+/** `io`: in Input, Output mong đợi, Output thực tế của từng bước ra màn hình và báo cáo. */
+export function createSuite({ io = false } = {}) {
   const cases = [];
   const cleanups = [];
   /** TEST_ONLY=QB-08,NO-01 hoặc cả nhóm TEST_ONLY=DN: chỉ chạy các test case đó và không ghi đè báo cáo đầy đủ. */
@@ -136,11 +151,18 @@ export function createSuite() {
       const step = async (name, expected, run) => {
         const s = { name, expected, actual: '', result: PASS };
         row.steps.push(s);
+        calls.length = 0;
         try {
-          s.actual = redact((await run()) ?? 'Đúng như mong đợi');
+          const value = await run();
+          const last = calls.at(-1)?.result;
+          s.actual = redact([io && last && value !== show(last) ? show(last) : '', value ?? 'Đúng như mong đợi'].filter(Boolean).join(' · '));
         } catch (e) {
           Object.assign(s, { actual: redact(e.message.split('\n')[0]), result: FAIL });
           row.result = FAIL;
+        }
+        if (io) {
+          s.input = describeInput();
+          console.log(`\n${id} ${name}\n   Input:            ${s.input}\n   Output mong đợi:  ${expected}\n   Output thực tế:   ${s.actual}\n   Kết quả:          ${s.result}`);
         }
       };
       try {
@@ -193,15 +215,15 @@ export function createSuite() {
       '', '## Chi tiết', '',
       ...cases.filter((c) => c.steps.length).flatMap((c) => [
         `### ${c.id} · ${c.requirement}`, '',
-        '| Bước | Mong đợi | Thực tế | Kết quả |', '|---|---|---|---|',
-        ...c.steps.map((s) => `| ${esc(s.name)} | ${esc(s.expected)} | ${esc(s.actual)} | ${s.result} |`), '',
+        ...(io ? ['| Bước | Input | Output mong đợi | Output thực tế | Kết quả |', '|---|---|---|---|---|'] : ['| Bước | Mong đợi | Thực tế | Kết quả |', '|---|---|---|---|']),
+        ...c.steps.map((s) => `| ${esc(s.name)} |${io ? ` ${esc(s.input ?? '')} |` : ''} ${esc(s.expected)} | ${esc(s.actual)} | ${s.result} |`), '',
       ]),
       ...(notes.length ? ['## Kiểm tra thủ công', '', ...notes.map((n) => `- ${n}`), ''] : []),
       ...(problems.length ? ['## Dữ liệu chưa dọn được', '', ...problems.map((p) => `- ${p}`), ''] : []),
     ].join('\n');
     mkdirSync(new URL('./reports/', import.meta.url), { recursive: true });
     writeFileSync(new URL(`./reports/${file}`, import.meta.url), md);
-    console.log(`\nBáo cáo: tests/reports/${file} (${count(PASS)} đạt, ${count(FAIL)} không đạt, ${count(SKIP)} bỏ qua)`);
+    console.log(`\nBáo cáo: ${`tests/reports/${file}`.replace('tests/reports/../../', '')} (${count(PASS)} đạt, ${count(FAIL)} không đạt, ${count(SKIP)} bỏ qua)`);
   }
 
   return { tc, onCleanup, cleanup, writeReport };
