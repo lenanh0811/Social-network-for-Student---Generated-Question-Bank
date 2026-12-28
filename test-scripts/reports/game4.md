@@ -1,6 +1,6 @@
 # Trò 4: đoán quy mô ngân hàng câu hỏi
 
-- Thời điểm chạy: 19:52:47 28/12/2026
+- Thời điểm chạy: 20:27:27 28/12/2026
 - Backend: https://hieudv.id.vn/api/v1
 - Tổng: **7** · Đạt: **6** · Không đạt: **0** · Bỏ qua: **1**
 - Dọn dữ liệu: xong

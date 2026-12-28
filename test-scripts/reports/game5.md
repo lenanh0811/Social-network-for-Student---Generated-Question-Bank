@@ -1,6 +1,6 @@
 # Trò 5: báo câu hỏi lỗi
 
-- Thời điểm chạy: 19:53:31 28/12/2026
+- Thời điểm chạy: 20:22:54 28/12/2026
 - Backend: https://hieudv.id.vn/api/v1
 - Tổng: **14** · Đạt: **14** · Không đạt: **0** · Bỏ qua: **0**
 - Dọn dữ liệu: xong
@@ -60,7 +60,7 @@
 
 | Bước | Input | Output mong đợi | Output thực tế | Kết quả |
 |---|---|---|---|---|
-| Báo lỗi câu hỏi chưa được duyệt | GET /sessions/my-enrolled-course-classes  →  POST /sessions/propose {"title":"[TEST] my7a2sra Phiên","content":"Dữ liệu test","course_class_id":3,"questions":[{"content":"[TEST] my7a2sra Thẻ nào tạo liên kết?","options":[{"key":"A","text":"Đáp án A","is_correct":true},{"key":"B","text":"Đáp án B","is_correct":false},{"key":"C","text":"Đáp án C","is_correct":false},{"key":"D","text":"Đáp án D","is_correct":false}],"explanation":"Dữ liệu test","llm_generated":fal… (dài 1090 ký tự)  →  GET /sessions/my-submissions/1446  →  PUT /questions/1805/report {"description":"[TEST]"} | HTTP 403 | HTTP 403 · 1009 (ACCESS_DENIED) | ✅ Đạt |
+| Báo lỗi câu hỏi chưa được duyệt | GET /sessions/my-enrolled-course-classes  →  POST /sessions/propose {"title":"[TEST] my7b46f7 Phiên","content":"Dữ liệu test","course_class_id":3,"questions":[{"content":"[TEST] my7b46f7 Thẻ nào tạo liên kết?","options":[{"key":"A","text":"Đáp án A","is_correct":true},{"key":"B","text":"Đáp án B","is_correct":false},{"key":"C","text":"Đáp án C","is_correct":false},{"key":"D","text":"Đáp án D","is_correct":false}],"explanation":"Dữ liệu test","llm_generated":fal… (dài 1090 ký tự)  →  GET /sessions/my-submissions/1463  →  PUT /questions/1856/report {"description":"[TEST]"} | HTTP 403 | HTTP 403 · 1009 (ACCESS_DENIED) | ✅ Đạt |
 
 ### G5-07 · Xem các phiếu mình đã gửi
 
@@ -90,7 +90,7 @@
 
 | Bước | Input | Output mong đợi | Output thực tế | Kết quả |
 |---|---|---|---|---|
-| Giảng viên xem số phiếu theo trạng thái | GET /games/error-reports/counts | Có số phiếu chờ, xác nhận, bác bỏ | HTTP 200 · 1000 · 4 chờ, 8 xác nhận, 3 bác bỏ | ✅ Đạt |
+| Giảng viên xem số phiếu theo trạng thái | GET /games/error-reports/counts | Có số phiếu chờ, xác nhận, bác bỏ | HTTP 200 · 1000 · 4 chờ, 9 xác nhận, 3 bác bỏ | ✅ Đạt |
 
 ### G5-12 · Xem lại phiếu báo câu hỏi có đáp án sai
 

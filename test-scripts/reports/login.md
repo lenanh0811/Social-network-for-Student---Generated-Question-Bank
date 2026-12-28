@@ -1,6 +1,6 @@
 # Đăng nhập
 
-- Thời điểm chạy: 19:51:44 28/12/2026
+- Thời điểm chạy: 20:18:13 28/12/2026
 - Backend: https://hieudv.id.vn/api/v1
 - Tổng: **20** · Đạt: **20** · Không đạt: **0** · Bỏ qua: **0**
 - Dọn dữ liệu: xong
@@ -72,13 +72,13 @@
 
 | Bước | Input | Output mong đợi | Output thực tế | Kết quả |
 |---|---|---|---|---|
-| Email chỉ có khoảng trắng | POST /auth/login {"email":"   ","password":"<mật khẩu SV1>","device_id":"test-live-sv1","platform":"WEB"} | HTTP 400 | HTTP 400 · 1002 (Trường 'email' không hợp lệ (INVALID_PARAMETER_VALUE)) | ✅ Đạt |
+| Email chỉ có khoảng trắng | POST /auth/login {"email":"   ","password":"<mật khẩu SV1>","device_id":"test-live-sv1","platform":"WEB"} | HTTP 400 | HTTP 400 · 1002 (Trường 'email' không hợp lệ (MISSING_REQUIRED_PARAMETER)) | ✅ Đạt |
 
 ### DN-08 · Mật khẩu chỉ có khoảng trắng
 
 | Bước | Input | Output mong đợi | Output thực tế | Kết quả |
 |---|---|---|---|---|
-| Mật khẩu chỉ có khoảng trắng | POST /auth/login {"email":"khongcothat.my7a0jly@example.com","password":"   ","device_id":"test-live-sv1","platform":"WEB"} | HTTP 400 | HTTP 400 · 1002 (Trường 'password' không hợp lệ (MISSING_REQUIRED_PARAMETER)) | ✅ Đạt |
+| Mật khẩu chỉ có khoảng trắng | POST /auth/login {"email":"khongcothat.my7ayizu@example.com","password":"   ","device_id":"test-live-sv1","platform":"WEB"} | HTTP 400 | HTTP 400 · 1002 (Trường 'password' không hợp lệ (MISSING_REQUIRED_PARAMETER)) | ✅ Đạt |
 
 ### DN-09 · Không gửi trường email
 
@@ -114,7 +114,7 @@
 
 | Bước | Input | Output mong đợi | Output thực tế | Kết quả |
 |---|---|---|---|---|
-| Email chưa có tài khoản | POST /auth/login {"email":"khongcothat.my7a0jly@example.com","password":"<mật khẩu SV1>","device_id":"test-live-sv1","platform":"WEB"} | HTTP 400 hoặc 401 | HTTP 400 · 9990 (Tài khoản hoặc mật khẩu không chính xác) | ✅ Đạt |
+| Email chưa có tài khoản | POST /auth/login {"email":"khongcothat.my7ayizu@example.com","password":"<mật khẩu SV1>","device_id":"test-live-sv1","platform":"WEB"} | HTTP 400 hoặc 401 | HTTP 400 · 9990 (Tài khoản hoặc mật khẩu không chính xác) | ✅ Đạt |
 
 ### DN-15 · Đúng email, sai mật khẩu
 
@@ -132,7 +132,7 @@
 
 | Bước | Input | Output mong đợi | Output thực tế | Kết quả |
 |---|---|---|---|---|
-| Sai email và sai mật khẩu báo cùng một lỗi | POST /auth/login {"email":"khongcothat.my7a0jly@example.com","password":"SaiMatKhau999","device_id":"test-live-sv1","platform":"WEB"}  →  POST /auth/login {"email":"<email SV1>","password":"SaiMatKhau999","device_id":"test-live-sv1","platform":"WEB"} | Không để lộ email nào có tài khoản | HTTP 400 · 9990 (Tài khoản hoặc mật khẩu không chính xác) · Cùng HTTP 400 · 9990 (Tài khoản hoặc mật khẩu không chính xác) | ✅ Đạt |
+| Sai email và sai mật khẩu báo cùng một lỗi | POST /auth/login {"email":"khongcothat.my7ayizu@example.com","password":"SaiMatKhau999","device_id":"test-live-sv1","platform":"WEB"}  →  POST /auth/login {"email":"<email SV1>","password":"SaiMatKhau999","device_id":"test-live-sv1","platform":"WEB"} | Không để lộ email nào có tài khoản | HTTP 400 · 9990 (Tài khoản hoặc mật khẩu không chính xác) · Cùng HTTP 400 · 9990 (Tài khoản hoặc mật khẩu không chính xác) | ✅ Đạt |
 
 ### DN-18 · Chèn câu lệnh SQL vào email (' OR '1'='1)
 
@@ -144,10 +144,10 @@
 
 | Bước | Input | Output mong đợi | Output thực tế | Kết quả |
 |---|---|---|---|---|
-| Mật khẩu dài 5000 ký tự | POST /auth/login {"email":"khongcothat.my7a0jly@example.com","password":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… (dài 5120 ký tự) | Bị từ chối, không lỗi máy chủ | HTTP 400 · 9990 (Tài khoản hoặc mật khẩu không chính xác) | ✅ Đạt |
+| Mật khẩu dài 5000 ký tự | POST /auth/login {"email":"khongcothat.my7ayizu@example.com","password":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… (dài 5120 ký tự) | Bị từ chối, không lỗi máy chủ | HTTP 400 · 9990 (Tài khoản hoặc mật khẩu không chính xác) | ✅ Đạt |
 
 ### DN-20 · Nền tảng không hợp lệ (platform = NOKIA)
 
 | Bước | Input | Output mong đợi | Output thực tế | Kết quả |
 |---|---|---|---|---|
-| Nền tảng không hợp lệ (platform = NOKIA) | POST /auth/login {"email":"khongcothat.my7a0jly@example.com","password":"<mật khẩu SV1>","device_id":"test-live-sv1","platform":"NOKIA"} | HTTP 400 | HTTP 400 · 1003 (Dữ liệu JSON gửi lên không đúng định dạng) | ✅ Đạt |
+| Nền tảng không hợp lệ (platform = NOKIA) | POST /auth/login {"email":"khongcothat.my7ayizu@example.com","password":"<mật khẩu SV1>","device_id":"test-live-sv1","platform":"NOKIA"} | HTTP 400 | HTTP 400 · 1003 (Dữ liệu JSON gửi lên không đúng định dạng) | ✅ Đạt |

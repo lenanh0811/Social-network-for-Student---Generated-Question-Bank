@@ -1,6 +1,6 @@
 # Trò 1: đoán số sinh viên tham gia
 
-- Thời điểm chạy: 19:52:33 28/12/2026
+- Thời điểm chạy: 20:24:36 28/12/2026
 - Backend: https://hieudv.id.vn/api/v1
 - Tổng: **10** · Đạt: **9** · Không đạt: **0** · Bỏ qua: **1**
 - Dọn dữ liệu: xong

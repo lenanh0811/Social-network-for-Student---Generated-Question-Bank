@@ -1,6 +1,6 @@
 # Trò 2: đoán số câu được duyệt
 
-- Thời điểm chạy: 19:52:41 28/12/2026
+- Thời điểm chạy: 20:26:21 28/12/2026
 - Backend: https://hieudv.id.vn/api/v1
 - Tổng: **8** · Đạt: **4** · Không đạt: **0** · Bỏ qua: **4**
 - Dọn dữ liệu: xong
