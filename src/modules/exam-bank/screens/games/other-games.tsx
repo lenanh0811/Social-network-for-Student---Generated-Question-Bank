@@ -48,7 +48,7 @@ export function Mg5({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** GET /games/error-reports/mine — các phiếu báo lỗi tôi đã gửi; server chỉ cho biết đã xử lý hay chưa. */
+/** GET /games/error-reports/mine — các phiếu báo lỗi tôi đã gửi; server chỉ cho biết đã xem xét hay chưa, không cho biết kết quả. */
 function MyErrorReports() {
   const [page, setPage] = useState(0);
   const [items, setItems] = useState<MyErrorReport[]>([]);
@@ -67,10 +67,11 @@ function MyErrorReports() {
         <Card key={`${r.questionId}-${r.submittedAt}`} onPress={r.sessionId ? () => go(`/exam-bank/session/${r.sessionId}`) : undefined} style={{ gap: 4 }}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
             <Muted style={{ flex: 1 }} >{[r.subjectName, r.submittedAt ? fmtDate(r.submittedAt) : undefined].filter(Boolean).join(' · ')}</Muted>
-            {r.reviewed ? <Note>Đã xử lý</Note> : <Text style={{ color: colors.warning, fontWeight: '600' }}>Đang chờ</Text>}
+            {r.reviewed ? <Note>Đã xem xét</Note> : <Text style={{ color: colors.warning, fontWeight: '600' }}>Đang chờ</Text>}
           </Row>
           <Text style={{ color: colors.text }} numberOfLines={2}>{r.content}</Text>
           {r.description ? <Text style={{ color: colors.muted, fontSize: font.sm }} numberOfLines={2}>Lỗi bạn báo: {r.description}</Text> : null}
+          {r.reviewed ? <Muted style={{ fontSize: font.sm }}>Kết quả và điểm thưởng được thông báo gần cuối kỳ.</Muted> : null}
         </Card>
       ))}
       {data?.hasMore ? <View style={{ alignItems: 'center' }}><Button small variant="outline" title="Xem thêm" loading={loading} onPress={() => setPage((p) => p + 1)} /></View> : null}
