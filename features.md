@@ -26,17 +26,16 @@ Cập nhật: 28/12/2026. Lấy từ slide đề bài, đối chiếu với code
 | E. Nhắn tin và thông báo | 6 | 1 | 0 | 1 | 8 | 6 |
 | F. Ngân hàng câu hỏi | 14 | 0 | 0 | 1 | 15 | 4 |
 | G. Minigame | 7 | 1 | 0 | 0 | 8 | 1 |
-| H. Yêu cầu chung của giao diện | 7 | 0 | 1 | 0 | 8 | 6 |
+| H. Yêu cầu chung của giao diện | 6 | 0 | 1 | 0 | 7 | 6 |
 | I. Test script và hồ sơ nộp | 0 | 2 | 0 | 1 | 3 | 0 |
-| **Tổng** | **82** | **6** | **1** | **4** | **93** | **59** |
+| **Tổng** | **81** | **6** | **1** | **4** | **92** | **59** |
 
-Đã dùng thử và thấy đúng: **59/93**. Còn 23 mục đã có code (✅) nhưng chưa thử:
+Đã dùng thử và thấy đúng: **59/92**. Còn 22 mục đã có code (✅) nhưng chưa thử:
 
 | Lý do chưa thử | Mục |
 |---|---|
 | Cần tài khoản giảng viên (việc 0.3) | B12, B15, F3, F4, F8–F15, G5 |
 | Thử thì thay đổi dữ liệu thật, không hoàn tác được: đổi mật khẩu, gửi báo cáo, gửi dự đoán minigame, mua vật phẩm | A4, A5, B20, D10, G1, G2, G4, G6, G8 |
-| Chưa có bản cài điện thoại để đo dung lượng | H7 |
 
 Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời: F6, G3 (mục 10 của plan.md).
 
@@ -64,7 +63,7 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | A9 | Xem và đăng xuất từng thiết bị | 50 | ✅ | [màn thiết bị](src/modules/auth-user/screens/devices/index.tsx#L41)<br>[gọi API](src/modules/auth-user/api/client.ts#L348) | – | – | TC29, TC34, TC35 | ✅ 28/12 |
 | A10 | Báo sớm khi tài khoản đăng nhập trên thiết bị khác | 26, 36 | ❌ | – | Mới có danh sách thiết bị, chưa có thông báo | 5.2 | – | ☐ |
 | A11 | Người dùng không tự xoá tài khoản | 29 | ✅ | [màn sửa hồ sơ không còn mục xoá tài khoản](src/modules/auth-user/screens/edit-profile/index.tsx#L20) | App không có chức năng này, nhưng backend vẫn có API tự xoá | 1.6 | AC-01 | ✅ 28/12 |
-| A12 | Mã hoá dữ liệu riêng tư | 35 | ⚠️ | [điện thoại dùng SecureStore](src/modules/auth-user/api/storage.ts#L6) | Trên web phiên đăng nhập nằm trong [localStorage](src/modules/auth-user/api/storage.web.ts#L7), không mã hoá | Chưa có | – | ☐ |
+| A12 | Mã hoá dữ liệu riêng tư | 35 | ⚠️ | [nơi lưu phiên đăng nhập](src/modules/auth-user/api/storage.web.ts#L7) | Phiên đăng nhập lưu trong `localStorage` của trình duyệt, chưa mã hoá | Chưa có | – | ☐ |
 
 ### B. Bài viết và bảng tin
 
@@ -176,7 +175,6 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | H4 | Báo sớm khi mất mạng | 36 | ✅ | [màn chat có báo](src/modules/messaging-notification/screens/message/index.tsx#L116)<br>[thanh báo mất mạng](src/components/network-banner.tsx#L8) | – | 3.6 | – | ✅ 28/12 |
 | H5 | Hiệu ứng chuyển động như Facebook | 35 | ✅ | [hiệu ứng rê chuột](src/components/interaction.ts#L40)<br>[menu mờ dần](src/modules/social-score/components/post-menu.tsx#L74) | Đã rà các trang chính bằng script | – | – | ✅ 28/12 |
 | H6 | Mã màu nằm trong một file duy nhất | 37 | ✅ | [theme.ts](src/theme.ts#L1) | Tìm mã màu trong `src/` chỉ còn `theme.ts` | 4.3 | – | ✅ 28/12 |
-| H7 | Dung lượng cài đặt nhỏ | 37 | ✅ | [package.json](package.json#L5) | Đã gỡ thư viện thừa axios, expo-blur. Bản web khoảng 0,5 MB sau khi nén. Chưa đo bản cài điện thoại | 4.2 | – | ☐ |
 | H8 | Không bị treo, thoát đột ngột | 35 | 🧪 | – | Cần chạy thử tay toàn bộ app với backend thật | 6.2 | – | ☐ |
 
 ### I. Test script và hồ sơ nộp
@@ -192,6 +190,7 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | Yêu cầu | Slide | Lý do |
 |---|---|---|
 | Trang Admin | 29 | Swagger ghi nhóm sinh viên không gọi API dành cho admin |
-| Chọn âm báo, nút đóng app, camera trong app, biểu tượng cảm xúc bằng ký tự đặc biệt | 26–28 | Chỉ dành cho lớp IT4788 |
+| Mọi phần dành cho điện thoại: demo trên điện thoại thật, chọn âm báo, nút đóng app, chụp ảnh trong app, biểu tượng cảm xúc bằng ký tự đặc biệt | 18, 26–28 | Chỉ dành cho lớp IT4788. Nhóm học IT4409 và làm web trên máy tính |
+| Dung lượng file cài nhỏ | 37 | Nhóm làm web, không có file cài |
 | Sửa bình luận | 57 | Đề mâu thuẫn, nhóm chọn theo slide 25 |
 | Ảnh trong bình luận | 140 | Đề mâu thuẫn, nhóm theo slide 26 |

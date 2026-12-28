@@ -1,4 +1,4 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is an Expo/React Native app that ships as a desktop web app only (course IT4409). Design and test for desktop browsers; do not spend effort on phone layouts, native builds, or app stores.
 
 ## Expo has changed — do not trust your training data
 

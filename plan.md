@@ -149,7 +149,7 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
 
 Đã thử trên trình duyệt với backend thật ngày 28/12, trừ các mục có ghi "Chưa thử".
 
-- [x] **3.1 Phát video.** Dùng thẻ `<video>` có sẵn của trình duyệt nên không cần thêm thư viện. Bản điện thoại thì mở link.
+- [x] **3.1 Phát video.** Dùng thẻ `<video>` có sẵn của trình duyệt nên không cần thêm thư viện.
   Đã phát thử cả 5 video trên backend bằng Google Chrome ngày 28/12: có hình, có tiếng, toàn màn hình được.
 - [x] **3.2 Xem ảnh toàn màn hình.** Bấm vào ảnh để phóng to; chuyển ảnh bằng nút hoặc phím mũi tên, đóng bằng Esc.
 - [x] **3.3 "Xem thêm" cho bài dài** (trên 400 ký tự hoặc 5 dòng). Mở ra rồi thì không thu lại được, đúng theo đề.
@@ -184,7 +184,7 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
   - 25 trang con trước đây có header riêng, nay dùng chung thanh trên cùng và cột trái. Trang mới khai báo ở `src/components/sections.ts`.
   - Chữ dùng `Text` ở `src/components/text.tsx`, cỡ lấy từ `font` trong `theme.ts` (lint báo lỗi nếu dùng `Text` của react-native).
   - Mọi chỗ bấm được đều có hiệu ứng khi rê chuột; nút biểu tượng trên thanh trên cùng hiện thêm nhãn tên.
-  - Nút ôm vừa chữ; chỉ trải hết chiều ngang ở trang đăng nhập, hộp thoại và thanh đáy trên điện thoại.
+  - Nút ôm vừa chữ; chỉ trải hết chiều ngang ở trang đăng nhập và hộp thoại.
   - Nút bấm, nút chọn, ô tìm kiếm bo tròn; ô nhập bo 8px; thẻ bo 12px (`radius` trong `theme.ts`).
   - Đang soạn đề xuất mà bấm sang trang khác thì app hỏi lại trước khi bỏ.
   - Hộp thoại, câu hỏi xác nhận và thông báo nhanh dùng chung `src/components/dialog.tsx` và `feedback.tsx`; không còn hộp thoại của trình duyệt (lint chặn `alert`, `confirm`).

@@ -31,11 +31,11 @@ Envelope `{ code, message, data }`, thành công khi `code = "0000"`.
 - **Đăng ký / xác thực OTP là API admin.** Swagger ghi "Các API dành cho admin không cần gọi và không được gọi", và server chặn chúng ngoài Tailscale VPN (HTTP 403). App thật dùng tài khoản nhà trường cấp sẵn ⇒ khi có `EXPO_PUBLIC_API_URL`, màn đăng nhập ẩn link "Đăng ký" (`canSelfRegister = isMock`).
 - **Không có `/devices/register`** như slide đặc tả: thiết bị được ghi nhận khi đăng nhập (`device_id`, `platform`…), push token đồng bộ qua `/devices/fid`.
 - **Server lệch Swagger:** `POST /auth/logout` và `POST /auth/change-password` khi không gửi token trả `403 · 1009 ACCESS_DENIED` thay vì `401` như tài liệu (TC26, TC37 trong bảng kết quả live). Cần báo nhóm backend.
-- **CORS:** server chỉ cho phép origin `http://localhost:3000` và `http://localhost:5173` (cổng mặc định 8081 của Expo bị 403). Chạy bản web bằng `npx expo start --web --port 3000`. Bản iOS/Android không bị ảnh hưởng.
+- **CORS:** server chỉ cho phép origin `http://localhost:3000` và `http://localhost:5173` (cổng mặc định 8081 của Expo bị 403). Chạy bản web bằng `npx expo start --web --port 3000`.
 - Khoa, chuyên ngành, lớp, MSSV do nhà trường quản lý ⇒ chỉ hiển thị, không sửa qua `PUT /users/me`.
 
 ## Cách hoạt động
-- **Phiên đăng nhập**: lưu ở SecureStore (iOS/Android) hoặc localStorage (web) — `api/storage.ts`, `api/storage.web.ts`.
+- **Phiên đăng nhập**: lưu ở localStorage của trình duyệt — `api/storage.web.ts`.
 - **Gắn token**: `client.ts` gọi `configureApiAuth(getAccessToken)` nên mọi module dùng `call()` đều tự có `Authorization: Bearer …`.
 - **Refresh token**: frontend **không đoán** hạn access token, backend quyết định. Khi server trả 401 thì refresh rồi thử lại đúng 1 lần. Nhiều request cùng lúc chỉ refresh 1 lần. Refresh bị server từ chối (400/401/403) ⇒ xoá phiên ⇒ về `/login`; lỗi mạng / 5xx thì giữ phiên.
 - **Bảo vệ route**: `src/app/_layout.tsx` dùng `Stack.Protected`. Chưa đăng nhập ⇒ chỉ vào được nhóm `(auth)`; route riêng tư mới đặt trong `src/app/(app)/`, không cần khai báo thêm.

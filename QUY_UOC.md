@@ -41,7 +41,7 @@ src/
 |---|---|
 | Ai giữ token | **Chỉ** module `auth-user` (`src/modules/auth-user/api/client.ts`) |
 | Khoá lưu | `quizhub.session` = JSON `{ accessToken, refreshToken }` · `quizhub.device_id` |
-| Lưu ở đâu | Web: `localStorage` · Điện thoại: `expo-secure-store` |
+| Lưu ở đâu | `localStorage` của trình duyệt |
 
 **Cấm:** tự đọc/ghi `localStorage`, `AsyncStorage`, `SecureStore` để lấy token (kể cả khoá `"access_token"` — khoá này **không tồn tại** trong app). Tự xử lý 401 / tự làm mới token.
 
