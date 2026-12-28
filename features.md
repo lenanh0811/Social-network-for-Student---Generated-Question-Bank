@@ -1,6 +1,6 @@
 # Checklist yêu cầu của thầy
 
-Cập nhật: 28/12/2026. Lấy từ slide đề bài, đối chiếu với code sau khi xong giai đoạn 4. Các việc cần làm nằm trong [plan.md](plan.md).
+Cập nhật: 28/12/2026. Lấy từ slide đề bài, đối chiếu với code sau khi xong phần làm được của giai đoạn 6. Các việc cần làm nằm trong [plan.md](plan.md).
 
 ## 1. Cách đọc
 
@@ -30,7 +30,7 @@ Cập nhật: 28/12/2026. Lấy từ slide đề bài, đối chiếu với code
 | I. Test script và hồ sơ nộp | 0 | 2 | 0 | 1 | 3 |
 | **Tổng** | **82** | **6** | **1** | **4** | **93** |
 
-Đã kiểm chứng với backend thật: **39/93**. Các chức năng của giảng viên chưa kiểm chứng được vì chưa có tài khoản giảng viên (việc 0.3).
+Đã kiểm chứng với backend thật: **40/93**. Các chức năng của giảng viên chưa kiểm chứng được vì chưa có tài khoản giảng viên (việc 0.3).
 
 Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời: F6, G3 (mục 10 của plan.md).
 
@@ -118,10 +118,10 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 
 | Mã | Yêu cầu | Slide | Tình trạng | Bằng chứng | Còn thiếu / ghi chú | Plan | Test | Backend thật |
 |---|---|---|---|---|---|---|---|---|
-| E1 | Chat 1-1 theo thời gian thực | 32, 39, 64 | ✅ | [gửi tin](src/modules/messaging-notification/hooks/use-chat-socket.ts#L297)<br>[kênh nhận](src/modules/messaging-notification/api/realtime/stomp.config.ts#L17)<br>[mở chat](src/modules/messaging-notification/api/messages.ts#L33) | – | – | CH-01 | ✅ 28/12 |
+| E1 | Chat 1-1 theo thời gian thực | 32, 39, 64 | ✅ | [gửi tin](src/modules/messaging-notification/hooks/use-chat-socket.ts#L302)<br>[kênh nhận](src/modules/messaging-notification/api/realtime/stomp.config.ts#L17)<br>[mở chat](src/modules/messaging-notification/api/messages.ts#L33) | – | – | CH-01 | ✅ 28/12 |
 | E2 | Báo đang nhập | 39, 64 | ✅ | [hiện "đang nhập"](src/modules/messaging-notification/screens/message/index.tsx#L144)<br>[kênh gửi](src/modules/messaging-notification/api/realtime/stomp.config.ts#L16) | – | – | CH-01 | ✅ 28/12 |
-| E3 | Báo đã đọc | 64 | ✅ | [sendRead](src/modules/messaging-notification/hooks/use-chat-socket.ts#L55)<br>[kênh gửi](src/modules/messaging-notification/api/realtime/stomp.config.ts#L15) | – | – | CH-01 | ✅ 28/12 |
-| E4 | Không có chat nhóm | 25, 27 | ✅ | [lọc bỏ nhóm cũ](src/modules/messaging-notification/api/adapters.ts#L26)<br>[bỏ qua tin nhắn nhóm](src/modules/messaging-notification/hooks/use-chat-socket.ts#L136) | Backend vẫn có API tạo nhóm. Chưa thử app với tài khoản đang có nhóm | 1.4 | CH-02 | ☐ |
+| E3 | Báo đã đọc | 64 | ✅ | [sendRead](src/modules/messaging-notification/hooks/use-chat-socket.ts#L56)<br>[kênh gửi](src/modules/messaging-notification/api/realtime/stomp.config.ts#L15) | – | – | CH-01 | ✅ 28/12 |
+| E4 | Không có chat nhóm | 25, 27 | ✅ | [lọc bỏ nhóm cũ](src/modules/messaging-notification/api/adapters.ts#L26)<br>[bỏ qua tin nhắn nhóm](src/modules/messaging-notification/hooks/use-chat-socket.ts#L137) | Backend vẫn có API tạo nhóm. Đã thử với tài khoản đang có nhóm: app không hiện nhóm | 1.4 | CH-02 | ✅ 28/12 |
 | E5 | Danh sách thông báo, đánh dấu đã đọc | 65 | ✅ | [bảng thông báo](src/modules/messaging-notification/components/notification-popover.tsx#L25)<br>[đọc một](src/modules/messaging-notification/api/notifications.ts#L38)<br>[đọc tất cả](src/modules/messaging-notification/api/notifications.ts#L43) | – | – | – | ☐ |
 | E6 | Bật, tắt thông báo đẩy theo loại | 29, 65 | ✅ | [màn cài đặt](src/modules/auth-user/screens/push-settings/index.tsx#L47)<br>[gọi API](src/modules/auth-user/api/extra.ts#L151) | Chỉ có tác dụng khi đã có thông báo đẩy (dòng dưới) | – | – | ☐ |
 | E7 | Nhận thông báo đẩy | 26, 32 | ❌ | – | Hàm [setPushToken](src/modules/auth-user/api/client.ts#L360) chưa được gọi | 5.1 | – | ☐ |
@@ -179,7 +179,7 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 |---|---|---|---|---|---|---|---|---|
 | I1 | Test script kiểm tra backend | Lời thầy | ⚠️ | [theo yêu cầu của đề](tests/requirements.live.test.mjs#L205)<br>[tài khoản](tests/auth-api.test.mjs#L155)<br>[quan hệ](tests/relationship-api.test.mjs#L219)<br>[câu hỏi (giả lập)](tests/exam-bank-api.test.mjs#L43) | Còn thiếu test của giảng viên (QB-03 đến QB-07, GA-03) và minigame (GA-02, GA-04); GA-01 viết rồi, chưa chạy | 2.1–2.3 | Bảng 4.2 | ☐ |
 | I2 | Báo cáo kết quả test với backend thật | Lời thầy | ⚠️ | [theo yêu cầu: 12 đạt, 11 không đạt, 9 bỏ qua](tests/reports/requirements-report.live.md#L1)<br>[tài khoản: 28 đạt, 1 không đạt, 10 bỏ qua](tests/reports/auth-api-report.live.md#L1)<br>[quan hệ: 42 đạt, 2 bỏ qua](tests/reports/relationship-api-report.live.md#L1) | Chưa có kết quả cho giảng viên và minigame | 2.4 | – | ☐ |
-| I3 | Báo cáo có phân công công việc và link GitHub | 18 | ❌ | – | Bảng phân công trong plan.md còn trống | 0.5, 6.5 | – | ☐ |
+| I3 | Báo cáo có phân công công việc và link GitHub | 18 | ❌ | – | README đã có link GitHub; bảng phân công còn trống | 0.5, 6.5 | – | ☐ |
 
 ## 5. Không làm
 

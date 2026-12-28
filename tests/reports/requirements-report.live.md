@@ -1,6 +1,6 @@
 # Kết quả kiểm tra backend theo yêu cầu của đề
 
-- Thời điểm chạy: 12:36:44 28/12/2026
+- Thời điểm chạy: 13:38:55 28/12/2026
 - Backend: https://hieudv.id.vn/api/v1
 - Tài khoản: SV1, SV2
 - Tổng: **32** · Đạt: **12** · Không đạt: **11** · Bỏ qua: **9**
@@ -148,13 +148,13 @@
 
 | Bước | Mong đợi | Thực tế | Kết quả |
 |---|---|---|---|
-| Tìm bằng từ khoá đảo thứ tự | Có bài vừa đăng | Thấy sau 0 giây | ✅ Đạt |
+| Tìm bằng từ khoá đảo thứ tự | Có bài vừa đăng | Thấy sau 3 giây | ✅ Đạt |
 
 ### CH-01 · Chat 1-1 theo thời gian thực, có báo đang nhập và đã đọc
 
 | Bước | Mong đợi | Thực tế | Kết quả |
 |---|---|---|---|
-| SV1 gửi tin | SV2 nhận ngay qua WebSocket | Nhận sau 255 ms | ✅ Đạt |
+| SV1 gửi tin | SV2 nhận ngay qua WebSocket | Nhận sau 152 ms | ✅ Đạt |
 | SV2 mở lịch sử chat | Có tin vừa gửi | Đúng như mong đợi | ✅ Đạt |
 | SV1 báo đang nhập | SV2 nhận sự kiện | Đúng như mong đợi | ✅ Đạt |
 | SV2 báo đã đọc | SV1 nhận sự kiện | Đúng như mong đợi | ✅ Đạt |

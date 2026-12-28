@@ -86,7 +86,7 @@ const s = StyleSheet.create({
   inner: { width: '100%', maxWidth: PROFILE_W, alignSelf: 'center', paddingHorizontal: 16 },
   cover: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.secondary },
   // Ảnh đại diện đè lên ảnh bìa; tên bắt đầu ngay dưới bìa; nút hành động bám đáy bên phải, hết chỗ thì xuống dòng.
-  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 16, paddingHorizontal: 24, paddingBottom: 16 },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 16, paddingHorizontal: 24, paddingBottom: 16, zIndex: 1 }, // menu "…" phải nằm trên hàng tab
   headNarrow: { flexDirection: 'column', alignItems: 'center', gap: 8 },
   info: { flex: 1, minWidth: 280, gap: 4, paddingBottom: 4 },
   name: { fontSize: 32, fontWeight: '700', color: colors.text, letterSpacing: -0.5 },

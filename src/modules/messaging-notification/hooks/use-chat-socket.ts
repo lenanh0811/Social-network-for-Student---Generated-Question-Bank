@@ -7,6 +7,7 @@ import { getConversationMessages, getConversations } from "@/modules/messaging-n
 import { getChatStompClient } from "@/modules/messaging-notification/api/realtime/stomp.client";
 import {
   isWsMessageReadEvent,
+  isWsMessageRevokedEvent,
   isWsNewMessageEvent,
   isWsTypingBroadcast,
   normalizeWsTypingBroadcast,
@@ -150,6 +151,10 @@ export function useChatSocket(activeConversationId: Id | null) {
     }
     if (isWsMessageReadEvent(payload)) {
       applyRead(payload);
+      return;
+    }
+    if (isWsMessageRevokedEvent(payload)) {
+      useChatStore.getState().applyDelete(payload.conversationId, payload.messageId, "everyone");
       return;
     }
     console.warn(

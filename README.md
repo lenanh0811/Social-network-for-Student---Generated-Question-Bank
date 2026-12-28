@@ -1,10 +1,53 @@
 # Mạng xã hội sinh viên – Ngân hàng câu hỏi (HUST)
 
-Ứng dụng Expo / React Native (chạy cả web). Chạy thử: `npm install` → `npm run dev` (web cổng 3000) hoặc `npm run demo` (dữ liệu mô phỏng, không cần tài khoản).
+Frontend (Expo / React Native, chạy trên web) và bộ test script cho backend của môn IT4409. Backend do thầy cung cấp: [Swagger](https://hieudv.id.vn/docs), API `https://hieudv.id.vn/api/v1`.
+
+Mã nguồn: <https://github.com/lenanh0811/Social-network-for-Student---Generated-Question-Bank>
+
+## Chạy app
+
+Cần Node.js 24.
+
+```bash
+npm install
+cp .env.example .env   # rồi điền tài khoản nếu muốn chạy test
+npm run dev            # mở http://localhost:3000, gọi backend thật
+```
+
+- **Chỉ chạy web ở `localhost`, cổng 3000.** Backend từ chối (lỗi 403) các địa chỉ chưa đăng ký, kể cả tên miền Vercel. Muốn dùng bản trên Vercel thì phải nhờ thầy thêm tên miền.
+- `npm run demo`: chạy bằng dữ liệu mẫu, không cần mạng hay tài khoản. Chỉ có tài khoản, bài viết, bạn bè; phần ngân hàng câu hỏi và minigame cần backend thật.
+- Sửa `.env` xong phải tắt và chạy lại `npm run dev`.
+
+## Chạy test
+
+| Lệnh | Việc |
+|---|---|
+| `npm run test:live` | Kiểm tra backend thật theo yêu cầu của đề. Cần `SV_1_*`, `SV_2_*` trong `.env` |
+| `npm run test:mock` | Chạy test với server giả lập, không cần mạng |
+| `npx tsc --noEmit` và `npm run lint` | Kiểm tra code |
+
+Kết quả với backend thật, ngày 28/12/2026:
+
+| Bộ test | Đạt | Không đạt | Bỏ qua | Báo cáo |
+|---|---|---|---|---|
+| Theo yêu cầu của đề | 12 | 11 | 9 | [requirements-report.live.md](tests/reports/requirements-report.live.md) |
+| Tài khoản | 28 | 1 | 10 | [auth-api-report.live.md](tests/reports/auth-api-report.live.md) |
+| Quan hệ | 42 | 0 | 2 | [relationship-api-report.live.md](tests/reports/relationship-api-report.live.md) |
+
+`test:live` kết thúc bằng lỗi khi backend khác đề. Đó là kết quả đúng: các điểm khác nhau được liệt kê ở mục 4.3 của [plan.md](plan.md). "Bỏ qua" chủ yếu là các test cần tài khoản giảng viên và minigame. Test tự dọn dữ liệu `[TEST]` và khôi phục quan hệ giữa hai tài khoản.
+
+## Tài liệu
+
+| File | Nội dung |
+|---|---|
+| [features.md](features.md) | Checklist yêu cầu của đề, kèm link tới code |
+| [plan.md](plan.md) | Kế hoạch, test case, điểm backend khác đề, câu cần hỏi thầy |
+| [docs/kich-ban-demo.md](docs/kich-ban-demo.md) | Kịch bản demo khi bảo vệ |
+| [QUY_UOC.md](QUY_UOC.md) | Quy ước code của nhóm |
 
 > **Cả nhóm đọc [QUY_UOC.md](QUY_UOC.md) trước khi code**: cấu trúc thư mục, cách lưu token, gọi API, đặt tên route, thêm mục menu, làm việc với Git.
 
-## Mỗi người một thư mục
+## Phân công
 
 | Nhóm API | Thư mục của bạn | Người phụ trách |
 |---|---|---|
@@ -29,7 +72,3 @@ src/
 ```
 
 Thêm một màn hình mới: (1) viết nó trong `src/modules/<tên>/screens/<màn-hình>/index.tsx`, (2) thêm một file route ngắn trong `src/app/` render màn hình đó. Chi tiết và ví dụ ở [QUY_UOC.md](QUY_UOC.md).
-
-## Gọi backend thật
-Tạo file `.env` với `EXPO_PUBLIC_API_URL=https://hieudv.id.vn/api/v1`. Không đặt thì app dùng dữ liệu mock.
-Web phải chạy ở **cổng 3000** (`npm run dev`) vì backend chỉ cho phép `localhost:3000` và `localhost:5173`.

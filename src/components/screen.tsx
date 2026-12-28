@@ -52,6 +52,7 @@ export function Screen({ children, onRefresh, refreshing, footer, noHeader, wide
 const styles = StyleSheet.create({
   screen: { padding: space.lg, paddingBottom: 120, alignItems: 'center' },
   col: { width: '100%', maxWidth: 720, gap: space.md },
-  hero: { alignSelf: 'stretch', marginTop: -space.md, marginBottom: space.lg },
+  // zIndex: menu mở từ phần đầu trang phải nằm trên nội dung bên dưới.
+  hero: { zIndex: 1, alignSelf: 'stretch', marginTop: -space.md, marginBottom: space.lg },
   footer: { position: 'absolute', left: 12, right: 12, bottom: 12, padding: space.md, borderRadius: 12, alignItems: 'center' },
 });

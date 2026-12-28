@@ -140,6 +140,7 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
 | CM-03 | Không sửa được bình luận | Sửa được. Đề cũng liệt kê API này ở mục 5, nên đề tự mâu thuẫn |
 | AC-01 | Không tự xoá tài khoản | Swagger có `DELETE /users/me` (không gọi thử) |
 | CH-02 | Không có chat nhóm | Swagger có `POST /conversations/group` (không gọi thử) |
+| Kiểm tra tay | Swagger: `active` cho biết người đối thoại đang hoạt động | `GET /conversations/presence` trả `false` dù người đó đang kết nối chat |
 | TC23 | Không có trong đề | Gửi họ tên toàn khoảng trắng thì báo thành công, dù tên không đổi |
 
 *Xong khi:* mọi dòng trong bảng 4.2 có kết quả Đạt, Không đạt, hoặc Bỏ qua kèm lý do.
@@ -197,11 +198,17 @@ Sửa thêm trong lúc làm:
 
 ## 8. Giai đoạn 6: Chuẩn bị bảo vệ
 
-- [ ] **6.1** Chạy lại `npm run test:live` và lưu báo cáo mới nhất.
-- [ ] **6.2** Tập demo bằng 2 trình duyệt: SV1 và SV2 kết bạn, chat, chặn; SV2 đề xuất câu hỏi, GV duyệt và tạo đề.
-- [ ] **6.3** Chuẩn bị sẵn dữ liệu demo, gồm câu hỏi đã duyệt và một video bài giảng.
-- [ ] **6.4** Kiểm tra bản chạy trên đúng địa chỉ sẽ demo. Backend chỉ cho phép `localhost` ở một số cổng và các tên miền đã đăng ký.
-- [ ] **6.5** Cập nhật README: cách chạy, cách test, phân công công việc.
+- [x] **6.1** Chạy lại `npm run test:live` ngày 28/12: kết quả giống lần trước (bảng ở mục 4). Có tài khoản giảng viên thì chạy lại lần nữa.
+- [ ] **6.2** Tập demo theo [docs/kich-ban-demo.md](docs/kich-ban-demo.md).
+  *Đã chạy thử tự động:* phần của SV1 và SV2 (kết bạn, bài viết, chat, chặn, luyện tập). *Còn lại:* phần giảng viên (0.3), và cả nhóm tập nói.
+- [ ] **6.3** Chuẩn bị dữ liệu demo. Backend đã có sẵn video bài giảng và ít nhất 20 bộ câu hỏi để luyện tập. *Còn lại:* một phiên do nhóm đề xuất và giảng viên duyệt (0.3).
+- [x] **6.4** Demo ở `http://localhost:3000` bằng `npm run dev`. Backend từ chối (403) tên miền Vercel chưa đăng ký.
+- [ ] **6.5** README đã có cách chạy, cách test. *Còn lại:* nhóm điền tên vào bảng phân công (0.5).
+
+Lỗi phát hiện khi tập demo, đã sửa:
+
+- Trên trang cá nhân của người khác, menu "…" bị hàng tab đè lên nên không bấm được "Chặn".
+- Khi một người thu hồi tin nhắn, người kia vẫn thấy tin cho tới khi tải lại trang.
 
 Backend sẽ bỏ cách đăng nhập mà app đang dùng sau đợt bảo vệ. Không cần đổi bây giờ, nhưng nếu đăng nhập đột nhiên lỗi thì kiểm tra điểm này trước (banner đầu trang Swagger).
 
@@ -225,3 +232,5 @@ Mỗi người đưa màu (4.3) và chữ (4.5) về chuẩn chung trong module 
 3. Nhóm có cần làm thông báo đẩy không? Nếu có thì xin cấu hình Firebase.
 4. Slide 48 có nhắc tải lên file câu hỏi `.zip`. Nhóm có phải làm không, và API nào nhận file này?
 5. Minigame 3: đề yêu cầu đoán mức độ yêu thích của bạn học với 10 câu hỏi, còn app đang dùng mức tự tin lúc đề xuất. Nhóm làm theo cách nào?
+6. `GET /conversations/presence` luôn trả `active: false` khi nhóm thử, dù người kia đang kết nối. Điều kiện nào thì được tính là đang hoạt động?
+7. Nếu cần demo bằng link Vercel, xin thầy thêm tên miền của nhóm vào danh sách được phép.
