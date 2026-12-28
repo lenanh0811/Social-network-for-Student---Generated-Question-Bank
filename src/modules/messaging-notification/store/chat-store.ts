@@ -67,9 +67,21 @@ export const useChatStore = create<ChatState>((set) => ({
       // A REST snapshot may arrive after a newer WebSocket message.
       // REST can return a string ID while STOMP normalizes the same ID to a number.
       const merged = new Map(messages.map((message) => [String(message.messageId), message]));
-      for (const message of state.messages[conversationId] ?? []) {
+      const local = state.messages[conversationId] ?? [];
+      const known = new Set(local.map((message) => String(message.messageId)));
+      // Tin mình vừa gửi còn mang ID tạm (âm): máy chủ đã có bản thật thì bỏ bản tạm, tránh hiện hai lần.
+      const arrived = messages.filter((message) => !known.has(String(message.messageId)));
+      for (const message of local) {
         const key = String(message.messageId);
-        if (!merged.get(key)?.revoked) merged.set(key, message);
+        const server = merged.get(key);
+        if (server) {
+          if ((message.readBy?.length ?? 0) > (server.readBy?.length ?? 0)) merged.set(key, { ...server, readBy: message.readBy });
+          continue;
+        }
+        const real = message.messageId < 0 ? arrived.findIndex((item) =>
+          Number(item.sender.userId) === Number(message.sender.userId) && item.content === message.content && item.messageType === message.messageType) : -1;
+        if (real >= 0) arrived.splice(real, 1);
+        else merged.set(key, message);
       }
       return { messages: { ...state.messages, [conversationId]:
         [...merged.values()]
