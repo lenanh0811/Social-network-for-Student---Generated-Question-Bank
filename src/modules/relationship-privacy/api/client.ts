@@ -1,5 +1,5 @@
 /**
- * API Quan hệ & Quyền riêng tư — khớp Swagger https://snsqb.duckdns.org/api/v1/swagger-ui/index.html
+ * API Quan hệ & Quyền riêng tư — khớp Swagger https://hieudv.id.vn/api/v1/swagger-ui/index.html
  * (07 Friendships, 08 Follows, 09 Blocks, 26 Reports).
  * Gọi qua `api()` dùng chung của nhóm; đổi dữ liệu server ở `adapters.ts`.
  * Không đặt EXPO_PUBLIC_API_URL => chạy trên `relationMock`.

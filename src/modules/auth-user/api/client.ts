@@ -1,6 +1,6 @@
 /**
  * Service gọi API Authentication & User Management — khớp Swagger
- * https://snsqb.duckdns.org/api/v1/swagger-ui/index.html (/auth/*, /users/*, /devices/*).
+ * https://hieudv.id.vn/api/v1/swagger-ui/index.html (/auth/*, /users/*, /devices/*).
  * - Envelope `{ code, message, data }`, thành công khi code = "0000" (chấp nhận thêm "1000", "SUCCESS").
  * - Lỗi validate: HTTP 400, code "1002", data = [{ field, message }]. Chưa đăng nhập/token hỏng: HTTP 401, code "9998".
  * - Tự gắn access token. Frontend KHÔNG đoán hạn token: backend quyết định, khi trả 401 thì refresh rồi thử lại 1 lần (chỉ refresh 1 lần cho nhiều request cùng lúc).

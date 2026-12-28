@@ -27,11 +27,11 @@ Các endpoint dưới đây là những endpoint đang được source gọi. Đ
 `src/api/backend.ts` chuẩn hóa gốc API bằng `getApiBaseUrl('api/v1')`, vì `.env` được cung cấp là domain gốc. Không thêm `/api/v1` trong từng endpoint; URL đã có tiền tố cũng không bị lặp.
 
 ```dotenv
-EXPO_PUBLIC_API_URL=https://snsqb.duckdns.org
-EXPO_PUBLIC_WS_URL=https://snsqb.duckdns.org/api/v1/ws
+EXPO_PUBLIC_API_URL=https://hieudv.id.vn
+EXPO_PUBLIC_WS_URL=https://hieudv.id.vn/api/v1/ws
 ```
 
-STOMP dùng WebSocket thuần tại `wss://snsqb.duckdns.org/api/v1/ws/websocket`. Token lấy từ `getAccessToken()` mỗi CONNECT; khi xác thực bị từ chối, gọi `refreshAccessToken()` của lớp dùng chung và thử lại một lần theo `QUY_UOC.md`.
+STOMP dùng WebSocket thuần tại `wss://hieudv.id.vn/api/v1/ws/websocket`. Token lấy từ `getAccessToken()` mỗi CONNECT; khi xác thực bị từ chối, gọi `refreshAccessToken()` của lớp dùng chung và thử lại một lần theo `QUY_UOC.md`.
 
 Publish `/app/chat.send`, `/app/chat.read`, `/app/chat.typing`; subscribe `/user/queue/messages`. Payload đi qua adapter trước khi gửi và sau khi nhận, giữ nguyên nội dung tin nhắn.
 
