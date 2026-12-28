@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { feed_page, post } from '@/modules/social-score/api/types';
+import { useDeletedPosts } from '@/modules/social-score/hooks/deleted-posts';
 
 const message = (cause: unknown, fallback: string) => (cause instanceof Error ? cause.message : fallback);
 
@@ -11,6 +12,7 @@ export function usePostPages(fetchPage: (after?: string) => Promise<feed_page>, 
   initial?: feed_page; onFirstPage?: (page: feed_page) => void;
 } = {}) {
   const [posts, setPosts] = useState<post[]>(initial?.posts ?? []);
+  const deleted = useDeletedPosts((s) => s.ids);
   const [after, setAfter] = useState<string>();
   const [loading, setLoading] = useState(!initial);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -64,7 +66,7 @@ export function usePostPages(fetchPage: (after?: string) => Promise<feed_page>, 
   };
 
   return {
-    posts, loading, loadingMore, error, newestAt, hasNext: !!after, refresh, loadMore,
+    posts: deleted.length ? posts.filter((p) => !deleted.includes(p.id)) : posts, loading, loadingMore, error, newestAt, hasNext: !!after, refresh, loadMore,
     update: (next: post) => setPosts((current) => current.map((p) => (p.id === next.id ? next : p))),
     remove: (id: string) => setPosts((current) => current.filter((p) => p.id !== id)),
   };

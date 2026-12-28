@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-n
 import { Text } from '@/components/text';
 import { hoverBg, smooth } from '@/components/interaction';
 import { useAuth } from '@/context/auth';
+import { useDeletedPosts } from '@/modules/social-score/hooks/deleted-posts';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
 import { confirmAction, notify } from '@/components/feedback';
@@ -39,6 +40,7 @@ export function PostMenu({ post, onDeleted }: {
   const remove = () => confirmAction('Xoá bài viết?', 'Bài viết sẽ bị xoá vĩnh viễn, không khôi phục được.', 'Xoá', async () => {
     try {
       await socialApi.deletePost(post.id);
+      useDeletedPosts.getState().add(post.id);
       onDeleted?.(post.id);
     } catch (e) {
       notify('Không thể xoá bài viết', e instanceof Error ? e.message : 'Vui lòng thử lại.');
