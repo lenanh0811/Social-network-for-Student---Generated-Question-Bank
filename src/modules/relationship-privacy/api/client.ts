@@ -107,7 +107,26 @@ export const report = (p: ReportInput) =>
       target_id: A.toServerId(p.targetId),
       violation_type: p.violationType,
       description: p.description?.trim() || undefined,
-      evidence_urls: p.evidenceUrls?.length ? p.evidenceUrls : undefined,
+      evidence_keys: p.evidenceKeys?.length ? p.evidenceKeys.slice(0, 1) : undefined,
+      evidence_urls: !p.evidenceKeys?.length && p.evidenceUrls?.length ? p.evidenceUrls.slice(0, 1) : undefined,
     },
     mock: asMe((t) => mock.report(t, p)),
   }).then((d): ReportResult => (isMock ? (d as ReportResult) : A.toReportResult(d)));
+
+/**
+ * POST /report/evidence — tải 1 ảnh bằng chứng (PNG/JPEG/GIF/WebP, tối đa 5 MiB) vào kho riêng tư.
+ * Trả về object key để gửi kèm báo cáo trong 23 giờ (evidence_keys); đây không phải URL xem ảnh.
+ */
+export async function uploadReportEvidence(file: { uri: string; name: string; mimeType: string; size?: number }) {
+  const ALLOWED = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+  if (!ALLOWED.includes(file.mimeType.toLowerCase())) throw new Error('Chỉ nhận ảnh PNG, JPEG, GIF hoặc WebP.');
+  if ((file.size ?? 0) > 5 * 1024 * 1024) throw new Error('Ảnh bằng chứng tối đa 5 MB.');
+  if (isMock) return { key: `report-evidence/mock/${Date.now()}` };
+  const blob = await (await fetch(file.uri)).blob(); // đọc ảnh đã chọn trên máy (blob:/file:), không phải gọi API
+  if (blob.size > 5 * 1024 * 1024) throw new Error('Ảnh bằng chứng tối đa 5 MB.');
+  const form = new FormData();
+  form.append('file', blob, file.name);
+  const data = await api<{ key?: string }>('POST', '/report/evidence', { body: form });
+  if (!data?.key) throw new Error('Máy chủ không trả về mã ảnh bằng chứng.');
+  return { key: data.key };
+}

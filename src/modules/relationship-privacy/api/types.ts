@@ -49,6 +49,8 @@ export interface ReportInput {
   violationType: ViolationType;
   description?: string;
   evidenceUrls?: string[];
+  /** Object key nhận từ POST /report/evidence (tối đa 1; không gửi cùng evidenceUrls). */
+  evidenceKeys?: string[];
 }
 
 export interface ReportResult { id: string; status: 'PENDING' | 'RESOLVED'; createdAt: string }
