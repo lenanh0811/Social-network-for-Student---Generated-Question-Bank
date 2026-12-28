@@ -5,7 +5,7 @@ import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { hideConversation } from "@/modules/messaging-notification/api/extra";
 import type { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
-import { Dialog } from "@/modules/messaging-notification/components/dialog";
+import { Dialog } from "@/components/dialog";
 import { colors, font } from '@/theme';
 
 /** Tuỳ chọn của cuộc trò chuyện 1-1: ẩn vào kho bí mật. */

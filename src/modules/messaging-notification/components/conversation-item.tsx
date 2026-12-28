@@ -1,7 +1,7 @@
 import { View, Pressable, StyleSheet } from 'react-native';
 import { hoverBg, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
-import { colors, font, glass, radius } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
 import { Avatar } from "@/modules/messaging-notification/components/avatar";
 
@@ -48,17 +48,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    padding: 10,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: "transparent",
+    padding: 8,
+    borderRadius: radius.md,
   },
   active: {
-    backgroundColor: glass.tintStrong,
-    borderColor: glass.border,
+    backgroundColor: colors.hover,
   },
   body: { flex: 1 },
-  name: { fontSize: font.md, fontWeight: "700", color: colors.text },
+  name: { fontSize: font.md, fontWeight: "600", color: colors.text },
   preview: { fontSize: font.md, color: colors.muted, marginTop: 2 },
   previewUnread: { color: colors.text, fontWeight: "600" },
   meta: { alignItems: "flex-end", gap: 6 },

@@ -39,7 +39,7 @@ export default function BlockedUsersScreen() {
       {notice ? <Notice tone={notice.tone}>{notice.text}</Notice> : null}
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
       {loading && !data ? <Loading /> : null}
-      {data && !data.items.length ? <Empty icon="shield-checkmark-outline" text="Bạn chưa chặn ai." /> : null}
+      {data && !data.items.length ? <Card><Empty icon="shield-checkmark-outline" text="Bạn chưa chặn ai." /></Card> : null}
       {data?.items.length ? (
         <Card style={{ paddingVertical: 4 }}>
           {data.items.map((p, i, l) => (

@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/context/auth';
+import { FeedbackHost } from '@/components/feedback';
 import { GlassBackdrop } from '@/components/glass-backdrop';
 import { Loading } from '@/components/loading';
 import { NetworkBanner } from '@/components/network-banner';
@@ -31,6 +32,7 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <RootStack />
       <NetworkBanner />
+      <FeedbackHost />
     </AuthProvider>
   );
 }

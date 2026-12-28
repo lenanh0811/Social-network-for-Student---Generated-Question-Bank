@@ -12,13 +12,12 @@ import { useLoad } from '@/hooks/use-load';
 import { colors, font, glass, hoverOf, radius } from '@/theme';
 import type { Role } from '@/types';
 import { Button } from '@/components/button';
+import { confirmAction } from '@/components/feedback';
 import { Card } from '@/components/card';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import { go } from '@/utils/navigation';
 import { Muted } from '@/components/muted';
-import { Row } from '@/components/row';
 
-type Confirm = 'unfriend' | 'block' | null;
 
 /**
  * Trạng thái + thao tác kết bạn / theo dõi / chặn với một người (dùng trên trang cá nhân của người đó).
@@ -33,7 +32,6 @@ export function useRelationship({ userId, name, role, onUnblocked }: {
   const { user } = useAuth();
   const { data: rel, error, loading, reload, setData } = useLoad(() => getRelationship(userId), [userId]);
   const [busy, setBusy] = useState<string>();
-  const [confirm, setConfirm] = useState<Confirm>(null);
   const [menu, setMenu] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string }>();
 
@@ -48,7 +46,6 @@ export function useRelationship({ userId, name, role, onUnblocked }: {
     setMessage(undefined);
     try {
       await fn();
-      setConfirm(null);
       if (ok) setMessage({ tone: 'success', text: ok });
     } catch (e) {
       setMessage({ tone: 'danger', text: (e as Error).message });
@@ -95,6 +92,13 @@ export function useRelationship({ userId, name, role, onUnblocked }: {
     }, `Đã bỏ chặn ${name}.`),
   };
 
+  const askUnfriend = () => confirmAction(`Huỷ kết bạn với ${name}?`, 'Hai người sẽ không còn là bạn bè. Việc theo dõi vẫn giữ nguyên.', 'Huỷ kết bạn', () => void a.unfriend(), 'Thôi');
+  const askBlock = () => confirmAction(
+    `Chặn ${name}?`,
+    'Hệ thống sẽ huỷ kết bạn và theo dõi giữa hai người. Người này không thể tìm thấy hay tương tác với bạn. Bạn có thể bỏ chặn sau.',
+    'Chặn', () => void a.block(),
+  );
+
   const meta = rel ? (
     <Text style={s.meta}>
       {rel.counts.friends} bạn bè · {rel.counts.followers} người theo dõi · Đang theo dõi {rel.counts.following}
@@ -116,7 +120,7 @@ export function useRelationship({ userId, name, role, onUnblocked }: {
           <Button title="Xoá lời mời" variant="outline" loading={busy === 'decline'} onPress={a.decline} />
         </>
       ) : (
-        <Button title="Bạn bè" icon="people" variant="outline" onPress={() => setConfirm('unfriend')} />
+        <Button title="Bạn bè" icon="people" variant="outline" onPress={askUnfriend} />
       )}
       <Button
         title={rel.following ? 'Đang theo dõi' : rel.followedBy ? 'Theo dõi lại' : 'Theo dõi'}
@@ -134,7 +138,7 @@ export function useRelationship({ userId, name, role, onUnblocked }: {
         </Pressable>
         {menu ? (
           <View style={s.menu}>
-            <MenuItem icon="ban-outline" label={`Chặn ${name}`} onPress={() => { setMenu(false); setConfirm('block'); }} />
+            <MenuItem icon="ban-outline" label={`Chặn ${name}`} onPress={() => { setMenu(false); askBlock(); }} />
             <MenuItem
               icon="flag-outline" label="Báo cáo trang cá nhân"
               onPress={() => { setMenu(false); go(`/report?targetType=USER&targetId=${encodeURIComponent(userId)}&name=${encodeURIComponent(name)}`); }}
@@ -153,22 +157,6 @@ export function useRelationship({ userId, name, role, onUnblocked }: {
         <Card>
           <Text style={s.title}>Bạn đã chặn {name}</Text>
           <Muted>Hai người không xem được trang cá nhân, không nhắn tin và không kết bạn được với nhau cho tới khi bạn bỏ chặn.</Muted>
-        </Card>
-      ) : confirm ? (
-        <Card>
-          <Text style={s.title}>{confirm === 'block' ? `Chặn ${name}?` : `Huỷ kết bạn với ${name}?`}</Text>
-          <Muted>
-            {confirm === 'block'
-              ? 'Hệ thống sẽ huỷ kết bạn và theo dõi giữa hai người. Người này không thể tìm thấy hay tương tác với bạn. Bạn có thể bỏ chặn sau.'
-              : 'Hai người sẽ không còn là bạn bè. Việc theo dõi vẫn giữ nguyên.'}
-          </Muted>
-          <Row>
-            <Button
-              title={confirm === 'block' ? 'Chặn' : 'Huỷ kết bạn'} variant="danger" small
-              loading={busy === 'block' || busy === 'friend'} onPress={confirm === 'block' ? a.block : a.unfriend}
-            />
-            <Button title="Thôi" variant="outline" small onPress={() => setConfirm(null)} />
-          </Row>
         </Card>
       ) : rel?.friend === 'incoming' ? (
         <Notice tone="info">{name} đã gửi cho bạn lời mời kết bạn.</Notice>

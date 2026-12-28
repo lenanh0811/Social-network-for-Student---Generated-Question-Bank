@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, TextInput, Pressable, StyleSheet } from "react-native";
 import { hoverFill, smooth } from '@/components/interaction';
 import { Ionicons } from "@expo/vector-icons";
-import { colors, font, glass, radius } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 type Props = {
   onSend: (text: string) => void;
@@ -60,9 +60,7 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radius.pill,
     paddingHorizontal: 16,
-    backgroundColor: glass.tintStrong,
-    borderWidth: 1,
-    borderColor: glass.border,
+    backgroundColor: colors.bg,
     color: colors.text,
     fontSize: font.md,
     outlineStyle: "none" as any,

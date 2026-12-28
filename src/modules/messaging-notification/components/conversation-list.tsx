@@ -1,13 +1,15 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { View, TextInput, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { Text } from '@/components/text';
 import { Ionicons } from "@expo/vector-icons";
-import { colors, font, glass, radius } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
 import { ConversationItem } from "@/modules/messaging-notification/components/conversation-item";
 import { Avatar } from "@/components/avatar";
 import { ErrorBox } from "@/components/error-box";
 import { hoverBg, smooth } from "@/components/interaction";
+import { SearchField } from "@/components/search-field";
+import { PanelTitle } from "@/components/side-panel-layout";
 import { useLoad } from "@/hooks/use-load";
 import { listFriends } from "@/modules/relationship-privacy/api/client";
 import type { Person } from "@/modules/relationship-privacy/api/types";
@@ -61,20 +63,12 @@ export function ConversationList({
 
   return (
     <View style={styles.container}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-        <Text style={[styles.title, { marginBottom: 0 }]}>Tin nhắn</Text>
+      <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 6 }}>
+        <PanelTitle>Tin nhắn</PanelTitle>
         {headerRight}
       </View>
-
-      <View style={styles.search}>
-        <Ionicons name="search" size={18} color={colors.muted} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Tìm cuộc trò chuyện hoặc bạn bè..."
-          placeholderTextColor={colors.muted}
-          value={query}
-          onChangeText={setQuery}
-        />
+      <View style={{ marginBottom: 8 }}>
+        <SearchField value={query} onChange={setQuery} placeholder="Tìm cuộc trò chuyện hoặc bạn bè" label="Tìm cuộc trò chuyện" />
       </View>
 
       {loading ? (
@@ -138,30 +132,6 @@ export function ConversationList({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  title: {
-    fontSize: font.xl,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: 12,
-  },
-  search: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: glass.tintStrong,
-    borderRadius: radius.pill,
-    paddingHorizontal: 14,
-    height: 42,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: glass.border,
-  },
-  searchInput: {
-    flex: 1,
-    color: colors.text,
-    fontSize: font.md,
-    outlineStyle: "none" as any,
-  },
   state: { alignItems: "center", marginTop: 40, gap: 10 },
   stateText: { color: colors.muted, fontSize: font.md, textAlign: "center" },
   errorLine: { color: colors.danger, fontSize: font.sm, paddingHorizontal: 8, marginBottom: 4 },

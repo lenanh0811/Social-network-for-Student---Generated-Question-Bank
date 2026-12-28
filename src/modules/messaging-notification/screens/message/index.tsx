@@ -17,6 +17,8 @@ import type { Person } from "@/modules/relationship-privacy/api/types";
 import { getPresence } from "@/modules/messaging-notification/api/extra";
 import { ConversationInfoModal } from "@/modules/messaging-notification/components/conversation-info";
 import { HiddenVault } from "@/modules/messaging-notification/components/hidden-vault";
+import { WIDE_BREAKPOINT } from '@/components/sections';
+import { SidePanel } from '@/components/side-panel-layout';
 import { smooth, hoverFill } from '@/components/interaction';
 import { colors } from "@/theme";
 
@@ -27,7 +29,7 @@ const EMPTY_MESSAGES: ReturnType<
 export default function MessageScreen() {
   const { user } = useAuth();
   const { width } = useWindowDimensions();
-  const isWide = width >= 900;
+  const isWide = width >= WIDE_BREAKPOINT;
   const [selected, setSelected] = useState<ConversationItemData | null>(null);
   const [starting, setStarting] = useState<string | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
@@ -107,7 +109,6 @@ export default function MessageScreen() {
   };
 
   const list = (
-    <GlassCard style={isWide ? styles.sidebar : styles.full}>
       <ConversationList
         items={conversations}
         loading={loadingConversations}
@@ -127,10 +128,8 @@ export default function MessageScreen() {
         )}
         top={flash ? <Text style={{ color: colors.success, fontWeight: "600", marginBottom: 6 }}>{flash}</Text> : null}
       />
-    </GlassCard>
   );
   const chat = (
-    <GlassCard style={isWide ? styles.main : styles.full}>
       <ChatWindow
         conversation={current}
         onOpenInfo={() => setDialog("info")}
@@ -146,7 +145,6 @@ export default function MessageScreen() {
         }
         onBack={isWide ? undefined : () => setSelected(null)}
       />
-    </GlassCard>
   );
 
   return (
@@ -157,18 +155,17 @@ export default function MessageScreen() {
         <ConversationInfoModal key={current.id} conversation={current} visible onClose={() => setDialog(null)}
           onHidden={(msg) => { setFlash(msg); setDialog(null); setSelected(null); void reloadConversations(); }} />
       ) : null}
-      <View style={[styles.root, { paddingTop: HEADER_HEIGHT + 16 }]}>
-        {isWide ? (
-          <>
-            {list}
-            {chat}
-          </>
-        ) : selected ? (
-          chat
-        ) : (
-          list
-        )}
-      </View>
+      {isWide ? (
+        // Như Messenger: cột trái liền mép (giống Bạn bè, Đóng góp…), khung chat trắng chiếm phần còn lại.
+        <View style={styles.wide}>
+          <SidePanel scroll={false}>{list}</SidePanel>
+          <View style={[styles.main, { paddingTop: HEADER_HEIGHT }]}>{chat}</View>
+        </View>
+      ) : (
+        <View style={[styles.root, { paddingTop: HEADER_HEIGHT + 16 }]}>
+          <GlassCard style={styles.full}>{selected ? chat : list}</GlassCard>
+        </View>
+      )}
     </View>
   );
 }
@@ -176,8 +173,8 @@ export default function MessageScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   root: { flex: 1, flexDirection: "row", gap: 16, padding: 16 },
-  sidebar: { width: 360 },
-  main: { flex: 1 },
+  wide: { flex: 1, flexDirection: "row" },
+  main: { flex: 1, backgroundColor: colors.card, paddingHorizontal: 16, paddingBottom: 16 },
   full: { flex: 1 },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
 });

@@ -187,6 +187,10 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
   - Nút ôm vừa chữ; chỉ trải hết chiều ngang ở trang đăng nhập, hộp thoại và thanh đáy trên điện thoại.
   - Nút bấm, nút chọn, ô tìm kiếm bo tròn; ô nhập bo 8px; thẻ bo 12px (`radius` trong `theme.ts`).
   - Đang soạn đề xuất mà bấm sang trang khác thì app hỏi lại trước khi bỏ.
+  - Hộp thoại, câu hỏi xác nhận và thông báo nhanh dùng chung `src/components/dialog.tsx` và `feedback.tsx`; không còn hộp thoại của trình duyệt (lint chặn `alert`, `confirm`).
+  - Trang tin nhắn dùng cột trái giống các trang khác; ô tìm kiếm dùng chung `src/components/search-field.tsx`.
+  - Nút lưu/gửi của biểu mẫu nằm ở chân trang; trạng thái trống nằm trong thẻ; nút lọc đang chọn có nền xanh rõ hơn.
+  - Form đề xuất báo trước khi chưa đủ 3 câu hỏi, vì backend từ chối phiên ít hơn 3 câu.
   - *Còn lại:* xem các trang giảng viên với dữ liệu thật (cần tài khoản giảng viên, 0.3).
 
 Sửa thêm trong lúc làm:

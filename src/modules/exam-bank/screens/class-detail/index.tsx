@@ -10,6 +10,7 @@ import { Card } from '@/components/card';
 import { Empty } from '@/components/empty';
 import { ErrorBox } from '@/components/error-box';
 import { Field } from '@/components/field';
+import { SearchField } from '@/components/search-field';
 import { H1, H2 } from '@/components/heading';
 import { Header } from '@/components/header';
 import { Loading } from '@/components/loading';
@@ -81,7 +82,7 @@ export default function ClassDetail() {
       </Card>
 
       <H2>Danh sách sinh viên{students.data ? ` (${students.data.length})` : ''}</H2>
-      <Field label="" value={filter} onChangeText={setFilter} placeholder="Lọc theo tên hoặc MSSV" accessibilityLabel="Lọc sinh viên" />
+      <SearchField onCard={false} value={filter} onChange={setFilter} placeholder="Lọc theo tên hoặc MSSV" label="Lọc sinh viên" />
       {students.error ? <ErrorBox message={students.error} onRetry={students.reload} /> : null}
       {students.loading && !students.data ? <Loading /> : null}
       {students.data && !shown.length ? <Card><Empty icon="people-outline" text={f ? 'Không có sinh viên nào khớp.' : 'Lớp chưa có sinh viên nào.'} /></Card> : null}

@@ -25,6 +25,8 @@ const ago = (iso?: string) => {
 };
 const icon = (p: string) => (p === 'WEB' || p === 'DESKTOP' ? 'desktop-outline' : 'phone-portrait-outline');
 
+const PLATFORM: Record<string, string> = { DESKTOP: 'Máy tính', WEB: 'Trình duyệt', ANDROID: 'Android', IOS: 'iPhone / iPad' };
+
 /** GET /devices · POST /devices/{deviceId}/logout · DELETE /devices/{deviceId} */
 export default function DevicesScreen() {
   const { data, error, loading, reload, setData } = useLoad(listDevices);
@@ -56,7 +58,7 @@ export default function DevicesScreen() {
       {actionError ? <Notice>{actionError}</Notice> : null}
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
       {loading && !data ? <Loading /> : null}
-      {data && !data.length ? <Empty icon="phone-portrait-outline" text="Không có thiết bị nào." /> : null}
+      {data && !data.length ? <Card><Empty icon="phone-portrait-outline" text="Không có thiết bị nào." /></Card> : null}
       {[...(data ?? [])].sort((a, b) => Number(b.current) - Number(a.current) || Number(b.active) - Number(a.active)).map((d) => (
         <Card key={d.id}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -65,7 +67,7 @@ export default function DevicesScreen() {
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontWeight: '600', fontSize: font.md, color: colors.text }}>{d.name}</Text>
-              <Muted>{[d.platform, d.osVersion].filter(Boolean).join(' · ')}</Muted>
+              <Muted>{[PLATFORM[d.platform] ?? d.platform, d.osVersion].filter(Boolean).join(' · ')}</Muted>
               <Muted>Hoạt động {ago(d.lastActiveAt)}</Muted>
             </View>
             {d.current

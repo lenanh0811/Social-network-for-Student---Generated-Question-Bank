@@ -2,14 +2,16 @@ import { useEffect, useRef, type ComponentRef, type ReactNode, type Ref } from '
 import { usePathname } from 'expo-router';
 import { contentMaxWidth, FULL_PAGE_MAX_W, leftColumnOf, WIDE_BREAKPOINT } from '@/components/sections';
 import { useTopBarHeight } from '@/components/top-bar';
-import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Glass } from '@/components/glass';
 import { GlassBackdrop } from '@/components/glass-backdrop';
 import { colors, glass, radius, space } from '@/theme';
 
 const END_DISTANCE = 800;
+/** Web: thanh nút nằm ngay dưới nội dung và dính đáy màn hình khi trang dài. Điện thoại không có `sticky` nên luôn nổi ở đáy. */
+const STICKY = Platform.OS === 'web';
 
-/** Khung một màn hình: nền kính, cuộn, kéo để làm mới, thanh hành động cố định ở đáy (`footer`). */
+/** Khung một màn hình: nền kính, cuộn, kéo để làm mới, thanh nút chính của trang (`footer`). */
 export function Screen({ children, onRefresh, refreshing, footer, wide, hero, scrollRef, onEndReached }: {
   children: ReactNode; onRefresh?: () => void; refreshing?: boolean; footer?: ReactNode; wide?: boolean;
   /** Khối trải hết chiều ngang, sát dưới navbar (đầu trang cá nhân). Nội dung chính nằm bên dưới như thường. */
@@ -29,6 +31,7 @@ export function Screen({ children, onRefresh, refreshing, footer, wide, hero, sc
   };
   // Trang vừa tải quá ngắn, chưa đủ để cuộn, thì tải tiếp luôn.
   useEffect(checkEnd);
+  const bar = footer ? <Glass strong style={[styles.footer, { maxWidth: maxW }]}>{footer}</Glass> : null;
   return (
     <GlassBackdrop>
       <ScrollView
@@ -37,15 +40,14 @@ export function Screen({ children, onRefresh, refreshing, footer, wide, hero, sc
         onContentSizeChange={(_, h) => { size.current.content = h; checkEnd(); }}
         onScroll={(e) => { size.current.y = e.nativeEvent.contentOffset.y; checkEnd(); }}
         scrollEventThrottle={100}
-        contentContainerStyle={[styles.screen, wide && { paddingHorizontal: 24 }, { paddingTop: top + space.lg }, footer ? { paddingBottom: 120 } : null]} keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.screen, wide && { paddingHorizontal: 24 }, { paddingTop: top + space.lg }, footer ? { paddingBottom: STICKY ? 12 : 120 } : null]} keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} progressViewOffset={top} /> : undefined}
       >
         {hero ? <View style={[styles.hero, { marginHorizontal: wide ? -24 : -space.lg }]}>{hero}</View> : null}
         <View style={[styles.col, { maxWidth: maxW }, wide && { maxWidth: leftColumnOf(path) === 'none' ? FULL_PAGE_MAX_W : '100%' }]}>{children}</View>
+        {bar && STICKY ? <View style={styles.footerSticky}>{bar}</View> : null}
       </ScrollView>
-      {footer ? (
-        <View style={styles.footerWrap} pointerEvents="box-none"><Glass strong style={[styles.footer, { maxWidth: maxW }]}>{footer}</Glass></View>
-      ) : null}
+      {bar && !STICKY ? <View style={styles.footerWrap} pointerEvents="box-none">{bar}</View> : null}
     </GlassBackdrop>
   );
 }
@@ -63,5 +65,6 @@ const styles = StyleSheet.create({
   hero: { zIndex: 1, alignSelf: 'stretch', marginTop: -space.lg, marginBottom: space.lg },
   // Thẳng mép với cột nội dung ở trên.
   footerWrap: { position: 'absolute', left: space.lg, right: space.lg, bottom: 12, alignItems: 'center' },
+  footerSticky: { position: 'sticky' as 'relative', bottom: 12, width: '100%', alignItems: 'center', marginTop: space.lg, zIndex: 2 },
   footer: { width: '100%', padding: space.md, gap: space.sm, borderRadius: radius.lg, ...glass.shadow, shadowOpacity: 0.15, shadowRadius: 12 },
 });

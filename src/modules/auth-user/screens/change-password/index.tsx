@@ -8,7 +8,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Header } from '@/components/header';
 import { Muted } from '@/components/muted';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 
 /** POST /auth/change-password */
 export default function ChangePasswordScreen() {
@@ -42,7 +42,7 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <Screen>
+    <Screen footer={<FooterAction><Button full title="Cập nhật mật khẩu" icon="key-outline" onPress={submit} loading={loading} /></FooterAction>}>
       <Header title="Đổi mật khẩu" />
       {done ? (
         <Notice tone="success" action={<Button small variant="outline" title="Về trang cá nhân" onPress={() => router.back()} />}>
@@ -56,7 +56,6 @@ export default function ChangePasswordScreen() {
         <PasswordStrength value={f.next} />
         <PasswordField label="Nhập lại mật khẩu mới" value={f.confirm} onChangeText={set('confirm')} error={errors.confirm} autoComplete="new-password" onSubmitEditing={submit} />
         <Muted>Mật khẩu tối thiểu 8 ký tự, chỉ gồm chữ không dấu và số. Nên kết hợp chữ hoa, chữ thường và số.</Muted>
-        <Button title="Cập nhật mật khẩu" icon="key-outline" onPress={submit} loading={loading} />
       </Card>
     </Screen>
   );

@@ -27,7 +27,7 @@ export function QuestionCard({ q, index, showStatus, showAnswer, showSource }: {
         <Row>
           {q.difficulty ? <DifficultyBadge d={q.difficulty} /> : null}
           {q.topic ? <Muted>{q.topic}</Muted> : null}
-          {showSource && q.source ? <Muted>· {q.source === 'ai' ? 'AI tạo' : 'Tự làm'}</Muted> : null}
+          {showSource && q.source ? <Muted>{q.source === 'ai' ? 'AI tạo' : 'Tự làm'}</Muted> : null}
         </Row>
         {showStatus ? <StatusBadge status={q.status} /> : null}
       </Row>

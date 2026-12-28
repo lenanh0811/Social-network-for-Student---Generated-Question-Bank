@@ -10,7 +10,7 @@ import { getMe } from "@/modules/auth-user/api/client";
 import { toConversationItem } from "@/modules/messaging-notification/api/adapters";
 import { listHiddenConversations, lockHidden, setHiddenChatPin, unhideConversation, unlockHidden } from "@/modules/messaging-notification/api/extra";
 import type { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
-import { Dialog } from "@/modules/messaging-notification/components/dialog";
+import { Dialog } from "@/components/dialog";
 import { colors, font, radius } from '@/theme';
 
 const onlyDigits = (t: string) => t.replace(/\D/g, "").slice(0, 6);

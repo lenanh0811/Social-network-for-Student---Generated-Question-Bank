@@ -28,6 +28,13 @@ export function getApiBaseUrl(prefix = '', fallback = '') {
   return normalizedPrefix && !base.endsWith(normalizedPrefix) ? `${base}${normalizedPrefix}` : base;
 }
 
+export const NO_PERMISSION = 'Bạn không có quyền xem hoặc thực hiện thao tác này.';
+/** Có lúc server trả mã thô ("ACCESS_DENIED") thay cho câu thông báo: đổi sang câu người dùng đọc được. */
+export function readableMessage(message: string | undefined, status: number, fallback: string) {
+  if (message && !/^[A-Z0-9]+(_[A-Z0-9]+)*$/.test(message)) return message;
+  return status === 403 ? NO_PERMISSION : fallback;
+}
+
 export const NETWORK_ERROR = 'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.';
 const sleep = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms));
 

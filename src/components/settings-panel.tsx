@@ -3,7 +3,7 @@ import { SETTINGS_ITEMS } from '@/constants';
 import { openPage } from '@/components/open-page';
 import { PanelItem, PanelTitle, SidePanel } from '@/components/side-panel-layout';
 
-/** Cột trái của các trang cài đặt (/account/*, /report), như trang Cài đặt của Facebook. */
+/** Cột trái của các trang cài đặt (/account/*), như trang Cài đặt của Facebook. */
 export function SettingsPanel() {
   const path = usePathname();
   return (

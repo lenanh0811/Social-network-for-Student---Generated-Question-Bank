@@ -26,7 +26,7 @@ export default function UserQuestions() {
       <Muted>{data ? `${data.length} phiên · ${approved} câu hỏi đã được duyệt` : ' '}</Muted>
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
       {loading && !data ? <Loading /> : null}
-      {data && !data.length ? <Empty text="Chưa có phiên nào được duyệt." /> : null}
+      {data && !data.length ? <Card><Empty text="Chưa có phiên nào được duyệt." /></Card> : null}
       {data?.map((s) => (
         <Card key={s.id} onPress={() => go(`/exam-bank/session/${s.id}`)}>
           <Row style={{ justifyContent: 'space-between' }}>

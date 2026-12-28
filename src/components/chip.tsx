@@ -1,17 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet } from 'react-native';
-import { smooth, type Interaction } from '@/components/interaction';
+import { hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
-import { colors, hoverOf, radius } from '@/theme';
+import { colors, radius } from '@/theme';
 import type { IconName } from '@/types';
 
 /** Nhãn chọn (bộ lọc, lựa chọn ngắn). */
-export function Chip({ label, icon, active, onPress }: { label: string; icon?: IconName; active?: boolean; onPress?: () => void }) {
-  const fg = active ? colors.primary : colors.text;
+export function Chip({ label, icon, active, disabled, onPress }: { label: string; icon?: IconName; active?: boolean; disabled?: boolean; onPress?: () => void }) {
+  const fg = active ? colors.onSelected : colors.text;
   return (
     <Pressable
-      onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!active }}
-      style={(s) => [styles.chip, smooth, { backgroundColor: active ? colors.primarySoft : (s as Interaction).hovered ? hoverOf[colors.secondary] : colors.secondary }]}
+      onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ selected: !!active, disabled }}
+      style={(s) => [styles.chip, smooth, hoverFill(s, active ? colors.selected : colors.secondary), disabled && { opacity: 0.45 }]}
     >
       {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
       <Text style={{ color: fg, fontWeight: active ? '600' : '400', flexShrink: 1 }}>{label}</Text>

@@ -208,7 +208,7 @@ function Practice({ s, reload, refreshing }: { s: Session; reload: () => void; r
 
       {done ? <Summary total={qs.length} correct={correct} wrong={graded.length - correct} skipped={qs.length - answered} /> : null}
 
-      {!qs.length ? <Empty text="Phiên này chưa có câu hỏi nào." /> : null}
+      {!qs.length ? <Card><Empty text="Phiên này chưa có câu hỏi nào." /></Card> : null}
       <View style={{ gap: 12 }} onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }}>
         {qs.map((q, i) => (
           <View key={q.id} onLayout={(e) => { ys.current[q.id] = e.nativeEvent.layout.y; }}>

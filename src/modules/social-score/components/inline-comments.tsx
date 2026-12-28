@@ -8,7 +8,7 @@ import { socialApi } from '@/modules/social-score/api/social-api';
 import type { comment } from '@/modules/social-score/api/types';
 import { Avatar } from '@/modules/social-score/components/avatar';
 import { CommentBubble } from '@/modules/social-score/components/comment-bubble';
-import { confirmAction, notify } from '@/modules/social-score/utils/dialog';
+import { confirmAction, notify } from '@/components/feedback';
 import { useBlockedIds } from '@/modules/relationship-privacy/hooks/use-blocked-ids';
 import { wordCount } from '@/modules/social-score/utils/text';
 import { colors, font, radius } from '@/theme';

@@ -35,7 +35,7 @@ function useSubmit() {
 const meta = (g: keyof typeof GAME_META) => GAME_META[g];
 
 /** Game 1 – chọn lớp học phần, đoán số sinh viên sẽ đề xuất câu hỏi vào ngày mai (chốt cược trước 22:00). API 28. */
-export function Mg1({ onClose }: { onClose?: () => void }) {
+export function Mg1({ onClose }: { onClose: () => void }) {
   const { data, loading, error, reload } = useLoad(listGame1Classes);
   const [cls, setCls] = useState<string>();
   const [v, setV] = useState('');
@@ -68,7 +68,7 @@ export function Mg1({ onClose }: { onClose?: () => void }) {
 }
 
 /** Game 2 – chọn phiên của mình, đoán số câu do AI / do người viết sẽ được duyệt. API 29. */
-export function Mg2({ onClose }: { onClose?: () => void }) {
+export function Mg2({ onClose }: { onClose: () => void }) {
   const { data, loading, error, reload } = useLoad(() => listMySubmissions());
   const [sid, setSid] = useState<string>();
   const [llm, setLlm] = useState('');
@@ -99,7 +99,7 @@ export function Mg2({ onClose }: { onClose?: () => void }) {
 }
 
 /** Game 4 – chọn môn học, đoán tổng quy mô ngân hàng câu hỏi cuối kỳ (top 3 chính xác nhất). API 30. */
-export function Mg4({ onClose }: { onClose?: () => void }) {
+export function Mg4({ onClose }: { onClose: () => void }) {
   const { data, loading, error, reload } = useLoad(listSubjects);
   const [sub, setSub] = useState<string>();
   const [v, setV] = useState('');

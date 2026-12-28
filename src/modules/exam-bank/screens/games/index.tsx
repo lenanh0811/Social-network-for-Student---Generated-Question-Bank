@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { hoverBg, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { doCheckIn, getCheckIn, getLeaderboard, listMyPredictions, listSubjects } from '@/modules/exam-bank/api/client';
 import { searchLeaderboard } from '@/modules/exam-bank/api/extra';
-import { Field } from '@/components/field';
+import { SearchField } from '@/components/search-field';
 import type { GameType, Prediction } from '@/modules/exam-bank/api/types';
 import { Mg1, Mg2, Mg4 } from './number-games';
 import { Mg3, Mg5, Mg6 } from './other-games';
@@ -26,7 +26,7 @@ import { BandCard, CardGrid, cardText, PanelItem, PanelSection, PanelTitle, Sect
 import { TabBar } from '@/components/tab-bar';
 import { Segmented } from '@/components/segmented';
 
-const GAMES: { game: GameType; reward: string; Comp: (p: { onClose?: () => void }) => React.JSX.Element }[] = [
+const GAMES: { game: GameType; reward: string; Comp: (p: { onClose: () => void }) => React.JSX.Element }[] = [
   { game: 'GAME_1_PARTICIPANTS', reward: 'Đoán đúng → điểm', Comp: Mg1 },
   { game: 'GAME_2_APPROVED_QUESTIONS', reward: 'Cộng điểm', Comp: Mg2 },
   { game: 'GAME_3_AUTHOR_CONFIDENCE', reward: 'Tự động', Comp: Mg3 },
@@ -138,16 +138,7 @@ function Play() {
           </BandCard>
         );
       }} />
-      <Modal visible={!!g} transparent animationType="fade" onRequestClose={() => setSel(undefined)}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: colors.scrim }}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setSel(undefined)} accessibilityLabel="Đóng" />
-          <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%' }}>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              {g ? <g.Comp onClose={() => setSel(undefined)} /> : null}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      {g ? <g.Comp onClose={() => setSel(undefined)} /> : null}
     </>
   );
 }
@@ -210,7 +201,7 @@ function Board() {
       <SectionHead title="Xếp hạng" />
       <Segmented value={period} onChange={setPeriod} options={[{ value: 'SEMESTER', label: 'Học kỳ' }, { value: 'SUBJECT', label: 'Môn học' }]} />
       {period === 'SUBJECT' ? <Row>{subjects.data?.map((s) => <Chip key={s.id} label={s.name} active={sid === s.id} onPress={() => setSubject(s.id)} />)}</Row> : null}
-      <Field label="" value={q} onChangeText={setQ} placeholder="Tìm người trong bảng xếp hạng (tên hoặc MSSV)…" accessibilityLabel="Tìm người trong bảng xếp hạng" />
+      <SearchField onCard={false} value={q} onChange={setQ} placeholder="Tìm người trong bảng xếp hạng (tên hoặc MSSV)…" label="Tìm người trong bảng xếp hạng" />
       {term.length >= 2 && found.loading ? <Loading /> : null}
       {term.length >= 2 && found.error ? <ErrorBox message={found.error} onRetry={found.reload} /> : null}
       {loading && !data ? <Loading /> : error ? <ErrorBox message={error} onRetry={reload} /> : (

@@ -24,7 +24,7 @@ const Note = ({ children }: { children: string }) => <Text style={{ color: color
 const Err = ({ children }: { children: string }) => <Text style={{ color: colors.danger, fontWeight: '600' }}>{children}</Text>;
 
 /** Game 3 – không cần thao tác riêng: dùng mức tự tin (0–4) bạn chọn khi đề xuất từng câu hỏi. */
-export function Mg3({ onClose }: { onClose?: () => void }) {
+export function Mg3({ onClose }: { onClose: () => void }) {
   const m = GAME_META.GAME_3_AUTHOR_CONFIDENCE;
   return (
     <GameShell onClose={onClose} color={m.color} no={m.no} title={m.title} icon={m.icon} reward="Tự động tính điểm"
@@ -35,7 +35,7 @@ export function Mg3({ onClose }: { onClose?: () => void }) {
 }
 
 /** Game 5 – báo câu lỗi. Backend: báo lỗi = đánh giá câu hỏi với is_error (điểm 0); giảng viên sẽ xác nhận. */
-export function Mg5({ onClose }: { onClose?: () => void }) {
+export function Mg5({ onClose }: { onClose: () => void }) {
   const m = GAME_META.GAME_5_REPORT_ERROR;
   const rule = 'Phát hiện câu hỏi sai đề hoặc sai đáp án? Báo lỗi cho giảng viên thẩm định. Nếu giảng viên xác nhận là lỗi thật, bạn được cộng điểm còn tác giả bị trừ điểm.';
   return (
@@ -79,7 +79,7 @@ function MyErrorReports() {
 }
 
 /** Game 6 – phiên mở Thứ 7 hàng tuần: đoán câu nào do LLM tạo (mỗi phiên nộp một lần). */
-export function Mg6({ onClose }: { onClose?: () => void }) {
+export function Mg6({ onClose }: { onClose: () => void }) {
   const m = GAME_META.GAME_6_LLM_IDENTIFICATION;
   const { data, loading, error, reload } = useLoad(getGame6Round);
   const [pick, setPick] = useState<string[]>([]);

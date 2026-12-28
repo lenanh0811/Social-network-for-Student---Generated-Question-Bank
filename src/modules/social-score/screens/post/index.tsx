@@ -8,7 +8,7 @@ import { socialApi } from '@/modules/social-score/api/social-api';
 import type { media_asset, post } from '@/modules/social-score/api/types';
 import { MediaUpload } from '@/modules/social-score/components/media-upload';
 import { PostCard } from '@/modules/social-score/components/post-card';
-import { notify } from '@/modules/social-score/utils/dialog';
+import { notify } from '@/components/feedback';
 import { wordCount } from '@/modules/social-score/utils/text';
 import { colors, font } from '@/theme';
 import { CommentContext } from '@/modules/social-score/components/comment-context';

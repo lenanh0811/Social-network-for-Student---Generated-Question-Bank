@@ -64,5 +64,4 @@ export const SETTINGS_ITEMS: { label: string; icon: IconName; href: string }[] =
   { label: "Đổi mật khẩu", icon: "key", href: "/account/password" },
   { label: "Người dùng đã chặn", icon: "ban", href: "/account/blocked" },
   { label: "Thiết bị đăng nhập", icon: "phone-portrait", href: "/account/devices" },
-  { label: "Báo cáo sự cố", icon: "alert-circle", href: "/report" },
 ];

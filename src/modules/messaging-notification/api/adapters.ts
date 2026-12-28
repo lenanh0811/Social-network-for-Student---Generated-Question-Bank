@@ -1,3 +1,4 @@
+import { fmtTime } from '@/utils/format-date';
 import type { Conversation } from './interfaces/messages.interface';
 import type { ChatMessage } from '../store/chat-store';
 import type { ConversationItemData, MessageItemData } from './types/types';
@@ -24,13 +25,11 @@ export function toApi(value: object): Record<string, unknown> {
 }
 /** Đề không cho chat nhóm: bỏ các nhóm cũ mà server vẫn trả về. */
 export const withoutGroups = (items: Conversation[]) => items.filter((item) => item.type !== 'group');
-const toTime = (value?: string) => value
-  ? new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : undefined;
 export const toConversationItem = (item: Conversation): ConversationItemData => ({
   id: String(item.conversationId), name: item.displayName, avatarUrl: item.displayAvatarUrl,
-  lastMessage: item.lastMessage?.content, time: toTime(item.lastMessage?.createdAt), unreadCount: item.unreadCount,
+  lastMessage: item.lastMessage?.content, time: item.lastMessage?.createdAt ? fmtTime(item.lastMessage.createdAt) : undefined, unreadCount: item.unreadCount,
 });
 export const toMessageItem = (message: ChatMessage, userId: string): MessageItemData => ({
   id: String(message.messageId), content: message.content, mine: String(message.sender.userId) === userId,
-  time: toTime(message.createdAt), pending: message.pending, failed: message.failed, revoked: message.revoked,
+  time: message.createdAt ? fmtTime(message.createdAt, true) : undefined, pending: message.pending, failed: message.failed, revoked: message.revoked,
 });

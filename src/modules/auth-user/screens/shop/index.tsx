@@ -75,7 +75,7 @@ export default function ShopScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14 }}>
           <Text style={{ fontSize: font.xl, fontWeight: '700', color: colors.text }}>Vật phẩm trang trí</Text>
           {shop.data ? (
-            <Row style={{ gap: 4 }}><Ionicons name="wallet" size={18} color={colors.accent} /><Text style={{ fontWeight: '700', color: colors.text }}>{shop.data.points} SQB Coins</Text></Row>
+            <Row style={{ gap: 4 }}><Ionicons name="wallet" size={18} color={colors.accent} /><Text style={{ fontWeight: '700', color: colors.text }}>{shop.data.points} xu</Text></Row>
           ) : null}
         </View>
         <TabBar value={tab} onChange={setTab} options={[{ value: 'shop', label: 'Cửa hàng' }, { value: 'bag', label: 'Túi đồ', count: bag.data?.totalUnlocked }]} />
@@ -107,7 +107,7 @@ export default function ShopScreen() {
                   {c.availableUntil ? <Text style={{ color: colors.warning, fontSize: font.sm }}>Mở bán tới {fmtDate(c.availableUntil)}</Text> : null}
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 6 }}>
-                  <Text style={{ fontWeight: '700', color: colors.text }}>{c.price ?? 0} coins</Text>
+                  <Text style={{ fontWeight: '700', color: colors.text }}>{c.price ?? 0} xu</Text>
                   {c.originalPrice && c.originalPrice > (c.price ?? 0) ? <Text style={{ color: colors.muted, textDecorationLine: 'line-through', fontSize: font.xs }}>{c.originalPrice}</Text> : null}
                   {c.owned ? <Text style={{ color: colors.success, fontWeight: '600' }}>Đã sở hữu</Text>
                     : <Button small title={short ? 'Không đủ xu' : 'Mua'} disabled={short} loading={busy === `b${c.id}`} onPress={() => buy(c)} />}

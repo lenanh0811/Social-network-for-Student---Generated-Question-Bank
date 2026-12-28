@@ -1,6 +1,9 @@
 export const colors = {
   primary: '#1877F2',
   primarySoft: '#E7F3FF',
+  /** Nền và chữ của mục đang chọn (Chip): đủ rõ cả trên nền trắng lẫn nền xám của trang. */
+  selected: '#CFE3FB',
+  onSelected: '#0F5DC7',
   accent: '#E8A317',
   accentSoft: '#FDF3DC',
   blue: '#1877F2',
@@ -85,6 +88,7 @@ export const hoverOf: Record<string, string> = {
   [colors.danger]: '#AB2020',
   [colors.secondary]: '#CFD2D8',
   [colors.primarySoft]: '#CFE3FB',
+  [colors.selected]: '#BAD6F8',
   [colors.hover]: '#E4E6EB',
   [colors.text]: '#3A3B3C',
   [colors.scrimDark]: 'rgba(0,0,0,0.75)',

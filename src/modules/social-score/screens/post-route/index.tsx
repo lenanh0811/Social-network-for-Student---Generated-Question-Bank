@@ -7,7 +7,7 @@ import { useAuth } from '@/context/auth';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
 import { PostScreen } from '@/modules/social-score/screens/post';
-import { confirmAction, notify } from '@/modules/social-score/utils/dialog';
+import { confirmAction, notify } from '@/components/feedback';
 
 export default function PostRoute() {
   const { id, edit, comment } = useLocalSearchParams<{ id: string; edit?: string; comment?: string }>();

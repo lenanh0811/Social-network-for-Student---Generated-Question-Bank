@@ -36,9 +36,10 @@ export function SidePanelLayout({ panel, compact, children, onRefresh, refreshin
   );
 }
 
-/** Cột trắng bên trái, chạy hết chiều cao. */
-export function SidePanel({ children }: { children: ReactNode }) {
+/** Cột trắng bên trái, chạy hết chiều cao. `scroll={false}`: nội dung tự cuộn (danh sách cuộc trò chuyện). */
+export function SidePanel({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const top = useTopBarHeight();
+  if (!scroll) return <View style={[s.panel, { paddingHorizontal: 12, paddingTop: top + 16 }]}>{children}</View>;
   return (
     <ScrollView style={s.panel} contentContainerStyle={[s.panelContent, { paddingTop: top + 16 }]} showsVerticalScrollIndicator={false}>
       {children}

@@ -11,11 +11,12 @@ import type { ReportResult, ReportTarget, ViolationType } from '@/modules/relati
 import { colors, font, radius } from '@/theme';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Empty } from '@/components/empty';
 import { Field } from '@/components/field';
 import { H1 } from '@/components/heading';
 import { Header } from '@/components/header';
 import { Muted } from '@/components/muted';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 
 const TYPES: { value: ViolationType; label: string; hint: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { value: 'HARASSMENT', label: 'Quấy rối, bắt nạt', hint: 'Lăng mạ, đe doạ, làm phiền hoặc nhắm vào ai đó liên tục.', icon: 'hand-left-outline' },
@@ -84,14 +85,24 @@ export default function ReportScreen() {
             Báo cáo #{result.id} {result.status === 'PENDING' ? 'đang chờ quản trị viên xem xét' : 'đã được xử lý'}.
             {'\n'}Danh tính của bạn được giữ kín với người bị báo cáo.
           </Muted>
+          <Button title="Xong" onPress={() => router.back()} />
         </Card>
-        <Button title="Xong" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
+
+  // Backend chỉ nhận báo cáo về một người, bài viết hay bình luận cụ thể.
+  if (!params.targetId) {
+    return (
+      <Screen>
+        <Header title="Báo cáo vi phạm" />
+        <Card><Empty icon="flag-outline" text="Để báo cáo, hãy bấm nút “…” trên bài viết hoặc trang cá nhân của người đó." /></Card>
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen footer={<FooterAction><Button full title="Gửi báo cáo" icon="flag" variant="danger" loading={busy} disabled={uploading} onPress={submit} /></FooterAction>}>
       <Header title="Báo cáo vi phạm" />
       <Muted>
         Bạn đang báo cáo {TARGET[targetType]}{params.name ? <Text style={{ fontWeight: '600', color: colors.text }}> {params.name}</Text> : null}.
@@ -143,8 +154,6 @@ export default function ReportScreen() {
         )}
       </Card>
 
-      <Button title="Gửi báo cáo" icon="flag" variant="danger" loading={busy} disabled={uploading} onPress={submit} />
-      <View style={{ height: 32 }} />
     </Screen>
   );
 }

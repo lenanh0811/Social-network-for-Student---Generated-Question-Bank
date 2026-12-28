@@ -6,7 +6,7 @@ import { hoverBg, smooth } from '@/components/interaction';
 import { useAuth } from '@/context/auth';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
-import { confirmAction, notify } from '@/modules/social-score/utils/dialog';
+import { confirmAction, notify } from '@/components/feedback';
 import { colors, font, radius } from '@/theme';
 import { go } from '@/utils/navigation';
 

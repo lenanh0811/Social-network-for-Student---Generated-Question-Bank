@@ -15,4 +15,9 @@ module.exports = defineConfig([
       'no-restricted-imports': ['error', { paths: [{ name: 'react-native', importNames: ['Text'], message: "Dùng Text từ '@/components/text'." }] }],
     },
   },
+  {
+    // Không dùng hộp thoại mặc định của trình duyệt: dùng notify / confirmAction / toast ở components/feedback.tsx.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'no-alert': 'error' },
+  },
 ]);

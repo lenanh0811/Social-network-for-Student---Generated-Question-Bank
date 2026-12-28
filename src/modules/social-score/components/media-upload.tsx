@@ -4,7 +4,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { hoverBg, hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import * as ImagePicker from 'expo-image-picker';
-import { notify } from '@/modules/social-score/utils/dialog';
+import { notify } from '@/components/feedback';
 import { colors, font, radius } from '@/theme';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { media_asset } from '@/modules/social-score/api/types';

@@ -9,7 +9,7 @@
  */
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { configureApiAuth, configureApiRefresh, getApiBaseUrl, isMock, NETWORK_ERROR } from '@/api/http';
+import { configureApiAuth, configureApiRefresh, getApiBaseUrl, isMock, NETWORK_ERROR, readableMessage } from '@/api/http';
 import type { Role } from '@/types';
 import { mock } from './mock-db';
 import { storage } from './storage';
@@ -119,8 +119,8 @@ async function send<R>(method: string, path: string, body?: unknown, token?: str
       ? Object.fromEntries((json.data as { field?: string; message?: string }[])
         .filter((f) => f.field && FIELD[f.field]).map((f) => [FIELD[f.field!], f.message === 'MISSING_REQUIRED_PARAMETER' ? 'Trường này là bắt buộc' : (f.message ?? 'Không hợp lệ')]))
       : undefined;
-    const fallback = res.status === 401 ? 'Phiên đăng nhập không hợp lệ' : res.status === 403 ? 'Bạn không có quyền thực hiện thao tác này' : `Lỗi máy chủ (HTTP ${res.status})`;
-    throw new AuthError(json?.message || fallback, res.status, code, fields && Object.keys(fields).length ? fields : undefined);
+    const fallback = res.status === 401 ? 'Phiên đăng nhập không hợp lệ' : `Lỗi máy chủ (HTTP ${res.status})`;
+    throw new AuthError(readableMessage(json?.message, res.status, fallback), res.status, code, fields && Object.keys(fields).length ? fields : undefined);
   }
   return (json && 'data' in json ? json.data : json) as R;
 }

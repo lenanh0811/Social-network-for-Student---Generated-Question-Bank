@@ -26,7 +26,7 @@ export default function Review() {
         <Muted>Chỉ hiện các phiên của lớp học phần bạn phụ trách. Mở một phiên để duyệt hoặc từ chối từng câu hỏi.</Muted>
         {error ? <ErrorBox message={error} onRetry={reload} /> : null}
         {loading && !data ? <Loading /> : null}
-        {data && !data.length ? <Empty icon="checkmark-done-circle-outline" text="Không còn phiên nào chờ duyệt." /> : null}
+        {data && !data.length ? <Card><Empty icon="checkmark-done-circle-outline" text="Không còn phiên nào chờ duyệt." /></Card> : null}
         {data?.map((s) => (
           <Card key={s.id} onPress={() => go(`/exam-bank/review/${s.id}`)}>
             <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>

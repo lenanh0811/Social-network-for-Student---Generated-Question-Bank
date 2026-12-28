@@ -11,7 +11,7 @@ export const CONTACTS_BREAKPOINT = 1200;
 
 const under = (path: string, ...roots: string[]) => roots.some((r) => path === r || path.startsWith(r.endsWith('/') ? r : `${r}/`));
 
-const isSettings = (path: string) => under(path, '/account', '/report');
+const isSettings = (path: string) => under(path, '/account');
 const isSubmission = (path: string) => under(path, '/exam-bank/submission');
 const isReview = (path: string) => under(path, '/review', '/exam-bank/review', '/exam-bank/question/ai', '/exam-bank/question/edit');
 
@@ -44,7 +44,7 @@ export const hasRightSidebar = (path: string) => path === '/' || under(path, '/s
 export const FULL_PAGE_MAX_W = 1280;
 export const contentMaxWidth = (path: string) =>
   (hasRightSidebar(path) || (isSettings(path) && !under(path, '/account/shop', '/account/badges')) || isSubmission(path)
-    || under(path, '/posts', '/videos', '/exam-bank/session', '/exam-bank/question', '/exam-bank/exam/generate', '/exam-bank/exam/chat') ? 680 : 960);
+    || under(path, '/posts', '/videos', '/report', '/exam-bank/session', '/exam-bank/question', '/exam-bank/exam/generate', '/exam-bank/exam/chat') ? 680 : 960);
 
 /** Trang cha, dùng cho nút quay lại khi mở thẳng bằng link (không có trang trước). */
 export function parentOf(path: string): string {
@@ -52,4 +52,4 @@ export function parentOf(path: string): string {
   return section === path ? '/social' : section;
 }
 /** Trang nằm trong nhóm (tabs); các trang còn lại mở chồng lên trên. */
-export const isTabPage = (path: string) => !isSettings(path) && !under(path, '/exam-bank');
+export const isTabPage = (path: string) => !isSettings(path) && !under(path, '/exam-bank', '/report');

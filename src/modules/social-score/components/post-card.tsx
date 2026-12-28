@@ -11,7 +11,7 @@ import type { post } from '@/modules/social-score/api/types';
 import { Avatar } from '@/modules/social-score/components/avatar';
 import { ExpandableText } from '@/modules/social-score/components/expandable-text';
 import { LecturerNote } from '@/modules/social-score/components/lecturer-note';
-import { notify } from '@/modules/social-score/utils/dialog';
+import { notify } from '@/components/feedback';
 import { go } from '@/utils/navigation';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import { ReactionButton } from '@/modules/social-score/components/reaction-button';

@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
-import { View, FlatList, Pressable, ActivityIndicator, StyleSheet, Modal } from 'react-native';
+import { View, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { hoverBg, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { Ionicons } from "@expo/vector-icons";
-import { colors, font, glass, radius } from '@/theme';
+import { colors, font, glass } from '@/theme';
 import { ConversationItemData, MessageItemData } from "@/modules/messaging-notification/api/types/types";
 import { Avatar } from "@/modules/messaging-notification/components/avatar";
 import { MessageBubble } from "@/modules/messaging-notification/components/message-bubble";
 import { MessageInput } from "@/modules/messaging-notification/components/message-input";
 import type { DeleteMessageScope } from "@/modules/messaging-notification/api/interfaces/messages.interface";
 import { Button } from "@/components/button";
+import { Dialog } from "@/components/dialog";
 
 type Props = {
   conversation: ConversationItemData | null;
@@ -115,22 +116,21 @@ export function ChatWindow({
 
       <Text style={styles.typing}>{typingText || " "}</Text>
       <MessageInput key={`composer-${conversation.id}`} onSend={onSend} onTypingChange={onTypingChange} />
-      <Modal visible={!!actionMessage} transparent animationType="fade" onRequestClose={closeActions}>
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 24, backgroundColor: colors.scrimDark }}>
-          <View style={{ width: "100%", maxWidth: 400, backgroundColor: colors.card, borderRadius: radius.lg, padding: 20, gap: 14 }}>
-            <Text style={{ fontSize: font.lg, fontWeight: "700", color: colors.text }}>Xoá tin nhắn</Text>
-            {deleteScope ? <>
-              <Text>{deleteScope === "me" ? "Tin nhắn sẽ chỉ bị xoá ở phía bạn." : "Tin nhắn sẽ được thu hồi với tất cả thành viên."}</Text>
-              <Button full title="Xác nhận" variant="danger" onPress={confirmDelete} loading={deleting} />
-            </> : <>
-              <Button full title="Xoá ở phía tôi" variant="outline" onPress={() => setDeleteScope("me")} />
-              {actionMessage?.mine && !actionMessage.revoked ? <Button full title="Thu hồi với mọi người" variant="danger" onPress={() => setDeleteScope("everyone")} /> : null}
-            </>}
-            {!!deleteError && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{deleteError}</Text>}
-            <Button full title="Huỷ" variant="outline" onPress={closeActions} disabled={deleting} />
-          </View>
-        </View>
-      </Modal>
+      <Dialog
+        visible={!!actionMessage} width={420} title="Xoá tin nhắn" onClose={closeActions}
+        footer={deleteScope ? (
+          <>
+            <Button title="Quay lại" variant="outline" onPress={() => setDeleteScope(null)} disabled={deleting} />
+            <Button title={deleteScope === "me" ? "Xoá" : "Thu hồi"} variant="danger" onPress={confirmDelete} loading={deleting} />
+          </>
+        ) : undefined}
+      >
+        {deleteScope ? <Text>{deleteScope === "me" ? "Tin nhắn sẽ chỉ bị xoá ở phía bạn." : "Tin nhắn sẽ được thu hồi với tất cả thành viên."}</Text> : <>
+          <Button full title="Xoá ở phía tôi" variant="outline" onPress={() => setDeleteScope("me")} />
+          {actionMessage?.mine && !actionMessage.revoked ? <Button full title="Thu hồi với mọi người" variant="danger" onPress={() => setDeleteScope("everyone")} /> : null}
+        </>}
+        {!!deleteError && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{deleteError}</Text>}
+      </Dialog>
     </View>
   );
 }
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingBottom: 12,
+    paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: glass.edge,
   },
