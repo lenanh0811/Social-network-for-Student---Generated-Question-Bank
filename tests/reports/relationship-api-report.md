@@ -1,6 +1,6 @@
 # Kết quả test API Quan hệ & Báo cáo vi phạm
 
-- Thời điểm chạy: 15:08:53 28/12/2026
+- Thời điểm chạy: 15:10:16 28/12/2026
 - Môi trường: Mock server (tests/relationship-mock-server.mjs, mô phỏng theo Swagger)
 - Tài khoản: A, B (SV), C (GV) trên mock
 - Tổng: **44** · Đạt: **44** · Lỗi: **0** · Bỏ qua: **0**
@@ -14,24 +14,24 @@
 | RL05 | Token giả mạo | `GET /blocks` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 1 ms |
 | RL06 | Danh sách bạn bè | `GET /friendships` | 200, items[] + total_friends | HTTP 200 · 0000; 0 mục, total_friends=0 | ✅ PASS | 1 ms |
 | RL07 | Lời mời kết bạn đã nhận | `GET /friendships/requests/received` | 200, items[] + total_pending | HTTP 200 · 0000; 0 mục, total_pending=0 | ✅ PASS | 1 ms |
-| RL08 | Lời mời kết bạn đã gửi | `GET /friendships/requests/sent` | 200, items[] + total_sent | HTTP 200 · 0000; 0 mục, total_sent=0 | ✅ PASS | 1 ms |
+| RL08 | Lời mời kết bạn đã gửi | `GET /friendships/requests/sent` | 200, items[] + total_sent | HTTP 200 · 0000; 0 mục, total_sent=0 | ✅ PASS | 2 ms |
 | RL09 | Người theo dõi tôi | `GET /follows/followers` | 200, items[] + total_followers | HTTP 200 · 0000; 0 mục, total_followers=0 | ✅ PASS | 1 ms |
 | RL10 | Người tôi đang theo dõi | `GET /follows/following` | 200, items[] + total_following | HTTP 200 · 0000; 0 mục, total_following=0 | ✅ PASS | 1 ms |
 | RL11 | Danh sách đã chặn | `GET /blocks` | 200, items[] + total_blocked | HTTP 200 · 0000; 0 mục, total_blocked=0 | ✅ PASS | 1 ms |
 | RL12 | Thống kê quan hệ của chính mình | `GET /users/{id}/relationship-stats` | 200, counts + relationship_with_me | HTTP 200 · 0000; {"followers_count":0,"following_count":0,"friends_count":0} | ✅ PASS | 1 ms |
 | RL13 | Thống kê quan hệ user không tồn tại | `GET /users/{id}/relationship-stats` | 404 USER_NOT_FOUND | HTTP 404 · USER_NOT_FOUND — Không tìm thấy người dùng | ✅ PASS | 1 ms |
-| RL14 | Tự theo dõi chính mình | `POST /follows/{id}` | 400 CANNOT_INTERACT_WITH_SELF | HTTP 400 · CANNOT_INTERACT_WITH_SELF — Không thể tương tác với chính mình | ✅ PASS | 1 ms |
+| RL14 | Tự theo dõi chính mình | `POST /follows/{id}` | 400 CANNOT_INTERACT_WITH_SELF | HTTP 400 · CANNOT_INTERACT_WITH_SELF — Không thể tương tác với chính mình | ✅ PASS | 2 ms |
 | RL15 | Tự gửi lời mời cho chính mình | `POST /friendships/request` | 400 CANNOT_INTERACT_WITH_SELF | HTTP 400 · CANNOT_INTERACT_WITH_SELF — Không thể tương tác với chính mình | ✅ PASS | 1 ms |
 | RL16 | Tự chặn chính mình | `POST /blocks/{id}` | 400 CANNOT_INTERACT_WITH_SELF | HTTP 400 · CANNOT_INTERACT_WITH_SELF — Không thể tương tác với chính mình | ✅ PASS | 1 ms |
-| RL17 | Gửi lời mời thiếu addressee_id | `POST /friendships/request` | 400 · 1002 | HTTP 400 · 1002 — Trường 'addressee_id' không hợp lệ (MISSING_REQUIRED_PARAMET | ✅ PASS | 1 ms |
+| RL17 | Gửi lời mời thiếu addressee_id | `POST /friendships/request` | 400 · 1002 | HTTP 400 · 1002 — Trường 'addressee_id' không hợp lệ (MISSING_REQUIRED_PARAMET | ✅ PASS | 2 ms |
 | RL18 | Theo dõi user không tồn tại | `POST /follows/{id}` | 404 USER_NOT_FOUND | HTTP 404 · USER_NOT_FOUND — Không tìm thấy người dùng | ✅ PASS | 1 ms |
 | RL19 | Chặn user không tồn tại | `POST /blocks/{id}` | 404 USER_NOT_FOUND | HTTP 404 · USER_NOT_FOUND — Không tìm thấy người dùng | ✅ PASS | 1 ms |
 | RL20 | Chấp nhận lời mời không tồn tại | `POST /friendships/accept` | 404 RESOURCE_NOT_FOUND | HTTP 404 · RESOURCE_NOT_FOUND — Không tìm thấy lời mời kết bạn | ✅ PASS | 1 ms |
 | RL21 | A theo dõi B | `POST /follows/{id}` | 200, following=true, new_followers_count | HTTP 200 · 0000; followers của B = 1 | ✅ PASS | 3 ms |
 | RL22 | B thấy A đang theo dõi mình (followed_by) | `GET /users/{id}/relationship-stats` | followed_by=true | followed_by=true | ✅ PASS | 1 ms |
-| RL23 | A bỏ theo dõi B | `DELETE /follows/{id}` | 200, following=false | HTTP 200 · 0000 | ✅ PASS | 3 ms |
+| RL23 | A bỏ theo dõi B | `DELETE /follows/{id}` | 200, following=false | HTTP 200 · 0000 | ✅ PASS | 4 ms |
 | RL24 | Bỏ theo dõi người chưa theo dõi | `DELETE /follows/{id}` | 404 RESOURCE_NOT_FOUND | HTTP 404 · RESOURCE_NOT_FOUND — Chưa theo dõi người này | ✅ PASS | 1 ms |
-| RL25 | A gửi lời mời kết bạn cho B | `POST /friendships/request` | 200, status=PENDING | HTTP 200 · 0000; status=PENDING | ✅ PASS | 2 ms |
+| RL25 | A gửi lời mời kết bạn cho B | `POST /friendships/request` | 200, status=PENDING | HTTP 200 · 0000; status=PENDING | ✅ PASS | 1 ms |
 | RL26 | Gửi lại lời mời đang chờ | `POST /friendships/request` | 409 FRIEND_REQUEST_PENDING | HTTP 409 · FRIEND_REQUEST_PENDING — Lời mời đang chờ xử lý | ✅ PASS | 1 ms |
 | RL27 | Lời mời xuất hiện ở cả 2 phía | `GET /friendships/requests/sent · received` | A.sent có B, B.received có A, stats PENDING | OK | ✅ PASS | 3 ms |
 | RL28 | B từ chối lời mời | `POST /friendships/decline` | 200; B.received không còn A | HTTP 200 · 0000 | ✅ PASS | 2 ms |

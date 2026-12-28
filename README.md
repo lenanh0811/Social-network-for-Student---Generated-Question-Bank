@@ -63,7 +63,7 @@ Kết quả với backend thật, ngày 28/12/2026:
 
 ```
 src/
-├─ app/                 chỉ có route (mỗi file render một màn hình)
+├─ app/                 chỉ có route (mỗi file render một màn hình); trang cần đăng nhập nằm trong app/(app)/
 ├─ modules/<tên>/       phần của MỘT người:  api/  components/  screens/<màn-hình>/index.tsx
 ├─ components/          giao diện dùng chung (button, card, field…)
 ├─ api/                 http.ts, backend.ts (lớp gọi API chung)
@@ -71,4 +71,4 @@ src/
 └─ constants.ts  theme.ts  types.ts
 ```
 
-Thêm một màn hình mới: (1) viết nó trong `src/modules/<tên>/screens/<màn-hình>/index.tsx`, (2) thêm một file route ngắn trong `src/app/` render màn hình đó. Chi tiết và ví dụ ở [QUY_UOC.md](QUY_UOC.md).
+Thêm một màn hình mới: (1) viết nó trong `src/modules/<tên>/screens/<màn-hình>/index.tsx`, (2) thêm một file route ngắn trong `src/app/(app)/` render màn hình đó. Chi tiết và ví dụ ở [QUY_UOC.md](QUY_UOC.md).

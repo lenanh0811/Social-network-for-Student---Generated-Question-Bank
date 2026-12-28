@@ -95,14 +95,14 @@ export const listMyPosts = () =>
 Mỗi file trong `src/app/` là một đường dẫn. File ở đó **chỉ có 1 dòng** trỏ tới màn hình thật trong module:
 
 ```ts
-// src/app/(tabs)/messages.tsx
+// src/app/(app)/(tabs)/messages.tsx
 export { default } from '@/modules/messaging-notification/screens/message';
 ```
 
 Quy tắc:
 1. Chữ thường, ngăn cách bằng dấu gạch ngang, **không dấu tiếng Việt**: `/exam-bank/submission/form`.
-2. **Trang chính trong menu** (tab) đặt ở `src/app/(tabs)/<tên>.tsx` → URL ngắn: `/social`, `/messages`, `/contribute`.
-3. **Trang con** đặt trong thư mục có tên module: `/exam-bank/...`, `/messages/[conversationId]`, `/posts/[id]`.
+2. **Trang chính trong menu** (tab) đặt ở `src/app/(app)/(tabs)/<tên>.tsx` → URL ngắn: `/social`, `/messages`, `/contribute`.
+3. **Trang con** đặt trong `src/app/(app)/`, ở thư mục có tên module (tên nhóm trong ngoặc như `(app)` không hiện trên URL): `/exam-bank/...`, `/messages/[conversationId]`, `/posts/[id]`.
 4. Tham số động đặt tên rõ nghĩa: `[userId]`, `[postId]`, `[conversationId]` — tránh chỉ `[id]` khi dễ nhầm.
 5. **Một URL chỉ có một người sở hữu.** Trước khi tạo route mới, xem `src/app/` đã có chưa (vd. `/social` không được hai người cùng tạo).
 
@@ -114,7 +114,9 @@ Quy tắc:
 | Nhắn tin & thông báo | `/messages`, `/messages/[conversationId]` |
 | Ngân hàng câu hỏi | `/contribute`, `/review`, `/games`, `/exams`, `/exam-bank/*` |
 
-**Trang cần đăng nhập:** thêm tên route vào mảng `PRIVATE_ROUTES` trong [`src/app/_layout.tsx`](src/app/_layout.tsx) (tên như trong thư mục `app`, vd. `'messages/[conversationId]'`).
+**Trang cần đăng nhập:** đặt file trong `src/app/(app)/`. Mọi trang ở đó tự yêu cầu đăng nhập và tự có thanh trên cùng, menu trái; không cần khai báo thêm.
+
+**Trang nằm ở mục nào:** tab nào sáng, cột trái là gì, nội dung rộng bao nhiêu, nút quay lại về đâu đều khai báo ở [`src/components/sections.ts`](src/components/sections.ts). Trang mới không thuộc mục có sẵn thì thêm vào đó.
 
 ---
 
@@ -122,8 +124,8 @@ Quy tắc:
 
 Làm đủ **3 việc**, mỗi việc một dòng:
 
-1. **Route** — tạo `src/app/(tabs)/<tên>.tsx` (1 dòng trỏ tới màn hình, xem mục 3).
-2. **Khai báo tab** — thêm vào [`src/app/(tabs)/_layout.tsx`](src/app/(tabs)/_layout.tsx):
+1. **Route** — tạo `src/app/(app)/(tabs)/<tên>.tsx` (1 dòng trỏ tới màn hình, xem mục 3).
+2. **Khai báo tab** — thêm vào [`src/app/(app)/(tabs)/_layout.tsx`](src/app/(app)/(tabs)/_layout.tsx):
    ```tsx
    <Tabs.Screen name="messages" options={page('Tin nhắn')} />
    ```
@@ -140,6 +142,8 @@ Làm đủ **3 việc**, mỗi việc một dòng:
    - Chỉ thêm **dòng của mình**, không đổi thứ tự/dòng của người khác (tránh xung đột khi gộp code).
 
 **Giao diện dùng chung:** nút, ô nhập, thẻ, màu… lấy từ `@/components/*` và `@/theme`. Không tự chế màu / nút riêng. Cần màu mới thì thêm vào `src/theme.ts`, đặt tên theo công dụng.
+- Chữ: dùng `Text` ở `@/components/text` (không dùng `Text` của `react-native`, lint sẽ báo lỗi). Cỡ chữ lấy từ `font`, bo góc lấy từ `radius` trong `@/theme`, không ghi số trực tiếp.
+- Trang con: bọc nội dung bằng `Screen` và `Header` ở `@/components`, không tự vẽ header riêng.
 
 **Cách viết chữ:** "Xoá", "Huỷ", "Khoá", "Tuỳ" (không viết "Xóa", "Hủy", "Khóa", "Tùy").
 
@@ -155,7 +159,7 @@ Làm đủ **3 việc**, mỗi việc một dòng:
    npx tsc --noEmit       # không được có lỗi mới do bạn gây ra
    npm run demo           # thử nhanh app còn chạy
    ```
-4. **Chỉ sửa trong thư mục module của mình**: `src/modules/<tên>/`. Cần sửa phần dùng chung (`src/components/*.tsx`, `src/api/http.ts`, `src/api/backend.ts`, `src/app/_layout.tsx`, `(tabs)/_layout.tsx`, `src/constants.ts`) → làm **thay đổi nhỏ**, nói rõ trong PR.
+4. **Chỉ sửa trong thư mục module của mình**: `src/modules/<tên>/`. Cần sửa phần dùng chung (`src/components/*.tsx`, `src/api/http.ts`, `src/api/backend.ts`, `src/app/_layout.tsx`, `src/app/(app)/_layout.tsx`, `(tabs)/_layout.tsx`, `src/components/sections.ts`, `src/constants.ts`) → làm **thay đổi nhỏ**, nói rõ trong PR.
 5. Commit đủ file: **đừng để thiếu thư mục mới** (đã từng push thiếu `src/modules/social-score/` làm cả nhóm không chạy được).
 6. Không commit file `.env` (đã nằm trong `.gitignore`).
 
