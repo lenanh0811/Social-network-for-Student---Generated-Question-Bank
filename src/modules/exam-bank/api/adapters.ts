@@ -9,14 +9,18 @@ import type {
 } from './types';
 
 type RawOption = { key?: string; text?: string; is_correct?: boolean | null };
+/** Lựa chọn đã nộp: Swagger ghi là { key, text }, nhưng chấp nhận cả dạng chuỗi "C". */
+type RawPicked = string | { key?: string; text?: string } | null;
 export type RawQuestion = {
-  question_id: number; content: string; options?: RawOption[]; explanation?: string;
+  question_id: number; content: string; image_urls?: string[] | null; options?: RawOption[]; explanation?: string;
   source?: 'LLM' | 'HOMO_SAPIENS'; confidence_score?: number; status?: string;
   rejection_code?: string; rejection_reason?: string; rating_count?: number;
   /** Có ở câu hỏi trong phiên duyệt (khoá đáp án đúng). */
   correct_answer?: string;
   /** Có ở câu hỏi luyện tập: đáp án và lời giải chỉ hiện sau khi người dùng đã trả lời. */
-  hidden_fields?: { correct_answer?: string; explanation?: string };
+  hidden_fields?: { correct_answer?: string; explanation?: string; was_correct?: boolean | null; selected_options?: RawPicked[] } | null;
+  /** Có ở câu hỏi luyện tập: người gọi đã trả lời câu này chưa. */
+  my_interaction?: { answered?: boolean; selected_options?: RawPicked[]; reported?: boolean; report_description?: string | null } | null;
 };
 export type RawSession = {
   session_id: number; session_code?: string; title: string; content?: string;
@@ -39,12 +43,32 @@ function correctIndexOf(opts: RawOption[], key?: string) {
   return key ? opts.findIndex((o) => o.key === key) : -1;
 }
 
+/**
+ * Lần trả lời đã lưu (câu luyện tập). Tìm lựa chọn đã nộp theo khoá, không khớp khoá thì theo nội dung.
+ * Có `answered` mà không biết đã chọn gì thì selectedIndex = -1 (vẫn khoá câu, chỉ hiện đáp án đúng nếu có).
+ */
+function myAnswerOf(r: RawQuestion, opts: RawOption[], keys: string[], correctIndex: number): Question['myAnswer'] {
+  const h = r.hidden_fields ?? undefined;
+  const raw = h?.selected_options?.[0] ?? r.my_interaction?.selected_options?.[0];
+  const picked = typeof raw === 'string' ? { key: raw } : raw ?? undefined;
+  let selectedIndex = picked?.key ? keys.indexOf(picked.key) : -1;
+  if (selectedIndex < 0 && picked?.text) selectedIndex = opts.findIndex((o) => o.text === picked.text);
+  const answered = !!r.my_interaction?.answered || selectedIndex >= 0 || typeof h?.was_correct === 'boolean';
+  if (!answered) return undefined;
+  const correct = typeof h?.was_correct === 'boolean' ? h.was_correct : selectedIndex >= 0 && selectedIndex === correctIndex;
+  return { selectedIndex, correct };
+}
+
 export function toQuestion(r: RawQuestion, session: { id: string; subject: string; authorName?: string }): Question {
   const opts = r.options ?? [];
+  const optionKeys = opts.map((o, i) => o.key ?? LETTERS[i]);
+  const correctIndex = correctIndexOf(opts, r.correct_answer ?? r.hidden_fields?.correct_answer);
   return {
+    optionKeys, myAnswer: myAnswerOf(r, opts, optionKeys, correctIndex),
+    myReport: r.my_interaction?.reported ? (r.my_interaction.report_description ?? '') : undefined,
     id: String(r.question_id), sessionId: session.id, authorId: '', authorName: session.authorName ?? '', subject: session.subject,
-    content: r.content, options: opts.map((o) => o.text ?? ''), correctIndex: correctIndexOf(opts, r.correct_answer ?? r.hidden_fields?.correct_answer),
-    explanation: r.explanation ?? r.hidden_fields?.explanation, source: r.source === 'LLM' ? 'ai' : 'self', confidence: r.confidence_score ?? 0,
+    content: r.content, imageUrls: r.image_urls ?? [], options: opts.map((o) => o.text ?? ''), correctIndex,
+    explanation: r.explanation ?? r.hidden_fields?.explanation ?? undefined, source: r.source === 'LLM' ? 'ai' : 'self', confidence: r.confidence_score ?? 0,
     status: questionStatus(r.status), rejectionCode: r.rejection_code, rejectionReason: r.rejection_reason,
     avgRating: 0, ratingCount: r.rating_count ?? 0, answerCount: 0,
   };
@@ -74,7 +98,7 @@ const nullable = (s?: string) => (s && s.trim() ? s.trim() : undefined);
 export const proposeBody = (p: { title: string; content?: string; sourceUrl?: string; courseClassId: string; questions: QuestionDraft[] }) => ({
   title: p.title.trim(), content: nullable(p.content), source_url: nullable(p.sourceUrl), course_class_id: Number(p.courseClassId),
   questions: p.questions.map((d) => ({
-    content: d.content.trim(), options: toOptions(d), explanation: nullable(d.explanation),
+    content: d.content.trim(), media_urls: d.imageUrls ?? [], options: toOptions(d), explanation: nullable(d.explanation),
     llm_generated: d.source === 'ai', confidence: d.confidence,
   })),
 });
@@ -84,7 +108,7 @@ export const updateBody = (p: { title: string; content?: string; sourceUrl?: str
   title: p.title.trim(), content: nullable(p.content), source_url: nullable(p.sourceUrl),
   questions: p.questions.map((d) => ({
     question_id: d.id && /^\d+$/.test(d.id) ? Number(d.id) : undefined,
-    content: d.content.trim(), options: toOptions(d), explanation: nullable(d.explanation),
+    content: d.content.trim(), media_urls: d.imageUrls ?? [], options: toOptions(d), explanation: nullable(d.explanation),
     source: d.source === 'ai' ? 'LLM' : 'HOMO_SAPIENS', confidence: d.confidence,
   })),
 });
@@ -133,10 +157,13 @@ export function toPracticeSession(r: RawPracticeSession): Session {
   };
 }
 
-/** POST /questions/{id}/answer. Khoá đáp án là chữ cái A, B, C… theo thứ tự đáp án. */
-export const optionKey = (index: number) => LETTERS[index] ?? String(index);
-export const toAnswerResult = (r: { is_correct: boolean; correct_answer?: string; explanation?: string }): AnswerResult => ({
-  correct: r.is_correct, correctIndex: LETTERS.indexOf(r.correct_answer ?? ''), explanation: r.explanation,
+/**
+ * POST /questions/{id}/answer. Gửi khoá thật của đáp án (`keys` lấy từ backend), không suy ra từ vị trí hiển thị:
+ * nếu backend trả đáp án không theo thứ tự A, B, C… thì suy theo vị trí sẽ chấm nhầm.
+ */
+export const optionKey = (index: number, keys?: string[]) => keys?.[index] ?? LETTERS[index] ?? String(index);
+export const toAnswerResult = (r: { is_correct: boolean; correct_answer?: string; explanation?: string }, keys?: string[]): AnswerResult => ({
+  correct: r.is_correct, correctIndex: (keys ?? LETTERS.split('')).indexOf(r.correct_answer ?? ''), explanation: r.explanation,
 });
 
 /** GET /questions/{id}/statistics. Điểm đánh giá của backend là 0–4, giao diện dùng 1–5 sao. */
@@ -178,13 +205,13 @@ export const toReviewable = (r: RawReviewable): Session => ({
 /** GET /lecturer/sessions/{id} */
 export type RawReviewDetail = {
   items?: RawQuestion[];
-  duplicate_warnings?: { question_index: number; similar_question_id: number; similarity_score: number; matched_snipet?: string }[];
+  duplicate_warnings?: { question_index: number; similar_question_id: number; similarity_score: number; matched_snippet?: string }[];
 };
 export function toReviewDetail(r: RawReviewDetail, session: { id: string; subject: string; authorName?: string }): ReviewDetail {
   return {
     questions: (r.items ?? []).map((q) => toQuestion(q, session)),
     duplicates: (r.duplicate_warnings ?? []).map((w): DuplicateWarning => ({
-      questionIndex: w.question_index, similarQuestionId: String(w.similar_question_id), score: w.similarity_score, snippet: w.matched_snipet,
+      questionIndex: w.question_index, similarQuestionId: String(w.similar_question_id), score: w.similarity_score, snippet: w.matched_snippet,
     })),
   };
 }
@@ -217,7 +244,7 @@ export function toAiSuggestion(r: RawAiRefine): AiSuggestion {
 }
 
 // ───────── Đề thi ─────────
-export type RawExamQuestion = { order?: number; question_id: number; content: string; options?: RawOption[]; difficulty?: string; topic?: string };
+export type RawExamQuestion = { order?: number; question_id: number; content: string; image_urls?: string[] | null; options?: RawOption[]; difficulty?: string; topic?: string };
 export type RawExam = {
   exam_id: number; title: string; subject_name?: string; question_count?: number; created_at: string;
   questions?: RawExamQuestion[]; statistic?: { easy_count?: number; medium_count?: number; hard_count?: number; unclassified_count?: number };
@@ -227,7 +254,7 @@ export function toExam(r: RawExam): Exam {
   const id = String(r.exam_id);
   const subject = r.subject_name ?? '';
   const questions = [...(r.questions ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((q): Question => ({
-    ...toQuestion({ question_id: q.question_id, content: q.content, options: q.options, status: 'APPROVED' }, { id, subject }),
+    ...toQuestion({ question_id: q.question_id, content: q.content, image_urls: q.image_urls, options: q.options, status: 'APPROVED' }, { id, subject }),
     difficulty: difficultyOf(q.difficulty), topic: q.topic || undefined,
   }));
   const s = r.statistic;
@@ -237,11 +264,12 @@ export function toExam(r: RawExam): Exam {
   };
 }
 
-/** Body POST /exams/generate. Tỉ lệ độ khó là số 0–1; câu chưa phân loại độ khó chỉ lấy khi không chọn tỉ lệ. */
+/** Body POST /lecturer/exams/generate. Tỉ lệ độ khó là số 0–1; câu chưa phân loại độ khó chỉ lấy khi không chọn tỉ lệ. */
 export const generateExamBody = (p: ExamParams) => ({
   subject_id: Number(p.subjectId), title: nullable(p.title), question_count: p.count, class_ids: p.classIds.map(Number),
   difficulty_distribution: p.difficulty ? { ...p.difficulty, unclassified: 0 } : undefined,
   shuffle_options: p.shuffleOptions ?? true, include_answer_key: p.includeAnswerKey ?? true,
+  topic_weights: p.topicWeights && Object.keys(p.topicWeights).length ? p.topicWeights : undefined,
 });
 
 export const toExportFile = (r: { download_url: string; file_size_mb?: number; questions_count?: number; expires_at?: string }): ExportFile => ({

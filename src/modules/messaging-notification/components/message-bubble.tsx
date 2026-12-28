@@ -1,6 +1,8 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, StyleSheet, Pressable } from 'react-native';
+import { hoverBg, smooth } from '@/components/interaction';
+import { Text } from '@/components/text';
 import { Ionicons } from "@expo/vector-icons";
-import { colors, glass } from "@/theme";
+import { colors, font, glass, radius } from '@/theme';
 import { MessageItemData } from "@/modules/messaging-notification/api/types/types";
 
 export function MessageBubble({ data, onActions }: { data: MessageItemData; onActions?: () => void }) {
@@ -19,7 +21,7 @@ export function MessageBubble({ data, onActions }: { data: MessageItemData; onAc
         )}
       </View>
       {onActions && Number(data.id) > 0 && !data.pending ? (
-        <Pressable onPress={onActions} hitSlop={8} accessibilityRole="button" accessibilityLabel="Tùy chọn tin nhắn" style={{ padding: 8, alignSelf: "center" }}>
+        <Pressable onPress={onActions} hitSlop={8} accessibilityRole="button" accessibilityLabel="Tuỳ chọn tin nhắn" style={(st) => [{ padding: 8, borderRadius: 18, alignSelf: "center" }, smooth, hoverBg(st, { onBg: true })]}>
           <Ionicons name="ellipsis-horizontal" size={20} color={colors.muted} />
         </Pressable>
       ) : null}
@@ -35,7 +37,7 @@ const styles = StyleSheet.create({
     maxWidth: "70%",
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: radius.bubble,
   },
   mine: { backgroundColor: colors.primary, borderBottomRightRadius: 6 },
   other: {
@@ -44,9 +46,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: glass.border,
   },
-  textMine: { color: colors.card, fontSize: 15 },
-  textOther: { color: colors.text, fontSize: 15 },
-  time: { fontSize: 11, color: colors.muted, marginTop: 4 },
-  timeMine: { color: "rgba(255,255,255,0.8)" },
-  status: { fontSize: 10, color: colors.muted, marginTop: 2 },
+  textMine: { color: colors.card, fontSize: font.md },
+  textOther: { color: colors.text, fontSize: font.md },
+  time: { fontSize: font.xs, color: colors.muted, marginTop: 4 },
+  timeMine: { color: colors.onPrimaryMuted },
+  status: { fontSize: font.xs, color: colors.muted, marginTop: 2 },
 });

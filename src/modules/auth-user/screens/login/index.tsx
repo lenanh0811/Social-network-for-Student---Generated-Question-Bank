@@ -12,6 +12,7 @@ import { Chip } from '@/components/chip';
 import { Field } from '@/components/field';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
+import { font } from '@/theme';
 
 export default function LoginScreen() {
   const params = useLocalSearchParams<{ email?: string; verified?: string }>();
@@ -45,8 +46,8 @@ export default function LoginScreen() {
     <AuthShell
       title="Đăng nhập"
       footer={canSelfRegister
-        ? <Button title="Tạo tài khoản mới" variant="success" onPress={() => router.push('/register')} />
-        : <Muted style={{ fontSize: 14, textAlign: 'center' }}>Tài khoản do nhà trường cấp. Liên hệ phòng đào tạo nếu bạn chưa có tài khoản.</Muted>}
+        ? <Button title="Tạo tài khoản mới" variant="success" full onPress={() => router.push('/register')} />
+        : <Muted style={{ fontSize: font.md, textAlign: 'center' }}>Tài khoản do nhà trường cấp. Liên hệ phòng đào tạo nếu bạn chưa có tài khoản.</Muted>}
     >
       {params.verified ? <Notice tone="success">Xác thực email thành công. Hãy đăng nhập để bắt đầu.</Notice> : null}
       {formError ? (
@@ -65,7 +66,7 @@ export default function LoginScreen() {
         label="Mật khẩu" value={password} onChangeText={setPassword} error={errors.password}
         placeholder="••••••••" autoComplete="current-password" textContentType="password" onSubmitEditing={submit} returnKeyType="go"
       />
-      <Button title="Đăng nhập" large onPress={submit} loading={loading} />
+      <Button title="Đăng nhập" large full onPress={submit} loading={loading} />
       {isMock ? (
         <View style={{ gap: 8, marginTop: 4 }}>
           <Muted>Chế độ demo (chưa nối backend) — chọn tài khoản mẫu:</Muted>

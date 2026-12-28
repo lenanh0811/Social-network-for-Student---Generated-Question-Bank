@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Platform } from 'react-native';
 import { getMySubmission, listMyClasses, proposeSession, updateMySubmission } from '@/modules/exam-bank/api/client';
 import type { CourseClassOption, QuestionDraft } from '@/modules/exam-bank/api/types';
 import { emptyDraft, QuestionEditor, validateDraft } from '@/modules/exam-bank/components/question-editor';
@@ -9,16 +8,18 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { ErrorBox } from '@/components/error-box';
+import { confirmAction, notify, toast } from '@/components/feedback';
 import { Field } from '@/components/field';
 import { H2 } from '@/components/heading';
 import { Header } from '@/components/header';
 import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 import { colors } from '@/theme';
 
-const notify = (m: string) => (Platform.OS === 'web' ? window.alert(m) : Alert.alert('Thông báo', m));
+/** Backend từ chối phiên đề xuất có ít hơn 3 câu hỏi. */
+const MIN_QUESTIONS = 3;
 
 /** Dùng chung cho đề xuất mới (API 11) và chỉnh sửa phiên (API 14, khi `id` có giá trị). */
 export default function SubmissionForm() {
@@ -35,6 +36,18 @@ export default function SubmissionForm() {
   const [busy, setBusy] = useState(false);
   const [honest, setHonest] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
+  /** Đã được phép rời trang: gửi xong thì quay lại, hoặc đi tiếp tới trang người dùng vừa bấm. */
+  const [exit, setExit] = useState<() => void>();
+
+  // Đang soạn dở mà bấm sang trang khác: hỏi trước khi bỏ bài soạn (chỉ với phiên mới, vì phiên cũ vẫn còn bản đã lưu).
+  const navigation = useNavigation();
+  const dirty = !id && !exit && (!!title.trim() || !!content.trim() || qs.some((q) => !!q.content.trim() || q.options.some((o) => !!o.trim())));
+  usePreventRemove(dirty, ({ data }) => {
+    const leave = () => setExit(() => () => navigation.dispatch(data.action));
+    confirmAction('Rời trang?', 'Bạn chưa gửi đề xuất này. Rời trang thì phần đang soạn sẽ mất.', 'Rời trang', leave, 'Ở lại');
+  });
+  // Chờ lần vẽ sau (đã thôi chặn) rồi mới rời, nếu không sẽ bị chính phần chặn ở trên giữ lại.
+  useEffect(() => { exit?.(); }, [exit]);
 
   useEffect(() => {
     (async () => {
@@ -44,7 +57,7 @@ export default function SubmissionForm() {
           setTitle(s.title); setContent(s.content ?? ''); setClassId(s.courseClassId);
           setClassLabel([s.subject, s.className].filter(Boolean).join(' · '));
           setQs(s.questions.map((q) => ({
-            id: q.id, source: q.source, confidence: q.confidence ?? 2, content: q.content, options: q.options,
+            id: q.id, source: q.source, confidence: q.confidence ?? 2, content: q.content, imageUrls: q.imageUrls, options: q.options,
             correctIndex: q.correctIndex, explanation: q.explanation ?? '',
           })));
         } else {
@@ -58,21 +71,22 @@ export default function SubmissionForm() {
 
   const submit = async () => {
     setShowErrors(true);
-    if (!honest) return notify('Vui lòng xác nhận cam kết khai báo trung thực nguồn gốc câu hỏi.');
-    if (!title.trim() || qs.some((q) => validateDraft(q))) return notify('Vui lòng điền đầy đủ thông tin các câu hỏi.');
-    if (!id && !classId) return notify('Hãy chọn lớp học phần để đề xuất.');
+    if (!honest) return notify('Chưa xác nhận cam kết', 'Hãy đánh dấu ô cam kết khai báo trung thực nguồn gốc câu hỏi ở cuối trang.');
+    if (!title.trim() || qs.some((q) => validateDraft(q))) return notify('Còn thiếu thông tin', 'Hãy điền đủ tiêu đề phiên và các câu hỏi. Những ô còn thiếu được đánh dấu đỏ.');
+    if (!id && qs.length < MIN_QUESTIONS) return notify('Chưa đủ câu hỏi', `Mỗi phiên cần ít nhất ${MIN_QUESTIONS} câu hỏi, bạn mới soạn ${qs.length} câu. Bấm “Thêm câu hỏi” ở cuối trang để soạn tiếp.`);
+    if (!id && !classId) return notify('Chưa chọn lớp', 'Hãy chọn lớp học phần để đề xuất.');
     setBusy(true);
     try {
       if (id) await updateMySubmission(id, { title, content, sourceUrl, questions: qs });
       else await proposeSession({ title, content, sourceUrl, courseClassId: classId!, questions: qs });
-      notify(id ? 'Đã cập nhật phiên đề xuất.' : 'Đã gửi đề xuất, vui lòng chờ giảng viên duyệt.');
-      router.back();
-    } catch (e) { notify((e as Error).message); } finally { setBusy(false); }
+      toast(id ? 'Đã cập nhật phiên đề xuất.' : 'Đã gửi đề xuất, vui lòng chờ giảng viên duyệt.');
+      setExit(() => () => router.back());
+    } catch (e) { notify(id ? 'Không lưu được thay đổi' : 'Không gửi được đề xuất', (e as Error).message); } finally { setBusy(false); }
   };
 
-  if (loading) return <><Header title="Đề xuất câu hỏi" /><Loading /></>;
+  if (loading) return <Screen><Header title="Đề xuất câu hỏi" /><Loading /></Screen>;
   return (
-    <Screen footer={<Button title={id ? 'Lưu thay đổi' : 'Gửi đề xuất'} icon="send" loading={busy} disabled={!!error && !id && !classes.length} onPress={submit} />}>
+    <Screen footer={<FooterAction><Button full title={id ? 'Lưu thay đổi' : 'Gửi đề xuất'} icon="send" loading={busy} disabled={!!error && !id && !classes.length} onPress={submit} /></FooterAction>}>
       <Header title={id ? 'Chỉnh sửa phiên gửi' : 'Đề xuất câu hỏi'} />
       {error ? <ErrorBox message={error} /> : null}
       <Card>
@@ -99,7 +113,10 @@ export default function SubmissionForm() {
           <Muted>Tôi cam kết đã khai báo trung thực nguồn gốc (tự làm hoặc AI tạo) của từng câu hỏi.</Muted>
         </Row>
       </Card>
-      <Button title="Thêm câu hỏi" icon="add-circle-outline" variant="outline" onPress={() => setQs([...qs, emptyDraft()])} />
+      <Row>
+        <Button title="Thêm câu hỏi" icon="add-circle-outline" variant="outline" onPress={() => setQs([...qs, emptyDraft()])} />
+        {!id && qs.length < MIN_QUESTIONS ? <Muted>Cần ít nhất {MIN_QUESTIONS} câu hỏi (đang có {qs.length}).</Muted> : null}
+      </Row>
     </Screen>
   );
 }

@@ -1,11 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { hoverFade, smooth } from '@/components/interaction';
+import { Text } from '@/components/text';
 import { approveQuestions, completeReview, getCachedSession, getReviewDetail, rejectQuestions } from '@/modules/exam-bank/api/client';
 import type { RejectionCode } from '@/modules/exam-bank/api/types';
 import { QuestionCard, REJECTION } from '@/modules/exam-bank/components/question-card';
 import { StatusBadge } from '@/modules/exam-bank/components/badges';
+import { DuplicatePanel } from './duplicate-panel';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
@@ -51,7 +54,7 @@ export default function ReviewSession() {
     try { await completeReview(id); router.back(); } catch (e) { setMsg({ ok: false, t: (e as Error).message }); setBusy(false); }
   };
 
-  if (loading && !data) return <><Header title="Duyệt phiên" /><Loading /></>;
+  if (loading && !data) return <Screen><Header title="Duyệt phiên" /><Loading /></Screen>;
   if (!data) return <Screen><Header title="Duyệt phiên" /><ErrorBox message={error ?? 'Không tải được phiên'} onRetry={reload} /></Screen>;
 
   const pending = data.questions.filter((q) => q.status === 'pending');
@@ -94,8 +97,8 @@ export default function ReviewSession() {
         <H1>{meta?.title ?? `Phiên #${id}`}</H1>
         <Muted>{[meta?.authorName, meta?.subject, meta?.className].filter(Boolean).join(' · ')}{meta ? ' · ' : ''}{data.questions.length} câu hỏi</Muted>
       </Card>
-      <Card style={{ backgroundColor: 'rgba(230,236,248,0.75)' }}>
-        <Muted>💡 Tích chọn các câu chưa duyệt rồi bấm Duyệt hoặc Từ chối. Chạm vào câu hỏi để xem, sửa hoặc nhờ AI tinh chỉnh. Xong thì bấm “Chốt hoàn tất duyệt”.</Muted>
+      <Card style={{ backgroundColor: colors.primarySoft }}>
+        <Muted>Tích chọn các câu chưa duyệt rồi bấm Duyệt hoặc Từ chối. Chạm vào câu hỏi để xem, sửa hoặc nhờ AI tinh chỉnh. Xong thì bấm “Chốt hoàn tất duyệt”.</Muted>
       </Card>
       {msg ? <Text style={{ color: msg.ok ? colors.success : colors.danger, fontWeight: '600' }}>{msg.t}</Text> : null}
       {data.questions.map((q, i) => {
@@ -104,16 +107,17 @@ export default function ReviewSession() {
         return (
           <View key={q.id} style={{ gap: 6 }}>
             <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-              <Pressable disabled={locked} onPress={() => toggle(q.id)} hitSlop={8} style={{ paddingTop: 16, opacity: locked ? 0.35 : 1 }}>
+              <Pressable disabled={locked} onPress={() => toggle(q.id)} hitSlop={8} style={(st) => [{ paddingTop: 16 }, smooth, locked ? { opacity: 0.35 } : hoverFade(st)]}>
                 <Ionicons name={sel.includes(q.id) ? 'checkbox' : 'square-outline'} size={26} color={sel.includes(q.id) ? colors.primary : colors.muted} />
               </Pressable>
               <View style={{ flex: 1 }}><QuestionCard q={q} index={i} showAnswer showStatus /></View>
             </Row>
             {dups.map((w) => (
               <Text key={w.similarQuestionId} style={{ color: colors.warning, marginLeft: 36 }}>
-                ⚠️ Có thể trùng câu #{w.similarQuestionId} trong ngân hàng ({Math.round(w.score * 100)}%){w.snippet ? `: “${w.snippet}”` : ''}
+                Có thể trùng câu #{w.similarQuestionId} trong ngân hàng ({Math.round(w.score * 100)}%){w.snippet ? `: “${w.snippet}”` : ''}
               </Text>
             ))}
+            <DuplicatePanel sessionId={id} questionId={q.id} hasWarning={dups.length > 0} pending={!locked} />
           </View>
         );
       })}

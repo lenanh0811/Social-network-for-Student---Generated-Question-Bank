@@ -5,8 +5,8 @@ Nội dung: đăng nhập/đăng xuất, refresh token, hồ sơ cá nhân, đ�
 **Người phụ trách:** _(điền tên)_
 
 ## API của module
-Nguồn: Swagger https://snsqb.duckdns.org/api/v1/swagger-ui/index.html (file spec: `/api/v1/docs/openapi.json`).
-Base URL: `EXPO_PUBLIC_API_URL` + `/api/v1`, vd `EXPO_PUBLIC_API_URL=https://snsqb.duckdns.org`.
+Nguồn: Swagger https://hieudv.id.vn/api/v1/swagger-ui/index.html (file spec: `/api/v1/docs/openapi.json`).
+Base URL: `EXPO_PUBLIC_API_URL` + `/api/v1`, vd `EXPO_PUBLIC_API_URL=https://hieudv.id.vn`.
 Envelope `{ code, message, data }`, thành công khi `code = "0000"`.
 
 | STT | METHOD | Endpoint | Body / dữ liệu chính | Hàm trong `api/client.ts` | Màn hình |
@@ -31,14 +31,14 @@ Envelope `{ code, message, data }`, thành công khi `code = "0000"`.
 - **Đăng ký / xác thực OTP là API admin.** Swagger ghi "Các API dành cho admin không cần gọi và không được gọi", và server chặn chúng ngoài Tailscale VPN (HTTP 403). App thật dùng tài khoản nhà trường cấp sẵn ⇒ khi có `EXPO_PUBLIC_API_URL`, màn đăng nhập ẩn link "Đăng ký" (`canSelfRegister = isMock`).
 - **Không có `/devices/register`** như slide đặc tả: thiết bị được ghi nhận khi đăng nhập (`device_id`, `platform`…), push token đồng bộ qua `/devices/fid`.
 - **Server lệch Swagger:** `POST /auth/logout` và `POST /auth/change-password` khi không gửi token trả `403 · 1009 ACCESS_DENIED` thay vì `401` như tài liệu (TC26, TC37 trong bảng kết quả live). Cần báo nhóm backend.
-- **CORS:** server chỉ cho phép origin `http://localhost:3000` và `http://localhost:5173` (cổng mặc định 8081 của Expo bị 403). Chạy bản web bằng `npx expo start --web --port 3000`. Bản iOS/Android không bị ảnh hưởng.
+- **CORS:** server chỉ cho phép origin `http://localhost:3000` và `http://localhost:5173` (cổng mặc định 8081 của Expo bị 403). Chạy bản web bằng `npx expo start --web --port 3000`.
 - Khoa, chuyên ngành, lớp, MSSV do nhà trường quản lý ⇒ chỉ hiển thị, không sửa qua `PUT /users/me`.
 
 ## Cách hoạt động
-- **Phiên đăng nhập**: lưu ở SecureStore (iOS/Android) hoặc localStorage (web) — `api/storage.ts`, `api/storage.web.ts`.
+- **Phiên đăng nhập**: lưu ở localStorage của trình duyệt — `api/storage.web.ts`.
 - **Gắn token**: `client.ts` gọi `configureApiAuth(getAccessToken)` nên mọi module dùng `call()` đều tự có `Authorization: Bearer …`.
 - **Refresh token**: frontend **không đoán** hạn access token, backend quyết định. Khi server trả 401 thì refresh rồi thử lại đúng 1 lần. Nhiều request cùng lúc chỉ refresh 1 lần. Refresh bị server từ chối (400/401/403) ⇒ xoá phiên ⇒ về `/login`; lỗi mạng / 5xx thì giữ phiên.
-- **Bảo vệ route**: `src/app/_layout.tsx` dùng `Stack.Protected`. Chưa đăng nhập ⇒ chỉ vào được nhóm `(auth)`; route riêng tư mới phải thêm vào `PRIVATE_ROUTES`.
+- **Bảo vệ route**: `src/app/_layout.tsx` dùng `Stack.Protected`. Chưa đăng nhập ⇒ chỉ vào được nhóm `(auth)`; route riêng tư mới đặt trong `src/app/(app)/`, không cần khai báo thêm.
 - **`useAuth()`** (`src/context/auth.tsx`): `status, user, role, signIn, signOut, reload, setUser`.
 - **Chế độ demo** (chưa đặt `EXPO_PUBLIC_API_URL`): `api/mockDb.ts` giả lập server với cùng mã lỗi. Tài khoản mẫu hiện trên màn đăng nhập, mã OTP là `123456`.
 
@@ -47,5 +47,5 @@ Envelope `{ code, message, data }`, thành công khi `code = "0000"`.
 npm run test:auth
 ```
 - Không cấu hình URL ⇒ chạy trên `tests/auth-mock-server.mjs` (mô phỏng theo Swagger) ⇒ `tests/reports/auth-api-report.md`.
-- Backend thật: `AUTH_API_URL=https://snsqb.duckdns.org`, thêm `AUTH_TEST_EMAIL`, `AUTH_TEST_PASSWORD` (tài khoản đã kích hoạt), tuỳ chọn `AUTH_EXPIRED_TOKEN` ⇒ `tests/reports/auth-api-report.live.md`. Case đổi mật khẩu / sửa hồ sơ tự trả lại giá trị cũ; case xoá tài khoản và API admin chỉ chạy trên mock.
+- Backend thật: `AUTH_API_URL=https://hieudv.id.vn`, thêm `AUTH_TEST_EMAIL`, `AUTH_TEST_PASSWORD` (tài khoản đã kích hoạt), tuỳ chọn `AUTH_EXPIRED_TOKEN` ⇒ `tests/reports/auth-api-report.live.md`. Case đổi mật khẩu / sửa hồ sơ tự trả lại giá trị cũ; case xoá tài khoản và API admin chỉ chạy trên mock.
 - 39 case: đăng ký/OTP (mock), đăng nhập đúng/sai, thiếu trường, platform sai, không token, token giả, token hết hạn, refresh, hồ sơ công khai/404, cập nhật hồ sơ, đổi mật khẩu, thiết bị (danh sách, FID, đăng xuất/xoá thiết bị khác), đăng xuất, xoá tài khoản.

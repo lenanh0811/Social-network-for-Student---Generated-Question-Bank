@@ -1,12 +1,16 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { answerQuestion, getCachedQuestion, getQuestionStatistics, listRatings, rateQuestion, reportQuestion } from '@/modules/exam-bank/api/client';
-import type { AnswerResult } from '@/modules/exam-bank/api/types';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
+import { answerQuestion, getCachedQuestion, getQuestionStatistics, listRatings, rateQuestion } from '@/modules/exam-bank/api/client';
+import type { AnswerResult, Question } from '@/modules/exam-bank/api/types';
 import { LETTERS } from '@/modules/exam-bank/components/question-card';
+import { OptionButton } from '@/modules/exam-bank/components/option-button';
+import { ReportQuestion } from '@/modules/exam-bank/components/report-question';
+import { ApiError } from '@/api/backend';
 import { Bar } from '@/components/bar';
 import { Button } from '@/components/button';
+import { ImageGrid } from '@/components/image-grid';
 import { Card } from '@/components/card';
 import { ErrorBox } from '@/components/error-box';
 import { Field } from '@/components/field';
@@ -23,7 +27,7 @@ import { Stars } from '@/components/stars';
 import { DifficultyBadge } from '@/modules/exam-bank/components/badges';
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
-import { colors, radius } from '@/theme';
+import { colors, font } from '@/theme';
 
 type Tab = 'answer' | 'stats' | 'ratings';
 
@@ -41,7 +45,8 @@ export default function QuestionDetail() {
       <Header title="Câu hỏi" />
       <Card>
         <Row>{q.difficulty ? <DifficultyBadge d={q.difficulty} /> : null}<Muted>{[q.topic, q.subject].filter(Boolean).join(' · ')}</Muted></Row>
-        <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>{q.content}</Text>
+        <Text style={{ fontSize: font.lg, fontWeight: '600', color: colors.text }}>{q.content}</Text>
+        <ImageGrid urls={q.imageUrls ?? []} height={280} />
         {q.authorName ? <Muted>Đóng góp bởi {q.authorName}</Muted> : null}
         {role === 'lecturer' ? (
           <Row>
@@ -51,49 +56,49 @@ export default function QuestionDetail() {
         ) : null}
       </Card>
       <Segmented value={tab} onChange={setTab} options={[{ value: 'answer', label: 'Trả lời' }, { value: 'stats', label: 'Thống kê' }, { value: 'ratings', label: 'Đánh giá' }]} />
-      {tab === 'answer' ? <AnswerTab id={id} options={q.options} /> : tab === 'stats' ? <StatsTab id={id} options={q.options} correct={q.correctIndex} /> : <RatingsTab id={id} />}
+      {tab === 'answer' ? <AnswerTab q={q} /> : tab === 'stats' ? <StatsTab id={id} options={q.options} correct={q.correctIndex} /> : <RatingsTab q={q} />}
     </Screen>
   );
 }
 
-function AnswerTab({ id, options }: { id: string; options: string[] }) {
-  const [pick, setPick] = useState<number>();
-  const [res, setRes] = useState<AnswerResult>();
+function AnswerTab({ q }: { q: Question }) {
+  const { id, options, myAnswer } = q;
+  // Đã trả lời trước đó (backend chỉ cho nộp mỗi câu một lần): hiện lại kết quả đã lưu, không cho nộp nữa.
+  const [pick, setPick] = useState<number | undefined>(myAnswer && myAnswer.selectedIndex >= 0 ? myAnswer.selectedIndex : undefined);
+  const [res, setRes] = useState<AnswerResult | undefined>(myAnswer && myAnswer.selectedIndex >= 0 ? { correct: myAnswer.correct, correctIndex: q.correctIndex, explanation: q.explanation } : undefined);
+  const [answered, setAnswered] = useState(!!myAnswer);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string>();
+  const [reporting, setReporting] = useState(false);
   const submit = async () => {
     setBusy(true); setErr(undefined);
-    try { setRes(await answerQuestion(id, pick!)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+    try { setRes(await answerQuestion(id, pick!)); setAnswered(true); }
+    catch (e) { if (e instanceof ApiError && e.status === 409) setAnswered(true); else setErr((e as Error).message); }
+    finally { setBusy(false); }
   };
   return (
     <>
-      {options.map((o, i) => {
-        const isCorrect = res && i === res.correctIndex;
-        const isWrong = res && pick === i && !res.correct;
-        return (
-          <Pressable key={i} disabled={!!res} onPress={() => setPick(i)} style={{
-            flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, borderWidth: 2, backgroundColor: 'rgba(255,255,255,0.65)',
-            borderColor: isCorrect ? colors.success : isWrong ? colors.danger : pick === i ? colors.primary : colors.border,
-          }}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: pick === i ? colors.primary : colors.bg }}>
-              <Text style={{ fontWeight: '600', color: pick === i ? '#fff' : colors.text }}>{LETTERS[i]}</Text>
-            </View>
-            <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>{o}</Text>
-            {isCorrect ? <Ionicons name="checkmark-circle" size={22} color={colors.success} /> : isWrong ? <Ionicons name="close-circle" size={22} color={colors.danger} /> : null}
-          </Pressable>
-        );
-      })}
+      {options.map((o, i) => (
+        <OptionButton key={i} index={i} text={o} selected={pick === i} disabled={answered} onPress={() => setPick(i)}
+          verdict={res ? (i === res.correctIndex ? 'correct' : pick === i && !res.correct ? 'wrong' : undefined) : undefined} />
+      ))}
       {res ? (
         <Card style={{ backgroundColor: res.correct ? colors.successSoft : colors.dangerSoft, borderColor: res.correct ? colors.success : colors.danger }}>
-          <Text style={{ fontWeight: '600', fontSize: 16, color: res.correct ? colors.success : colors.danger }}>{res.correct ? 'Chính xác! 🎉' : `Chưa đúng — đáp án đúng là ${LETTERS[res.correctIndex]}`}</Text>
+          <Text style={{ fontWeight: '600', fontSize: font.lg, color: res.correct ? colors.success : colors.danger }}>{res.correct ? 'Chính xác!' : `Chưa đúng — đáp án đúng là ${LETTERS[res.correctIndex]}`}</Text>
           {res.explanation ? <Text style={{ color: colors.text }}>{res.explanation}</Text> : null}
         </Card>
+      ) : answered ? (
+        <Muted>Bạn đã trả lời câu này trước đó. Mỗi câu chỉ được nộp một lần.</Muted>
       ) : (
         <>
           {err ? <Text style={{ color: colors.danger, fontWeight: '600' }}>{err}</Text> : null}
           <Button title="Nộp đáp án" disabled={pick === undefined} loading={busy} onPress={submit} />
         </>
       )}
+      {answered ? (
+        reporting ? <ReportQuestion q={q} suggest={pick} onClose={() => setReporting(false)} />
+          : <Row><Button small variant="outline" icon="flag-outline" title="Đáp án sai? Báo lỗi cho giảng viên" onPress={() => setReporting(true)} /></Row>
+      ) : null}
     </>
   );
 }
@@ -106,8 +111,8 @@ function StatsTab({ id, options, correct }: { id: string; options: string[]; cor
   return (
     <Card>
       <Row style={{ justifyContent: 'space-around' }}>
-        <View style={{ alignItems: 'center' }}><Text style={{ fontSize: 28, fontWeight: '600', color: colors.primary }}>{data.totalAnswers}</Text><Muted>lượt trả lời</Muted></View>
-        <View style={{ alignItems: 'center' }}><Text style={{ fontSize: 28, fontWeight: '600', color: colors.success }}>{Math.round(data.correctRate * 100)}%</Text><Muted>trả lời đúng</Muted></View>
+        <View style={{ alignItems: 'center' }}><Text style={{ fontSize: font.xxl, fontWeight: '600', color: colors.primary }}>{data.totalAnswers}</Text><Muted>lượt trả lời</Muted></View>
+        <View style={{ alignItems: 'center' }}><Text style={{ fontSize: font.xxl, fontWeight: '600', color: colors.success }}>{Math.round(data.correctRate * 100)}%</Text><Muted>trả lời đúng</Muted></View>
       </Row>
       {data.rating ? (
         <Row style={{ gap: 8 }}>
@@ -118,7 +123,7 @@ function StatsTab({ id, options, correct }: { id: string; options: string[]; cor
       <H2>Phân bố lựa chọn</H2>
       {options.map((o, i) => (
         <View key={i} style={{ gap: 4 }}>
-          <Text numberOfLines={1} style={{ fontSize: 13, color: colors.text }}>{LETTERS[i]}. {o}{i === correct ? '  ✓' : ''}</Text>
+          <Text numberOfLines={1} style={{ fontSize: font.sm, color: colors.text }}>{LETTERS[i]}. {o}{i === correct ? '  ✓' : ''}</Text>
           <Row style={{ flexWrap: 'nowrap' }}>
             <Bar ratio={data.distribution[i] / max} color={i === correct ? colors.success : colors.blue} />
             <Text style={{ width: 28, textAlign: 'right', fontWeight: '600' }}>{data.distribution[i]}</Text>
@@ -129,7 +134,8 @@ function StatsTab({ id, options, correct }: { id: string; options: string[]; cor
   );
 }
 
-function RatingsTab({ id }: { id: string }) {
+function RatingsTab({ q }: { q: Question }) {
+  const { id } = q;
   const { data, loading, error, reload } = useLoad(() => listRatings(id), [id]);
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState('');
@@ -149,7 +155,7 @@ function RatingsTab({ id }: { id: string }) {
         {err ? <Text style={{ color: colors.danger, fontWeight: '600' }}>{err}</Text> : null}
         <Button title="Gửi đánh giá" disabled={!stars} loading={busy} onPress={send} />
       </Card>
-      <ReportError id={id} />
+      <ReportCard q={q} />
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
       {loading && !data ? <Loading /> : null}
       {data && !data.length ? <Muted style={{ textAlign: 'center' }}>Chưa có đánh giá nào.</Muted> : null}
@@ -164,27 +170,14 @@ function RatingsTab({ id }: { id: string }) {
   );
 }
 
-/** Minigame 5 – báo câu sai đề / sai đáp án (PUT /questions/{id}/report). Giảng viên sẽ thẩm định. */
-function ReportError({ id }: { id: string }) {
+/** Minigame 5 – báo câu sai đề / sai đáp án. Giảng viên sẽ thẩm định. */
+function ReportCard({ q }: { q: Question }) {
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; t: string }>();
-  const send = async () => {
-    setBusy(true); setMsg(undefined);
-    try { await reportQuestion(id, reason.trim()); setMsg({ ok: true, t: 'Đã gửi báo lỗi. Nếu giảng viên xác nhận, bạn sẽ được cộng điểm.' }); setOpen(false); setReason(''); }
-    catch (e) { setMsg({ ok: false, t: (e as Error).message }); } finally { setBusy(false); }
-  };
   return (
     <Card>
       <H2>Câu hỏi có lỗi?</H2>
-      {open ? (
-        <>
-          <Field label="Mô tả lỗi" value={reason} onChangeText={setReason} multiline placeholder="VD: Đáp án đúng bị sai, đề bài mơ hồ..." />
-          <Row><Button small title="Huỷ" variant="outline" onPress={() => setOpen(false)} /><Button small title="Gửi báo lỗi" icon="flag" variant="danger" disabled={!reason.trim()} loading={busy} onPress={send} /></Row>
-        </>
-      ) : <Button small title="Báo câu này bị lỗi" icon="flag-outline" variant="outline" onPress={() => setOpen(true)} />}
-      {msg ? <Text style={{ color: msg.ok ? colors.success : colors.danger, fontWeight: '600' }}>{msg.t}</Text> : null}
+      {open ? <ReportQuestion q={q} suggest={q.myAnswer?.selectedIndex} onClose={() => setOpen(false)} />
+        : <Row><Button small title={q.myReport !== undefined ? 'Sửa báo lỗi đã gửi' : 'Báo câu này bị lỗi'} icon="flag-outline" variant="outline" onPress={() => setOpen(true)} /></Row>}
     </Card>
   );
 }

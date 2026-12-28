@@ -47,10 +47,12 @@ export interface post {
   isEdited?: boolean;
   isOwner?: boolean;
   reactionCount: number;
-  /** Số lượt theo từng loại (LIKE/LOVE/WOW), để hiện các biểu tượng cảm xúc phổ biến. */
-  reactionCounts?: Partial<Record<reaction_type, number>>;
   commentCount: number;
   myReaction: reaction_type;
+  /** Ghi chú của giảng viên (bài báo câu hỏi được duyệt). */
+  lecturerNote?: string;
+  lecturerNoteAuthor?: string;
+  canEditLecturerNote?: boolean;
 }
 
 export interface comment {
@@ -67,6 +69,8 @@ export interface comment {
 
 export interface feed_page {
   posts: post[];
+  /** Thời điểm (epoch ms) của hoạt động mới nhất trong trang, để hỏi backend có bài mới hơn không. */
+  newestAt?: number;
   after?: string;
   hasNext: boolean;
 }

@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { initialsOf } from '@/components/avatar';
 import { smooth, type Interaction } from '@/components/interaction';
 import type { Person } from '@/modules/relationship-privacy/api/types';
-import { colors, glass, radius } from '@/theme';
+import { colors, font, glass, radius } from '@/theme';
+import { hueOf } from '@/utils/hue';
 import { go } from '@/utils/navigation';
 
 /**
@@ -12,6 +14,7 @@ import { go } from '@/utils/navigation';
  */
 export function PersonCard({ person, subtitle, width, children }: { person: Person; subtitle?: string; width: number; children?: ReactNode }) {
   const [failed, setFailed] = useState(false);
+  const hue = hueOf(person.name.trim());
   return (
     <View style={[styles.card, { width }]}>
       <Pressable onPress={() => go(`/users/${person.id}`)} accessibilityRole="link" accessibilityLabel={`Xem trang cá nhân ${person.name}`}>
@@ -19,11 +22,11 @@ export function PersonCard({ person, subtitle, width, children }: { person: Pers
           const hovered = (s as Interaction).hovered;
           return (
             <>
-              <View style={styles.photo}>
+              <View style={[styles.photo, { backgroundColor: hue.bg }]}>
                 {person.avatarUrl && !failed
                   ? <Image source={{ uri: person.avatarUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailed(true)} />
-                  : <Text style={[styles.initials, { fontSize: width * 0.26 }]}>{initialsOf(person.name)}</Text>}
-                <View style={[StyleSheet.absoluteFill, smooth, { backgroundColor: hovered ? 'rgba(0,0,0,0.06)' : 'transparent' }]} />
+                  : <Text style={[styles.initials, { color: hue.fg, fontSize: width * 0.26 }]}>{initialsOf(person.name)}</Text>}
+                <View style={[StyleSheet.absoluteFill, smooth, { backgroundColor: hovered ? colors.tint : 'transparent' }]} />
               </View>
               <View style={styles.head}>
                 <Text style={[styles.name, hovered && { textDecorationLine: 'underline' }]} numberOfLines={1}>{person.name}</Text>
@@ -53,12 +56,12 @@ export function CardGrid<T>({ items, render, min = 230 }: { items: T[]; render: 
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#fff', borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, ...glass.shadow },
-  photo: { aspectRatio: 1, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  initials: { fontWeight: '700', color: colors.primary },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: glass.border, ...glass.shadow },
+  photo: { aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  initials: { fontWeight: '600' },
   head: { paddingHorizontal: 12, paddingTop: 10, gap: 2 },
-  name: { fontSize: 17, fontWeight: '600', color: colors.text },
-  sub: { fontSize: 14, color: colors.muted },
-  actions: { padding: 12, paddingTop: 10, gap: 6 },
+  name: { fontSize: font.lg, fontWeight: '600', color: colors.text },
+  sub: { fontSize: font.sm, color: colors.muted },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', padding: 12, paddingTop: 10, gap: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 });

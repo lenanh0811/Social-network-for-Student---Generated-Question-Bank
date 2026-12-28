@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { deleteMySubmission, getMySubmission } from '@/modules/exam-bank/api/client';
 import { QuestionCard } from '@/modules/exam-bank/components/question-card';
 import { StatusBadge } from '@/modules/exam-bank/components/badges';
@@ -9,6 +9,7 @@ import { ErrorBox } from '@/components/error-box';
 import { fmtDate } from '@/utils/format-date';
 import { go } from '@/utils/navigation';
 import { H1 } from '@/components/heading';
+import { confirmAction, notify, toast } from '@/components/feedback';
 import { Header } from '@/components/header';
 import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
@@ -22,20 +23,11 @@ export default function SubmissionDetail() {
   const { data: s, error, loading, reload } = useLoad(() => getMySubmission(id), [id]);
 
   const doDelete = async () => {
-    try { await deleteMySubmission(id); router.back(); }
-    catch (e) {
-      if (Platform.OS === 'web') window.alert((e as Error).message);
-      else Alert.alert('Không xoá được', (e as Error).message);
-    }
+    try { await deleteMySubmission(id); toast('Đã xoá phiên gửi.'); router.back(); } catch (e) { notify('Không xoá được phiên gửi', (e as Error).message); }
   };
-  const confirmDelete = () => {
-    if (Platform.OS === 'web') { if (window.confirm('Xoá phiên gửi này?')) doDelete(); return; }
-    Alert.alert('Xoá phiên gửi', 'Bạn chắc chắn muốn xoá? Thao tác không thể hoàn tác.', [
-      { text: 'Huỷ', style: 'cancel' }, { text: 'Xoá', style: 'destructive', onPress: doDelete },
-    ]);
-  };
+  const confirmDelete = () => confirmAction('Xoá phiên gửi này?', 'Các câu hỏi trong phiên sẽ bị xoá, không khôi phục được.', 'Xoá', () => void doDelete());
 
-  if (loading && !s) return <><Header title="Chi tiết phiên" /><Loading /></>;
+  if (loading && !s) return <Screen><Header title="Chi tiết phiên" /><Loading /></Screen>;
   if (!s) return <Screen><Header title="Chi tiết phiên" /><ErrorBox message={error ?? 'Không tải được'} onRetry={reload} /></Screen>;
   const editable = s.status === 'pending';
   const approved = s.questions.filter((q) => q.status === 'approved').length;

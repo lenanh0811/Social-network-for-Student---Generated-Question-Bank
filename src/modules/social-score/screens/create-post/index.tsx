@@ -1,6 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, TextInput, View } from 'react-native';
+import { Button } from '@/components/button';
+import { DialogFrame } from '@/components/dialog';
+import { hoverBg, smooth } from '@/components/interaction';
+import { Text } from '@/components/text';
 import { router } from 'expo-router';
 import { useAuth } from '@/context/auth';
 import { Chip } from '@/components/chip';
@@ -9,12 +13,11 @@ import { Segmented } from '@/components/segmented';
 import { useLoad } from '@/hooks/use-load';
 import { UserAvatar } from '@/components/side-menu';
 import { socialApi } from '@/modules/social-score/api/social-api';
-import type { media_asset, post, post_type, visibility_type } from '@/modules/social-score/api/types';
-import { AudienceButton, AudiencePicker } from '@/modules/social-score/components/audience-picker';
+import type { media_asset, post, post_type } from '@/modules/social-score/api/types';
 import { MediaUpload } from '@/modules/social-score/components/media-upload';
-import { notify } from '@/modules/social-score/utils/dialog';
+import { notify } from '@/components/feedback';
 import { wordCount } from '@/modules/social-score/utils/text';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 const MAX_POST_WORDS = 500;
 const POST_TYPES: { value: post_type; label: string }[] = [
@@ -25,15 +28,11 @@ const POST_TYPES: { value: post_type; label: string }[] = [
 /** Hộp thoại "Tạo bài viết" kiểu Facebook (POST /posts). Môn học chọn từ danh sách; nếu không tải được thì nhập ID tay. */
 export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => void }) {
   const { user, role } = useAuth();
-  const { height } = useWindowDimensions();
   const canPostLearningVideo = role === 'lecturer' || role === 'admin';
   const subjects = useLoad(socialApi.getSubjects);
   const [content, setContent] = useState('');
   const [subjectId, setSubjectId] = useState('');
   const [postType, setPostType] = useState<post_type>('SOCIAL_POST');
-  const [visibility, setVisibility] = useState<visibility_type>('PUBLIC');
-  /** Đang ở màn "Chọn đối tượng" (thay nội dung hộp thoại, như Facebook). */
-  const [picking, setPicking] = useState(false);
   const [media, setMedia] = useState<media_asset[]>([]);
   const [saving, setSaving] = useState(false);
   const words = wordCount(content);
@@ -65,7 +64,6 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
         media: media.filter((asset) => asset.url),
         subjectId: postType === 'LEARNING_VIDEO' ? subjectId.trim() : undefined,
         postType,
-        visibility,
       }));
     } catch (error) {
       notify('Không thể đăng bài', error instanceof Error ? error.message : 'Vui lòng thử lại.');
@@ -76,82 +74,54 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
 
 
   return (
-    <View style={{ flex: 1, backgroundColor: 'rgba(244,245,247,0.85)', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
-      <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onPress={close} accessibilityLabel="Đóng" />
-      <View style={{ width: '100%', maxWidth: 560, maxHeight: height - 24, backgroundColor: '#fff', borderRadius: 12, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12, overflow: 'hidden' }}>
-        <View style={{ height: 60, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#E4E6EB' }}>
-          {picking ? (
-            <Pressable onPress={() => setPicking(false)} accessibilityLabel="Quay lại" style={{ position: 'absolute', left: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4E6EB', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="arrow-back" size={22} color={colors.muted} />
-            </Pressable>
-          ) : null}
-          <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>{picking ? 'Chọn đối tượng' : 'Tạo bài viết'}</Text>
-          <Pressable onPress={close} accessibilityLabel="Đóng" style={{ position: 'absolute', right: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4E6EB', alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="close" size={22} color={colors.muted} />
-          </Pressable>
-        </View>
+    <DialogFrame title="Tạo bài viết" width={560} onClose={close}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <UserAvatar size={44} />
+        <Text style={{ fontSize: font.md, fontWeight: '600', color: colors.text }}>{user.name}</Text>
+      </View>
 
-        {picking ? (
-          <ScrollView contentContainerStyle={{ padding: 16 }}>
-            <AudiencePicker value={visibility} onCancel={() => setPicking(false)} onDone={(v) => { setVisibility(v); setPicking(false); }} />
-          </ScrollView>
-        ) : (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <UserAvatar size={44} />
-            <View style={{ gap: 4 }}>
-              <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{user.name}</Text>
-              <AudienceButton value={visibility} onPress={() => setPicking(true)} />
+      <TextInput
+        autoFocus multiline
+        placeholder={`${firstName} ơi, bạn đang nghĩ gì thế?`}
+        placeholderTextColor={colors.muted}
+        value={content} onChangeText={setContent}
+        style={[{ minHeight: 140, fontSize: content.length > 80 ? font.md : font.xl, color: colors.text, textAlignVertical: 'top', padding: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+      />
+      {words > MAX_POST_WORDS * 0.8 ? (
+        <Text style={{ textAlign: 'right', fontSize: font.xs, color: words > MAX_POST_WORDS ? colors.danger : colors.muted }}>{words}/{MAX_POST_WORDS} từ</Text>
+      ) : null}
+
+      {canPostLearningVideo ? (
+        <View style={{ gap: 8 }}>
+          <Segmented value={postType} onChange={setPostType} options={POST_TYPES} />
+          {postType === 'LEARNING_VIDEO' ? (
+            subjects.data?.length ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {subjects.data.map((s) => <Chip key={s.id} label={s.name} active={subjectId === String(s.id)} onPress={() => setSubjectId(String(s.id))} />)}
+              </View>
+            ) : subjects.loading ? <Text style={{ color: colors.muted }}>Đang tải môn học…</Text> : (
+              <Field label="Nhập subject_id (bắt buộc)" value={subjectId} onChangeText={setSubjectId} autoCapitalize="none" />
+            )
+          ) : null}
+        </View>
+      ) : null}
+
+      <MediaUpload
+        value={media} onChange={setMedia}
+        renderTrigger={(open, uploading, previews) => (
+          <View style={{ gap: 12 }}>
+            {previews}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: 8, paddingLeft: 16, paddingRight: 8 }}>
+              <Text style={{ fontSize: font.md, fontWeight: '600', color: colors.text }}>{uploading ? 'Đang tải lên…' : 'Thêm vào bài viết của bạn'}</Text>
+              <Pressable onPress={open} disabled={uploading} accessibilityLabel="Ảnh / video" style={(st) => [{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }, smooth, hoverBg(st)]}>
+                <Ionicons name="images" size={26} color={colors.photo} />
+              </Pressable>
             </View>
           </View>
-
-          <TextInput
-            autoFocus multiline
-            placeholder={`${firstName} ơi, bạn đang nghĩ gì thế?`}
-            placeholderTextColor={colors.muted}
-            value={content} onChangeText={setContent}
-            style={[{ minHeight: 140, fontSize: content.length > 80 ? 16 : 24, color: colors.text, textAlignVertical: 'top', padding: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
-          />
-          {words > MAX_POST_WORDS * 0.8 ? (
-            <Text style={{ textAlign: 'right', fontSize: 12, color: words > MAX_POST_WORDS ? colors.danger : colors.muted }}>{words}/{MAX_POST_WORDS} từ</Text>
-          ) : null}
-
-          {canPostLearningVideo ? (
-            <View style={{ gap: 8 }}>
-              <Segmented value={postType} onChange={setPostType} options={POST_TYPES} />
-              {postType === 'LEARNING_VIDEO' ? (
-                subjects.data?.length ? (
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {subjects.data.map((s) => <Chip key={s.id} label={s.name} active={subjectId === String(s.id)} onPress={() => setSubjectId(String(s.id))} />)}
-                  </View>
-                ) : subjects.loading ? <Text style={{ color: colors.muted }}>Đang tải môn học…</Text> : (
-                  <Field label="Nhập subject_id (bắt buộc)" value={subjectId} onChangeText={setSubjectId} autoCapitalize="none" />
-                )
-              ) : null}
-            </View>
-          ) : null}
-
-          <MediaUpload
-            value={media} onChange={setMedia}
-            renderTrigger={(open, uploading, previews) => (
-              <View style={{ gap: 12 }}>
-                {previews}
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: '#CED0D4', borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{uploading ? 'Đang tải lên…' : 'Thêm vào bài viết của bạn'}</Text>
-                  <Pressable onPress={open} disabled={uploading} accessibilityLabel="Ảnh / video" style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? '#F0F2F5' : 'transparent' })}>
-                    <Ionicons name="images" size={26} color="#45BD62" />
-                  </Pressable>
-                </View>
-              </View>
-            )}
-          />
-
-          <Pressable onPress={submit} disabled={!canPost} style={{ height: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: canPost ? colors.primary : '#E4E6EB' }}>
-            <Text style={{ fontSize: 15, fontWeight: '600', color: canPost ? '#fff' : '#BCC0C4' }}>{saving ? 'Đang đăng…' : 'Đăng'}</Text>
-          </Pressable>
-        </ScrollView>
         )}
-      </View>
-    </View>
+      />
+
+      <Button full title={saving ? 'Đang đăng…' : 'Đăng'} disabled={!canPost} onPress={submit} />
+    </DialogFrame>
   );
 }

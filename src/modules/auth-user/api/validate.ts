@@ -4,11 +4,11 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const checkEmail = (v: string) =>
   !v.trim() ? 'Vui lòng nhập email' : !EMAIL_RE.test(v.trim()) ? 'Email không hợp lệ' : undefined;
 
-/** Swagger không công bố quy tắc mật khẩu (mật khẩu mẫu chỉ gồm số) => chỉ yêu cầu ≥ 8 ký tự, không khoảng trắng. */
+/** Đề: mật khẩu không chứa ký tự đặc biệt. Swagger không công bố quy tắc nào khác, nên chỉ yêu cầu thêm ≥ 8 ký tự. */
 export const checkPassword = (v: string) =>
   !v ? 'Vui lòng nhập mật khẩu'
     : v.length < 8 ? 'Mật khẩu tối thiểu 8 ký tự'
-      : /\s/.test(v) ? 'Mật khẩu không được chứa khoảng trắng'
+      : !/^[A-Za-z0-9]+$/.test(v) ? 'Mật khẩu chỉ gồm chữ không dấu và số, không có ký tự đặc biệt'
         : undefined;
 
 export const checkName = (v: string) =>

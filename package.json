@@ -5,9 +5,7 @@
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@stomp/stompjs": "^7.5.0",
-    "axios": "^1.21.0",
     "expo": "~58.0.23",
-    "expo-blur": "~58.0.5",
     "expo-constants": "~58.0.15",
     "expo-image-picker": "~58.0.10",
     "expo-linear-gradient": "~58.0.3",
@@ -38,6 +36,9 @@
     "lint": "expo lint",
     "test:auth": "node --test tests/auth-api.test.mjs",
     "test:relationship": "node --test tests/relationship-api.test.mjs",
+    "test:requirements": "node --test tests/requirements.live.test.mjs",
+    "test:live": "node tests/run-live.mjs",
+    "test:mock": "AUTH_API_URL= REL_API_URL= node --experimental-transform-types --no-warnings --test --test-concurrency=1 tests/auth-api.test.mjs tests/relationship-api.test.mjs tests/exam-bank-api.test.mjs tests/lecturer-cases.mock.test.mjs",
     "dev": "expo start --web --port 3000",
     "demo": "EXPO_PUBLIC_API_URL= expo start --web --port 3000 -c",
     "test:exam-bank": "node --experimental-transform-types --no-warnings --test tests/exam-bank-api.test.mjs"

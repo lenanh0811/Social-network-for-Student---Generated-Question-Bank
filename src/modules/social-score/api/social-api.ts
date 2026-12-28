@@ -28,7 +28,6 @@ import type {
   search_type,
   subject,
   target_type,
-  visibility_type,
 } from './types';
 
 const maxImageBytes = 4 * 1024 * 1024;
@@ -40,7 +39,6 @@ type post_input = {
   media: media_asset[];
   subjectId?: string;
   postType: post_type;
-  visibility?: visibility_type;
 };
 
 const mockSavedSearches: saved_searches = { recent: [], trending: ['Công nghệ Web', 'Giải thuật', 'REST API', 'Cấu trúc dữ liệu'] };
@@ -62,6 +60,7 @@ function asNumber(value: unknown): number {
 
 function pageFromActivity(value: unknown): feed_page {
   const record = asRecord(value);
+  const times = asList(record.items).map((item) => Date.parse(String(asRecord(item).created_at))).filter(Number.isFinite);
   const posts = asList(record.items).flatMap((rawItem) => {
     const item = asRecord(rawItem);
     if (item.target_type !== 'POST') return [];
@@ -76,7 +75,7 @@ function pageFromActivity(value: unknown): feed_page {
       comment_count: content.comment_count ?? item.comment_count,
     }, item.actor)];
   });
-  return { posts, ...A.toPage(value) };
+  return { posts, newestAt: times.length ? Math.max(...times) : undefined, ...A.toPage(value) };
 }
 
 function normalizeSavedSearches(value: unknown): saved_searches {
@@ -128,7 +127,7 @@ export async function getSubjects(): Promise<subject[]> {
   return items.map((item) => A.toSubject(item as raw_subject));
 }
 
-/** GET /activity-feeds — dòng hoạt động cá nhân hóa. */
+/** GET /activity-feeds — dòng hoạt động cá nhân hoá. */
 export async function getFeed(after?: string, limit = 20): Promise<feed_page> {
   const result = await api<unknown>('GET', '/activity-feeds', {
     query: { after: after ? toId(after) : undefined, limit: pageSize(limit) },
@@ -137,9 +136,10 @@ export async function getFeed(after?: string, limit = 20): Promise<feed_page> {
   return isMock ? result as feed_page : pageFromActivity(result);
 }
 
-/** GET /activity-feeds/new-count — số hoạt động mới. */
-export async function getNewFeedCount(): Promise<feed_count> {
+/** GET /activity-feeds/new-count — số hoạt động mới kể từ `since` (epoch ms, tính cả đúng thời điểm đó). */
+export async function getNewFeedCount(since: number): Promise<feed_count> {
   const result = await api<unknown>('GET', '/activity-feeds/new-count', {
+    query: { since },
     mock: () => ({ count: 0 }),
   });
   if (isMock) return result as feed_count;
@@ -165,13 +165,13 @@ export async function getUserPosts(userId: string, after?: string, limit = 10): 
   return isMock ? result as feed_page : A.toFeedPage(result as raw_cursor_page<raw_post>);
 }
 
-/** GET /video-posts — video bài giảng, có thể lọc theo môn học. */
-export async function getVideoPosts(subjectId?: string, after?: string, limit = 10): Promise<feed_page> {
+/** GET /video-posts — video bài giảng, có thể lọc theo môn học. Backend trả tối đa 3 video mỗi trang. */
+export async function getVideoPosts(subjectId?: string, after?: string, limit = 3): Promise<feed_page> {
   const result = await api<raw_cursor_page<raw_post> | feed_page>('GET', '/video-posts', {
     query: {
       subject_id: subjectId ? toId(subjectId) : undefined,
       after: after ? toId(after) : undefined,
-      limit: pageSize(limit),
+      limit: pageSize(limit, 3),
     },
     mock: () => M.mockVideoPosts(subjectId, after, pageSize(limit)),
   });
@@ -199,7 +199,7 @@ export async function createPost(input: post_input): Promise<post> {
     body: {
       content: input.content,
       media_urls: A.toMediaItems(input.media),
-      visibility: input.visibility ?? 'PUBLIC',
+      visibility: 'PUBLIC', // đề: bài viết chỉ có chế độ công khai
       post_type: input.postType,
       ...(subjectId ? { subject_id: toId(subjectId) } : {}),
     },
@@ -208,14 +208,14 @@ export async function createPost(input: post_input): Promise<post> {
   return isMock ? result as post : A.toPost(result as raw_post);
 }
 
-/** PUT /posts/{id} — giữ nguyên quyền hiển thị nếu request không chỉ định. */
+/** PUT /posts/{id} — giữ nguyên quyền hiển thị đang có, để sửa nội dung không làm lộ bài riêng tư cũ. */
 export async function updatePost(
   id: string,
-  input: { content?: string; media?: media_asset[]; mediaUrls?: string[]; visibility?: visibility_type },
+  input: { content?: string; media?: media_asset[]; mediaUrls?: string[] },
 ): Promise<post> {
   const current = await getPost(id);
   const body: Record<string, unknown> = {
-    visibility: input.visibility ?? current.visibility ?? 'PUBLIC',
+    visibility: current.visibility ?? 'PUBLIC',
   };
   if (input.content !== undefined) body.content = input.content;
   if (input.media !== undefined) body.media_urls = A.toMediaItems(input.media);
@@ -241,7 +241,7 @@ export async function deletePost(id: string): Promise<void> {
 /** PUT /posts/{id}/lecturer-notes. */
 export async function updateLecturerNote(id: string, note: string): Promise<unknown> {
   return api<unknown>('PUT', `/posts/${encodeURIComponent(id)}/lecturer-notes`, {
-    body: { lecturer_note: note },
+    body: { content: note },
     mock: () => ({ post_id: id, lecturer_note: note }),
   });
 }
@@ -268,10 +268,6 @@ export async function getCommentsPage(
   return isMock ? result as comment_page : A.toCommentPage(result as raw_cursor_page<raw_comment>);
 }
 
-export async function getComments(targetId: string, after?: string, limit = 20): Promise<comment[]> {
-  return (await getCommentsPage(targetId, after, limit)).comments;
-}
-
 /** POST /comments — supports nested replies with parent_comment_id. */
 export async function createComment(
   targetId: string,
@@ -288,20 +284,6 @@ export async function createComment(
     mock: () => M.mockCreateComment(targetId, content, parentCommentId),
   });
   return isMock ? result as comment : A.toComment(result as raw_comment);
-}
-
-/** PUT /comments/{commentId}. */
-export async function updateComment(id: string, targetId: string, content: string): Promise<comment> {
-  const result = await api<raw_comment | comment | undefined>('PUT', `/comments/${encodeURIComponent(id)}`, {
-    body: { content },
-    mock: () => M.mockUpdateComment(id, content),
-  });
-  if (isMock) return result as comment;
-  if (result && (result as raw_comment).comment_id !== undefined) return A.toComment(result as raw_comment);
-  const current = await getComments(targetId);
-  const updated = current.find((item) => item.id === id);
-  if (!updated) throw new Error('Không tải lại được bình luận vừa sửa.');
-  return updated;
 }
 
 /** DELETE /comments/{commentId}. */
@@ -348,7 +330,7 @@ export async function search(
   return isMock ? result as search_results : A.toSearchResults(result as raw_search_response);
 }
 
-/** GET /search/saved — lịch sử cá nhân và các từ khóa thịnh hành. */
+/** GET /search/saved — lịch sử cá nhân và các từ khoá thịnh hành. */
 export async function getSavedSearches(): Promise<saved_searches> {
   const result = await api<unknown>('GET', '/search/saved', {
     mock: () => mockSavedSearches,
@@ -359,7 +341,7 @@ export async function getSavedSearches(): Promise<saved_searches> {
 /** POST /search/saved — lưu một lượt tìm kiếm đã xác nhận. */
 export async function recordSavedSearch(query: string): Promise<saved_search> {
   const normalizedQuery = query.trim();
-  if (!normalizedQuery) throw new Error('Từ khóa tìm kiếm không được để trống.');
+  if (!normalizedQuery) throw new Error('Từ khoá tìm kiếm không được để trống.');
   const result = await api<raw_saved_search | saved_search>('POST', '/search/saved', {
     body: { query: normalizedQuery },
     mock: () => {
@@ -410,8 +392,8 @@ export async function getPresignedUrls(input: media_presign_request): Promise<me
   });
 }
 
-/** POST /medias/upload — direct multipart upload through the backend. */
-export async function uploadMedia(asset: media_asset): Promise<media_asset> {
+/** POST /medias/upload — tải ảnh/video qua backend. `purpose` quyết định thư mục lưu trên máy chủ. */
+export async function uploadMedia(asset: media_asset, purpose: 'POST' | 'QUESTION' = 'POST'): Promise<media_asset> {
   if (asset.mediaType === 'image' && (asset.size ?? 0) > maxImageBytes) {
     throw new Error('Ảnh tải lên vượt quá giới hạn 4 MB.');
   }
@@ -439,8 +421,8 @@ export async function uploadMedia(asset: media_asset): Promise<media_asset> {
   }
   const formData = new FormData();
   formData.append('file', file, asset.name);
-  formData.append('purpose', 'POST');
   const result = await api<raw_uploaded_media>('POST', '/medias/upload', {
+    query: { purpose },
     body: formData,
     mock: () => ({
       object_key: `mock/${asset.name}`,
@@ -464,7 +446,86 @@ export async function verifyMedias(input: media_verify_request): Promise<unknown
   });
 }
 
+/** GET /comments/{commentId}/context — bình luận đích cùng các bình luận liên quan (để mở đúng chỗ từ thông báo). */
+export async function getCommentContext(commentId: string): Promise<comment[]> {
+  const result = await api<unknown>('GET', `/comments/${encodeURIComponent(commentId)}/context`, {
+    mock: () => M.mockComments('1', undefined, 5).comments,
+  });
+  if (isMock) return result as comment[];
+  return (Array.isArray(result) ? result : []).map((c) => A.toComment(c));
+}
+
+// ───────── Tải video bài giảng nhiều phần (giảng viên) ─────────
+type RawLectureSession = { id?: string; part_size?: number; uploaded_parts?: number[]; media?: Record<string, unknown> | null };
+const LECTURE_TYPES = ['video/mp4', 'video/webm'];
+const newUploadId = () =>
+  (globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  }));
+const toLectureMedia = (m: Record<string, unknown>, asset: media_asset): media_asset => ({
+  ...asset,
+  url: typeof m.url === 'string' ? m.url : asset.url,
+  key: typeof m.key === 'string' ? m.key : asset.key,
+  mediaType: 'video',
+  width: typeof m.width === 'number' ? m.width : asset.width,
+  height: typeof m.height === 'number' ? m.height : asset.height,
+  duration: typeof m.duration === 'number' ? m.duration : asset.duration,
+});
+
+/**
+ * Tải video bài giảng lớn theo phần (MP4/WebM, mặc định tối đa 2 GiB, phiên sống 24 giờ):
+ * PUT /lecturer/medias/lecture-uploads/{id} (khởi tạo / khôi phục) → POST …/parts/{n} (xin URL) → PUT từng phần lên R2
+ * → GET …/{id} (kiểm tra đủ phần) → POST …/complete (ghép + xác minh). Huỷ: DELETE …/{id}.
+ * `uploadId` giữ nguyên khi thử lại sẽ tải tiếp các phần còn thiếu.
+ */
+export async function uploadLectureVideo(
+  asset: media_asset,
+  opts: { uploadId?: string; onProgress?: (done: number, total: number) => void; signal?: { cancelled: boolean } } = {},
+): Promise<media_asset & { uploadId: string }> {
+  const type = asset.mimeType.toLowerCase();
+  if (!LECTURE_TYPES.includes(type)) throw new Error('Video bài giảng chỉ nhận MP4 hoặc WebM.');
+  const id = opts.uploadId ?? newUploadId();
+  if (isMock) {
+    opts.onProgress?.(1, 1);
+    return { ...asset, url: asset.uri, key: `mock/lecture/${id}`, uploadId: id };
+  }
+  const file = await (await fetch(asset.uri)).blob(); // đọc video đã chọn trên máy
+  const base = `/lecturer/medias/lecture-uploads/${encodeURIComponent(id)}`;
+  let session = await api<RawLectureSession>('PUT', base, { body: { file_name: asset.name, content_type: type, file_size: file.size } });
+  if (session?.media?.url) return { ...toLectureMedia(session.media, asset), uploadId: id }; // đã hoàn tất từ trước
+  const partSize = Number(session?.part_size) || 16 * 1024 * 1024;
+  const total = Math.ceil(file.size / partSize);
+  const done = new Set((session?.uploaded_parts ?? []).map(Number));
+  opts.onProgress?.(done.size, total);
+  for (let n = 1; n <= total; n++) {
+    if (done.has(n)) continue;
+    if (opts.signal?.cancelled) {
+      await api<unknown>('DELETE', base).catch(() => undefined);
+      throw new Error('Đã huỷ tải video.');
+    }
+    const { upload_url } = await api<{ upload_url: string }>('POST', `${base}/parts/${n}`);
+    // PUT thẳng lên R2 bằng URL có chữ ký — không gửi token SQB (yêu cầu của Swagger).
+    const res = await fetch(upload_url, { method: 'PUT', body: file.slice((n - 1) * partSize, Math.min(n * partSize, file.size)) });
+    if (!res.ok) throw new Error(`Tải phần ${n}/${total} thất bại (HTTP ${res.status}). Thử lại sẽ tải tiếp từ phần này.`);
+    done.add(n);
+    opts.onProgress?.(done.size, total);
+  }
+  session = await api<RawLectureSession>('GET', base); // đối chiếu số phần backend đã thấy trên R2
+  const missing = Array.from({ length: total }, (_, i) => i + 1).filter((n) => !(session?.uploaded_parts ?? []).map(Number).includes(n));
+  if (missing.length && !session?.media?.url) throw new Error(`Máy chủ chưa nhận đủ ${missing.length} phần video. Hãy thử lại để tải tiếp.`);
+  const media = await api<Record<string, unknown>>('POST', `${base}/complete`);
+  return { ...toLectureMedia(media ?? {}, asset), uploadId: id };
+}
+
+/** DELETE /lecturer/medias/lecture-uploads/{id} — huỷ phiên tải (gọi lại nhiều lần vẫn an toàn). */
+export const cancelLectureUpload = (uploadId: string) =>
+  api<unknown>('DELETE', `/lecturer/medias/lecture-uploads/${encodeURIComponent(uploadId)}`, { mock: () => null }).then(() => undefined);
+
 export const socialApi = {
+  getCommentContext,
+  uploadLectureVideo,
+  cancelLectureUpload,
   getSubjects,
   getFeed,
   getNewFeedCount,
@@ -476,10 +537,8 @@ export const socialApi = {
   updatePost,
   deletePost,
   updateLecturerNote,
-  getComments,
   getCommentsPage,
   createComment,
-  updateComment,
   deleteComment,
   react,
   search,

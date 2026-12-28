@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react';
 import { useAuth } from '@/context/auth';
 import type { Role } from '@/types';
+import { isMock } from '@/api/http';
+import { Card } from '@/components/card';
 import { Empty } from '@/components/empty';
 import { Header } from '@/components/header';
 import { Screen } from '@/components/screen';
@@ -15,7 +17,7 @@ export function withRole<P extends object>(Comp: ComponentType<P>, roles: Role[]
     return (
       <Screen>
         <Header title="Không có quyền truy cập" />
-        <Empty icon="lock-closed-outline" text={`Chức năng này dành cho ${roles.map((r) => NAME[r]).join(', ')}. Hãy chuyển vai trò ở trang Cá nhân.`} />
+        <Card><Empty icon="lock-closed-outline" text={`Chức năng này dành cho ${roles.map((r) => NAME[r]).join(', ')}.${isMock ? ' Hãy chuyển vai trò ở trang Cá nhân.' : ''}`} /></Card>
       </Screen>
     );
   };

@@ -1,6 +1,6 @@
 /**
  * Service gọi API Authentication & User Management — khớp Swagger
- * https://snsqb.duckdns.org/api/v1/swagger-ui/index.html (/auth/*, /users/*, /devices/*).
+ * https://hieudv.id.vn/api/v1/swagger-ui/index.html (/auth/*, /users/*, /devices/*).
  * - Envelope `{ code, message, data }`, thành công khi code = "0000" (chấp nhận thêm "1000", "SUCCESS").
  * - Lỗi validate: HTTP 400, code "1002", data = [{ field, message }]. Chưa đăng nhập/token hỏng: HTTP 401, code "9998".
  * - Tự gắn access token. Frontend KHÔNG đoán hạn token: backend quyết định, khi trả 401 thì refresh rồi thử lại 1 lần (chỉ refresh 1 lần cho nhiều request cùng lúc).
@@ -9,7 +9,7 @@
  */
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { configureApiAuth, configureApiRefresh, getApiBaseUrl, isMock } from '@/api/http';
+import { configureApiAuth, configureApiRefresh, getApiBaseUrl, isMock, NETWORK_ERROR, readableMessage } from '@/api/http';
 import type { Role } from '@/types';
 import { mock } from './mock-db';
 import { storage } from './storage';
@@ -108,7 +108,7 @@ async function send<R>(method: string, path: string, body?: unknown, token?: str
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new AuthError('Không kết nối được máy chủ. Kiểm tra mạng và thử lại.', 0, 'NETWORK_ERROR');
+    throw new AuthError(NETWORK_ERROR, 0, 'NETWORK_ERROR');
   }
   const text = res.status === 204 ? '' : await res.text();
   let json: { code?: unknown; message?: string; data?: unknown } | null = null;
@@ -119,8 +119,8 @@ async function send<R>(method: string, path: string, body?: unknown, token?: str
       ? Object.fromEntries((json.data as { field?: string; message?: string }[])
         .filter((f) => f.field && FIELD[f.field]).map((f) => [FIELD[f.field!], f.message === 'MISSING_REQUIRED_PARAMETER' ? 'Trường này là bắt buộc' : (f.message ?? 'Không hợp lệ')]))
       : undefined;
-    const fallback = res.status === 401 ? 'Phiên đăng nhập không hợp lệ' : res.status === 403 ? 'Bạn không có quyền thực hiện thao tác này' : `Lỗi máy chủ (HTTP ${res.status})`;
-    throw new AuthError(json?.message || fallback, res.status, code, fields && Object.keys(fields).length ? fields : undefined);
+    const fallback = res.status === 401 ? 'Phiên đăng nhập không hợp lệ' : `Lỗi máy chủ (HTTP ${res.status})`;
+    throw new AuthError(readableMessage(json?.message, res.status, fallback), res.status, code, fields && Object.keys(fields).length ? fields : undefined);
   }
   return (json && 'data' in json ? json.data : json) as R;
 }
@@ -228,6 +228,10 @@ export function toUser(u: Raw): UserProfile {
     dateOfBirth: str(u.date_of_birth),
     bio: str(u.bio),
     createdAt: str(u.created_at),
+    frameUrl: str(u.frame_url),
+    hiddenChatPinConfigured: u.hidden_chat_pin_configured === undefined ? undefined : Boolean(u.hidden_chat_pin_configured),
+    points: typeof u.gamification_points === 'number' ? u.gamification_points : undefined,
+    badgesCount: typeof u.badges_count === 'number' ? u.badges_count : undefined,
   };
 }
 const toDevice = (d: Raw): Device => ({
@@ -333,12 +337,6 @@ export const updateProfilePhoto = (me: UserProfile, patch: { avatarUrl?: string;
     fullName: me.name, bio: me.bio, gender: me.gender, dateOfBirth: me.dateOfBirth,
     avatarUrl: patch.avatarUrl ?? me.avatarUrl, coverUrl: patch.coverUrl ?? me.coverUrl,
   });
-
-/** DELETE /users/me — sau đó xoá phiên. */
-export async function deleteMe() {
-  await authed('DELETE', '/users/me', undefined, (t) => mock.deleteMe(t));
-  await setSession(null);
-}
 
 // ───────── /devices ─────────
 /** GET /devices — data.devices[] */

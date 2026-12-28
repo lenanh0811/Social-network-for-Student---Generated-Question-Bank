@@ -9,8 +9,8 @@
 import { createServer } from 'node:http';
 import { createValidator } from './openapi-validate.mjs';
 
-export const TOKENS = { student: 'student-token', lecturer: 'lecturer-token' };
-const USERS = { [TOKENS.student]: { id: 1, name: 'Nguyễn Văn An', role: 'STUDENT' }, [TOKENS.lecturer]: { id: 2, name: 'TS. Trần Minh Quân', role: 'LECTURER' } };
+export const TOKENS = { student: 'student-token', lecturer: 'lecturer-token', other: 'other-student-token' };
+const USERS = { [TOKENS.student]: { id: 1, name: 'Nguyễn Văn An', role: 'STUDENT' }, [TOKENS.other]: { id: 3, name: 'Lê Thị Bình', role: 'STUDENT' }, [TOKENS.lecturer]: { id: 2, name: 'TS. Trần Minh Quân', role: 'LECTURER' } };
 const LETTERS = 'ABCDEFGH';
 const NOW = () => new Date().toISOString();
 
@@ -19,7 +19,7 @@ export function createExamBankMockServer(spec) {
   const requests = [];
   let s;
   const reset = () => {
-    s = { sessions: [], nextSession: 101, nextQuestion: 1001, nextExam: 501, answers: [], ratings: [], reports: [], exams: [], aiLogs: new Map() };
+    s = { sessions: [], nextSession: 101, nextQuestion: 1001, nextExam: 501, answers: [], ratings: [], reports: [], exams: [], aiLogs: new Map(), predictions: [], points: {} };
   };
   reset();
 
@@ -47,6 +47,13 @@ export function createExamBankMockServer(spec) {
     statistic: { easy_count: 0, medium_count: 0, hard_count: 0, unclassified_count: e.questions.length },
   });
   const fileDto = (count) => ({ download_url: 'https://files.example.test/export.pdf', file_size_mb: 0.5, questions_count: count, expires_at: NOW() });
+
+  const predict = (user, type, target, id, data) => {
+    if (s.predictions.some((p) => p.user === user.id && p.game_type === type && p.target_id === id)) return { error: 409, message: 'Bạn đã dự đoán rồi' };
+    const p = { prediction_id: s.predictions.length + 1, game_type: type, target_type: target, target_id: id, prediction_data: data, status: 'PENDING', created_at: NOW() };
+    s.predictions.push({ ...p, user: user.id });
+    return p;
+  };
 
   // ───────── xử lý từng API: khoá "METHOD /đường-dẫn-Swagger" ─────────
   const H = {
@@ -82,7 +89,12 @@ export function createExamBankMockServer(spec) {
       }
       return {};
     },
-    'DELETE /sessions/my-submissions/{sessionId}': ({ params }) => { s.sessions = s.sessions.filter((y) => y.id !== Number(params.sessionId)); return {}; },
+    'DELETE /sessions/my-submissions/{sessionId}': ({ params }) => {
+      const x = s.sessions.find((y) => y.id === Number(params.sessionId));
+      if (x && x.status !== 'PENDING') return { error: 400, message: 'Chỉ xoá được phiên đang chờ duyệt' };
+      s.sessions = s.sessions.filter((y) => y.id !== Number(params.sessionId));
+      return {};
+    },
     'GET /users/{userId}/sessions': ({ params, user }) => ({
       contents: s.sessions.filter((x) => Number(params.userId) === user.id || x.status === 'RESOLVED').map((x) => summary(x, true)), pagination: pageInfo,
     }),
@@ -134,7 +146,7 @@ export function createExamBankMockServer(spec) {
     'GET /questions/{questionId}/ratings': ({ params }) => ({
       items: s.ratings.filter((r) => r.q === Number(params.questionId)).map((r) => ({ user_id: r.user, reviewer_name: r.name, rating: r.rating, comment: r.comment, created_at: r.at })), pagination: pageInfo,
     }),
-    'PUT /questions/{questionId}/report': ({ params, body, user }) => { s.reports.push({ q: Number(params.questionId), user: user.id, description: body.description }); return {}; },
+    'PUT /questions/{questionId}/report': ({ params, body, user }) => { s.reports.push({ key: `R${s.reports.length + 1}`, q: Number(params.questionId), user: user.id, description: body.description, status: 'PENDING', at: NOW() }); return {}; },
 
     // ───────── giảng viên ─────────
     'GET /lecturer/sessions/reviewable': () => ({
@@ -152,17 +164,17 @@ export function createExamBankMockServer(spec) {
           question_id: q.id, content: q.content, image_urls: [], options: q.options, correct_answer: answerKey(q), explanation: q.explanation, status: q.status,
           ...(q.rejection_code ? { rejection_code: q.rejection_code, rejection_reason: q.rejection_reason } : {}),
         })),
-        duplicate_warnings: [{ question_index: 0, similar_question_id: 900, similarity_score: 0.91, tier: 'TRIGRAM', matched_snipet: 'câu hỏi tương tự trong ngân hàng' }],
+        duplicate_warnings: [{ question_index: 0, similar_question_id: 900, similarity_score: 0.91, tier: 'TRIGRAM', matched_snippet: 'câu hỏi tương tự trong ngân hàng' }],
       };
     },
     'POST /lecturer/sessions/approve': ({ body }) => {
+      if (body.question_ids.some((id) => sessionOf(id)?.status === 'RESOLVED')) return { error: 409, message: 'Phiên đã chốt' };
       body.question_ids.forEach((id) => { const q = findQuestion(id); if (q) q.status = 'APPROVED'; });
-      s.sessions.forEach((x) => { if (x.questions.every((q) => q.status !== 'PENDING')) x.status = 'RESOLVED'; });
       return { points_earned: 2.5 * body.question_ids.length };
     },
     'POST /lecturer/sessions/reject': ({ body }) => {
+      if (body.question_ids.some((id) => sessionOf(id)?.status === 'RESOLVED')) return { error: 409, message: 'Phiên đã chốt' };
       body.question_ids.forEach((id) => { const q = findQuestion(id); if (q) Object.assign(q, { status: 'REJECTED', rejection_code: body.rejection_code ?? 'UNSPECIFIED', rejection_reason: body.reason }); });
-      s.sessions.forEach((x) => { if (x.questions.every((q) => q.status !== 'PENDING')) x.status = 'RESOLVED'; });
       return {};
     },
     'POST /lecturer/sessions/{sessionId}/complete-review': ({ params }) => {
@@ -170,6 +182,7 @@ export function createExamBankMockServer(spec) {
       if (!x) return { error: 404, message: 'Không tìm thấy phiên' };
       x.questions.filter((q) => q.status === 'PENDING').forEach((q) => Object.assign(q, { status: 'REJECTED', rejection_code: 'AUTO_REJECTED_ON_COMPLETION' }));
       x.status = 'RESOLVED';
+      s.points[1] = (s.points[1] ?? 0) + x.questions.filter((q) => q.status === 'APPROVED').length;
       return {};
     },
     'PUT /lecturer/questions/{questionId}': ({ params, body }) => {
@@ -199,18 +212,50 @@ export function createExamBankMockServer(spec) {
       return { question_id: q.id, status: q.status, confidence_score: 0.92, hallucination: false };
     },
 
-    'POST /exams/generate': ({ body }) => {
-      const approved = s.sessions.flatMap((x) => x.questions).filter((q) => q.status === 'APPROVED').slice(0, body.question_count ?? 10);
+    'GET /lecturer/exams/question-bank/{subjectId}/summary': () => {
+      const n = s.sessions.flatMap((x) => x.questions).filter((q) => q.status === 'APPROVED').length;
+      return { subject_id: 10, total_questions: n, statistic: { easy_count: 0, medium_count: 0, hard_count: 0, unclassified_count: n }, topics: [] };
+    },
+
+    // ───────── minigame ─────────
+    'GET /games/leaderboard': ({ user }) => ({ entries: [], my_rank: { rank: 1, total_points: s.points[user.id] ?? 0, total_participants: 3 }, pagination: pageInfo }),
+    'GET /games/my-predictions': ({ user }) => ({ contents: s.predictions.filter((p) => p.user === user.id).map(({ user: _, ...p }) => p), pagination: pageInfo }),
+    'GET /games/prediction/active-session': () => ({
+      session_id: 7, week_number: 1, year: 2026, start_time: NOW(), end_time: NOW(),
+      questions: Array.from({ length: 7 }, (_, i) => ({ question_id: 900 + i, content: `Câu ${i}`, options: [{ key: 'A', text: 'Có' }, { key: 'B', text: 'Không' }], image_urls: [] })),
+    }),
+    'POST /games/prediction/approved-questions': ({ body, user }) => (user.id === 1 ? predict(user, 'GAME_2_APPROVED_QUESTIONS', 'SESSION', body.session_id, body) : { error: 403, message: 'Chỉ tác giả được dự đoán' }),
+    'POST /games/prediction/bank-size': ({ body, user }) => predict(user, 'GAME_4_SUBJECT_BANK_SIZE', 'SUBJECT', body.subject_id, body),
+    'POST /games/prediction/submit': ({ body, user }) => predict(user, 'GAME_6_LLM_IDENTIFICATION', 'GAME6_SESSION', body.minigame_session_id, body),
+    'GET /games/error-reports/{questionId}': ({ params, user }) => {
+      if (user.role !== 'LECTURER') return { error: 403, message: 'Bạn không có quyền' };
+      const q = findQuestion(params.questionId);
+      const list = s.reports.filter((r) => r.q === q.id);
+      return {
+        question_id: q.id, subject_name: subject.name, class_code: klass.class_code, content: q.content, image_urls: [], options: q.options, confirmed_error: list.some((r) => r.status === 'CONFIRMED'),
+        reports: list.map((r) => ({ report_key: r.key, description: r.description, created_at: r.at, status: r.status, staff_request: false })),
+      };
+    },
+    'POST /games/error-reports/{questionId}/review': ({ body, user }) => {
+      if (user.role !== 'LECTURER') return { error: 403, message: 'Bạn không có quyền' };
+      const r = s.reports.find((x) => x.key === body.report_key);
+      r.status = body.confirmed ? 'CONFIRMED' : 'REJECTED';
+      if (body.confirmed) s.points[1] -= 1;
+      return 'OK';
+    },
+
+    'POST /lecturer/exams/generate': ({ body }) => {
+      const approved = s.sessions.filter((x) => x.status === 'RESOLVED').flatMap((x) => x.questions).filter((q) => q.status === 'APPROVED').slice(0, body.question_count ?? 10);
       if (!approved.length) return { error: 400, message: 'Chưa có câu hỏi đã duyệt cho môn này' };
       const e = { id: s.nextExam++, title: body.title ?? 'Đề tự sinh', created_at: NOW(), questions: approved, body };
       s.exams.push(e);
       return examDto(e);
     },
-    'GET /exams/my-exams': () => ({
+    'GET /lecturer/exams/my-exams': () => ({
       items: s.exams.map((e) => { const d = examDto(e); return { exam_id: d.exam_id, title: d.title, subject_name: d.subject_name, question_count: d.question_count, created_at: d.created_at, statistic: d.statistic }; }), pagination: pageInfo,
     }),
-    'GET /exams/{examId}': ({ params }) => { const e = s.exams.find((x) => x.id === Number(params.examId)); return e ? examDto(e) : { error: 404, message: 'Không tìm thấy đề thi' }; },
-    'GET /exams/{examId}/export': ({ params }) => { const e = s.exams.find((x) => x.id === Number(params.examId)); return e ? fileDto(e.questions.length) : { error: 404, message: 'Không tìm thấy đề thi' }; },
+    'GET /lecturer/exams/{examId}': ({ params }) => { const e = s.exams.find((x) => x.id === Number(params.examId)); return e ? examDto(e) : { error: 404, message: 'Không tìm thấy đề thi' }; },
+    'GET /lecturer/exams/{examId}/export': ({ params }) => { const e = s.exams.find((x) => x.id === Number(params.examId)); return e ? fileDto(e.questions.length) : { error: 404, message: 'Không tìm thấy đề thi' }; },
     'GET /lecturer/questions/export': () => fileDto(s.sessions.flatMap((x) => x.questions).filter((q) => q.status === 'APPROVED').length),
   };
 

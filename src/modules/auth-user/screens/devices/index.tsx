@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { listDevices, logoutDevice, removeDevice } from '@/modules/auth-user/api/client';
 import type { Device } from '@/modules/auth-user/api/types';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -23,6 +24,8 @@ const ago = (iso?: string) => {
   return m < 1 ? 'vừa xong' : m < 60 ? `${m} phút trước` : m < 1440 ? `${Math.round(m / 60)} giờ trước` : `${Math.round(m / 1440)} ngày trước`;
 };
 const icon = (p: string) => (p === 'WEB' || p === 'DESKTOP' ? 'desktop-outline' : 'phone-portrait-outline');
+
+const PLATFORM: Record<string, string> = { DESKTOP: 'Máy tính', WEB: 'Trình duyệt', ANDROID: 'Android', IOS: 'iPhone / iPad' };
 
 /** GET /devices · POST /devices/{deviceId}/logout · DELETE /devices/{deviceId} */
 export default function DevicesScreen() {
@@ -55,21 +58,21 @@ export default function DevicesScreen() {
       {actionError ? <Notice>{actionError}</Notice> : null}
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
       {loading && !data ? <Loading /> : null}
-      {data && !data.length ? <Empty icon="phone-portrait-outline" text="Không có thiết bị nào." /> : null}
+      {data && !data.length ? <Card><Empty icon="phone-portrait-outline" text="Không có thiết bị nào." /></Card> : null}
       {[...(data ?? [])].sort((a, b) => Number(b.current) - Number(a.current) || Number(b.active) - Number(a.active)).map((d) => (
         <Card key={d.id}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: d.active ? colors.primarySoft : 'rgba(0,0,0,0.06)', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: d.active ? colors.primarySoft : colors.tint, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={icon(d.platform)} size={22} color={d.active ? colors.primary : colors.muted} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontWeight: '600', fontSize: 15, color: colors.text }}>{d.name}</Text>
-              <Muted>{[d.platform, d.osVersion].filter(Boolean).join(' · ')}</Muted>
+              <Text style={{ fontWeight: '600', fontSize: font.md, color: colors.text }}>{d.name}</Text>
+              <Muted>{[PLATFORM[d.platform] ?? d.platform, d.osVersion].filter(Boolean).join(' · ')}</Muted>
               <Muted>Hoạt động {ago(d.lastActiveAt)}</Muted>
             </View>
             {d.current
               ? <Badge label="Thiết bị này" fg={colors.success} bg={colors.successSoft} />
-              : !d.active ? <Badge label="Đã đăng xuất" fg={colors.muted} bg="rgba(0,0,0,0.06)" /> : null}
+              : !d.active ? <Badge label="Đã đăng xuất" fg={colors.muted} bg={colors.tint} /> : null}
           </View>
           {d.current ? null : (
             <Row style={{ justifyContent: 'flex-end' }}>

@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { hoverBg, hoverFill, smooth } from '@/components/interaction';
+import { Text } from '@/components/text';
 import { listGame1Classes, listMySubmissions, listSubjects, placeGame1, placeGame2, placeGame4 } from '@/modules/exam-bank/api/client';
 import { questionCountOf } from '@/modules/exam-bank/api/types';
 import { GameShell } from './game-shell';
 import { GAME_META } from './meta';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, radius } from '@/theme';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -33,7 +35,7 @@ function useSubmit() {
 const meta = (g: keyof typeof GAME_META) => GAME_META[g];
 
 /** Game 1 – chọn lớp học phần, đoán số sinh viên sẽ đề xuất câu hỏi vào ngày mai (chốt cược trước 22:00). API 28. */
-export function Mg1({ onClose }: { onClose?: () => void }) {
+export function Mg1({ onClose }: { onClose: () => void }) {
   const { data, loading, error, reload } = useLoad(listGame1Classes);
   const [cls, setCls] = useState<string>();
   const [v, setV] = useState('');
@@ -45,8 +47,8 @@ export function Mg1({ onClose }: { onClose?: () => void }) {
       {loading && !data ? <Loading /> : error ? <ErrorBox message={error} onRetry={reload} /> : !data?.length ? <Muted>Bạn chưa có lớp học phần nào để đặt cược.</Muted> : (
         <>
           {data.map((c) => (
-            <Pressable key={c.classId} disabled={c.alreadyPredicted} onPress={() => { setCls(c.classId); clear(); }} style={{ opacity: c.alreadyPredicted ? 0.6 : 1 }}>
-              <Row style={{ flexWrap: 'nowrap', padding: 10, borderRadius: 14, backgroundColor: cls === c.classId ? colors.primarySoft : 'rgba(255,255,255,0.5)', borderWidth: 1, borderColor: cls === c.classId ? colors.primary : 'rgba(255,255,255,0.9)' }}>
+            <Pressable key={c.classId} disabled={c.alreadyPredicted} onPress={() => { setCls(c.classId); clear(); }} style={(st) => [{ opacity: c.alreadyPredicted ? 0.6 : 1, borderRadius: radius.md }, smooth, cls === c.classId ? hoverFill(st, colors.primarySoft) : hoverBg(st, { base: colors.card })]}>
+              <Row style={{ flexWrap: 'nowrap', padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: cls === c.classId ? colors.primary : 'transparent' }}>
                 <Ionicons name={cls === c.classId ? 'radio-button-on' : 'radio-button-off'} size={22} color={cls === c.classId ? colors.primary : colors.muted} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontWeight: '600', color: colors.text }}>{c.subjectName} · {c.classCode}</Text>
@@ -58,7 +60,7 @@ export function Mg1({ onClose }: { onClose?: () => void }) {
           ))}
           <Field label="Số sinh viên dự đoán" value={v} onChangeText={(t) => { setV(digits(t)); clear(); }} keyboardType="number-pad" placeholder="VD: 12" />
           <MsgText m={msg} />
-          <Button title="Gửi dự đoán" icon="flash" disabled={!cls || !v} loading={busy} onPress={async () => { if (await run(() => placeGame1(cls!, +v), 'Đã ghi nhận dự đoán của bạn!')) { setV(''); reload(); } }} />
+          <Button full title="Gửi dự đoán" icon="flash" disabled={!cls || !v} loading={busy} onPress={async () => { if (await run(() => placeGame1(cls!, +v), 'Đã ghi nhận dự đoán của bạn!')) { setV(''); reload(); } }} />
         </>
       )}
     </GameShell>
@@ -66,7 +68,7 @@ export function Mg1({ onClose }: { onClose?: () => void }) {
 }
 
 /** Game 2 – chọn phiên của mình, đoán số câu do AI / do người viết sẽ được duyệt. API 29. */
-export function Mg2({ onClose }: { onClose?: () => void }) {
+export function Mg2({ onClose }: { onClose: () => void }) {
   const { data, loading, error, reload } = useLoad(() => listMySubmissions());
   const [sid, setSid] = useState<string>();
   const [llm, setLlm] = useState('');
@@ -83,11 +85,11 @@ export function Mg2({ onClose }: { onClose?: () => void }) {
           {s ? (
             <>
               <Row style={{ flexWrap: 'nowrap' }}>
-                <View style={{ flex: 1 }}><Field label="🤖 Câu do AI được duyệt" value={llm} onChangeText={(t) => { setLlm(digits(t)); clear(); }} keyboardType="number-pad" placeholder="0" /></View>
-                <View style={{ flex: 1 }}><Field label="✍️ Câu tự làm được duyệt" value={human} onChangeText={(t) => { setHuman(digits(t)); clear(); }} keyboardType="number-pad" placeholder="0" /></View>
+                <View style={{ flex: 1 }}><Field label="Câu do AI được duyệt" value={llm} onChangeText={(t) => { setLlm(digits(t)); clear(); }} keyboardType="number-pad" placeholder="0" /></View>
+                <View style={{ flex: 1 }}><Field label="Câu tự làm được duyệt" value={human} onChangeText={(t) => { setHuman(digits(t)); clear(); }} keyboardType="number-pad" placeholder="0" /></View>
               </Row>
               <MsgText m={msg} />
-              <Button title="Gửi dự đoán" icon="flash" disabled={!llm || !human} loading={busy} onPress={() => run(() => placeGame2(s.id, +llm, +human), 'Đã ghi nhận dự đoán của bạn!')} />
+              <Button full title="Gửi dự đoán" icon="flash" disabled={!llm || !human} loading={busy} onPress={() => run(() => placeGame2(s.id, +llm, +human), 'Đã ghi nhận dự đoán của bạn!')} />
             </>
           ) : null}
         </>
@@ -97,7 +99,7 @@ export function Mg2({ onClose }: { onClose?: () => void }) {
 }
 
 /** Game 4 – chọn môn học, đoán tổng quy mô ngân hàng câu hỏi cuối kỳ (top 3 chính xác nhất). API 30. */
-export function Mg4({ onClose }: { onClose?: () => void }) {
+export function Mg4({ onClose }: { onClose: () => void }) {
   const { data, loading, error, reload } = useLoad(listSubjects);
   const [sub, setSub] = useState<string>();
   const [v, setV] = useState('');
@@ -111,7 +113,7 @@ export function Mg4({ onClose }: { onClose?: () => void }) {
           <Row>{data?.map((x) => <Chip key={x.id} label={`${x.name} (${x.code})`} active={sub === x.id} onPress={() => { setSub(x.id); clear(); }} />)}</Row>
           <Field label="Số câu trong ngân hàng" value={v} onChangeText={(t) => { setV(digits(t)); clear(); }} keyboardType="number-pad" placeholder="VD: 500" />
           <MsgText m={msg} />
-          <Button title="Gửi dự đoán" icon="flash" disabled={!sub || !v} loading={busy} onPress={async () => { if (await run(() => placeGame4(sub!, +v), 'Đã ghi nhận dự đoán của bạn!')) setV(''); }} />
+          <Button full title="Gửi dự đoán" icon="flash" disabled={!sub || !v} loading={busy} onPress={async () => { if (await run(() => placeGame4(sub!, +v), 'Đã ghi nhận dự đoán của bạn!')) setV(''); }} />
         </>
       )}
     </GameShell>

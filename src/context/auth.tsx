@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import * as authApi from '@/modules/auth-user/api/client';
 import type { UserProfile } from '@/modules/auth-user/api/types';
+import { clearFeedCache } from '@/modules/social-score/utils/feed-cache';
 import type { Role } from '@/types';
 
 export type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
@@ -60,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [setUser]);
 
   // Refresh token bị từ chối ở bất kỳ request nào => quay về màn đăng nhập.
-  useEffect(() => authApi.onSessionChange((s) => { if (!s) setUser(null); }), [setUser]);
+  useEffect(() => authApi.onSessionChange((s) => { if (!s) { clearFeedCache(); setUser(null); } }), [setUser]);
 
   const value = useMemo<AuthValue>(() => ({
     status,

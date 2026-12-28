@@ -5,7 +5,7 @@
  *
  * KHÔNG cần tài khoản thật (kể cả giảng viên): test chạy chính client.ts và adapters.ts qua một backend giả
  * (tests/exam-bank-mock-server.mjs). Backend giả đối chiếu MỌI yêu cầu và phản hồi với Swagger thật
- * (https://snsqb.duckdns.org/api/v1/docs/openapi.json), nên gọi sai đường dẫn / thiếu trường / sai kiểu sẽ báo lỗi ngay.
+ * (https://hieudv.id.vn/api/v1/docs/openapi.json), nên gọi sai đường dẫn / thiếu trường / sai kiểu sẽ báo lỗi ngay.
  * Cần mạng để tải Swagger; không có mạng thì các test được bỏ qua.
  */
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { register } from 'node:module';
 import test, { after, before } from 'node:test';
 import { createExamBankMockServer, TOKENS } from './exam-bank-mock-server.mjs';
 
-const SWAGGER = process.env.SWAGGER_URL ?? 'https://snsqb.duckdns.org/api/v1/docs/openapi.json';
+const SWAGGER = process.env.SWAGGER_URL ?? 'https://hieudv.id.vn/api/v1/docs/openapi.json';
 let spec;
 try {
   const res = await fetch(SWAGGER);
@@ -113,7 +113,9 @@ test('Giảng viên: xem phiên chờ duyệt, cảnh báo trùng, từ chối, 
   const pts = await client.approveQuestions(['1001']);
   assert.equal(pts, 2.5);
   assert.deepEqual(last().body, { question_ids: [1001] });
-  assert.equal((await client.listReviewableSessions()).length, 0, 'duyệt hết các câu thì phiên tự hoàn tất');
+  assert.equal((await client.listReviewableSessions()).length, 1, 'duyệt hết các câu nhưng chưa chốt thì phiên vẫn còn');
+  await client.completeReview('101');
+  assert.equal((await client.listReviewableSessions()).length, 0, 'chốt rồi thì phiên không còn trong hàng chờ');
 });
 
 test('Giảng viên: chat với AI chỉnh câu hỏi (tinh chỉnh, cảnh báo ảo giác, từ chối, áp dụng)', { skip }, async () => {

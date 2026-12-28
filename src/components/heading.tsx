@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { colors } from '@/theme';
+import { StyleSheet } from 'react-native';
+import { Text } from '@/components/text';
+import { colors, font } from '@/theme';
 
 export function H1({ children }: { children: ReactNode }) {
   return <Text style={styles.h1}>{children}</Text>;
@@ -10,6 +11,6 @@ export function H2({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 26, fontWeight: "700", color: colors.text, letterSpacing: -0.5 },
-  h2: { fontSize: 16, fontWeight: '600', color: colors.text },
+  h1: { fontSize: font.xxl, fontWeight: "700", color: colors.text },
+  h2: { fontSize: font.lg, fontWeight: '600', color: colors.text },
 });

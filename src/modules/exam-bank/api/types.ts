@@ -16,6 +16,8 @@ export interface QuestionDraft {
   /** Mức tự tin của tác giả, 0–4 (backend: confidence). */
   confidence: number;
   content: string;
+  /** URL ảnh minh hoạ đề bài. */
+  imageUrls?: string[];
   options: string[];
   correctIndex: number;
   explanation?: string;
@@ -35,6 +37,12 @@ export interface Question extends QuestionDraft {
   answerCount: number;
   rejectionCode?: string;
   rejectionReason?: string;
+  /** Khoá thật của từng đáp án do backend cấp (A, B, C…), cùng thứ tự với `options`. Không có thì dùng A, B, C… theo vị trí. */
+  optionKeys?: string[];
+  /** Lần trả lời đã lưu của người dùng hiện tại (câu luyện tập đã làm). selectedIndex = -1 nếu backend không cho biết đã chọn gì. */
+  myAnswer?: { selectedIndex: number; correct: boolean };
+  /** Nội dung báo lỗi người dùng hiện tại đã gửi cho câu này (có nghĩa là đã báo lỗi). */
+  myReport?: string;
 }
 /** "Session" = phiên gửi câu hỏi (không phải phiên đăng nhập). */
 export interface Session {
@@ -125,6 +133,8 @@ export interface ExamParams {
   difficulty?: DifficultyMix;
   shuffleOptions?: boolean;
   includeAnswerKey?: boolean;
+  /** Trọng số theo ID chủ đề (đang dùng, cùng môn). Bỏ trống = không phân bổ theo chủ đề. */
+  topicWeights?: Record<string, number>;
 }
 export interface Exam {
   id: string; title: string; subject: string; createdAt: string;
@@ -138,4 +148,8 @@ export type ExportFormat = 'pdf' | 'excel';
 export interface ExportFile { downloadUrl: string; sizeMb?: number; questionsCount?: number; expiresAt?: string }
 
 /** Một lượt chat giữa giảng viên và AI khi chỉnh câu hỏi. */
-export interface ChatMessage { id: string; from: 'lecturer' | 'ai'; text: string; suggestion?: AiSuggestion; applied?: boolean; discarded?: boolean }
+export interface ChatMessage {
+  id: string; from: 'lecturer' | 'ai'; text: string; suggestion?: AiSuggestion; applied?: boolean; discarded?: boolean;
+  /** Bản xem trước khi AI còn đang kiểm định (luồng SSE), chưa được áp dụng. */
+  preview?: boolean;
+}

@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/text';
 import { hoverBg, smooth } from '@/components/interaction';
+import { WIDE_BREAKPOINT } from '@/components/sections';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { saved_searches, search_results } from '@/modules/social-score/api/types';
 import { Avatar } from '@/modules/social-score/components/avatar';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 /** Swagger: POST /search/saved nhận từ khoá 2–200 ký tự. */
 const canRecord = (q: string) => q.trim().length >= 2 && q.trim().length <= 200;
@@ -81,7 +83,7 @@ export function SearchBox() {
         <TextInput
           ref={input} value={q} onChangeText={setQ} onFocus={focus} onBlur={blur} onSubmitEditing={() => submit()} returnKeyType="search"
           onKeyPress={(e) => { if ((e.nativeEvent as { key?: string }).key === 'Escape') setOpen(false); }}
-          placeholder="Tìm kiếm trên QuizHub" placeholderTextColor={colors.muted} accessibilityLabel="Tìm kiếm trên QuizHub"
+          placeholder={width < WIDE_BREAKPOINT ? 'Tìm kiếm' : 'Tìm kiếm trên QuizHub'} placeholderTextColor={colors.muted} accessibilityLabel="Tìm kiếm trên QuizHub"
           style={[s.input, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
         />
         {q ? <Ionicons name="close-circle" size={18} color={colors.muted} onPress={() => { setQ(''); setLive(null); }} accessibilityLabel="Xoá từ khoá" /> : null}
@@ -111,7 +113,7 @@ export function SearchBox() {
                 </Row>
               ))}
               <Row onPress={() => submit()}>
-                <View style={[s.iconCircle, { backgroundColor: colors.primary }]}><Ionicons name="search" size={18} color="#fff" /></View>
+                <View style={[s.iconCircle, { backgroundColor: colors.primary }]}><Ionicons name="search" size={18} color={colors.onPrimary} /></View>
                 <Text style={[s.title, { flex: 1, color: colors.primary }]} numberOfLines={1}>Tìm kiếm “{term}”</Text>
               </Row>
             </>
@@ -123,7 +125,7 @@ export function SearchBox() {
               {saved?.recent.slice(0, 8).map((r) => (
                 <Row key={r.id} onPress={() => submit(r.query)}>
                   <View style={s.iconCircle}><Ionicons name="time-outline" size={18} color={colors.muted} /></View>
-                  <Text style={[s.title, { flex: 1, fontWeight: '500' }]} numberOfLines={1}>{r.query}</Text>
+                  <Text style={[s.title, { flex: 1, fontWeight: '400' }]} numberOfLines={1}>{r.query}</Text>
                   <Pressable onPress={() => remove(r.id)} accessibilityRole="button" accessibilityLabel={`Xoá "${r.query}" khỏi lịch sử`} hitSlop={6}
                     style={(st) => [s.remove, smooth, hoverBg(st)]}>
                     <Ionicons name="close" size={18} color={colors.muted} />
@@ -135,7 +137,7 @@ export function SearchBox() {
                   <Text style={[s.heading, { marginTop: 8 }]}>Thịnh hành</Text>
                   <View style={s.chips}>
                     {saved.trending.map((t) => (
-                      <Pressable key={t} onPress={() => submit(t)} accessibilityRole="button" style={(st) => [s.chip, smooth, hoverBg(st, { base: colors.bg })]}>
+                      <Pressable key={t} onPress={() => submit(t)} accessibilityRole="button" style={(st) => [s.chip, smooth, hoverBg(st, { onBg: true, base: colors.bg })]}>
                         <Ionicons name="trending-up" size={14} color={colors.primary} />
                         <Text style={s.chipText} numberOfLines={1}>{t}</Text>
                       </Pressable>
@@ -160,20 +162,20 @@ function Row({ onPress, children }: { onPress: () => void; children: React.React
 }
 
 const s = StyleSheet.create({
-  field: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.bg },
-  input: { flex: 1, fontSize: 14, color: colors.text, padding: 0, minWidth: 0 },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.bg },
+  input: { flex: 1, fontSize: font.md, color: colors.text, padding: 0, minWidth: 0 },
   panel: {
-    position: 'absolute', top: 46, left: -52, backgroundColor: '#fff', borderRadius: 12, padding: 8, zIndex: 50,
-    shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
+    position: 'absolute', top: 46, left: -52, backgroundColor: colors.card, borderRadius: radius.lg, padding: 8, zIndex: 50,
+    shadowColor: colors.shadow, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
   },
-  heading: { fontSize: 17, fontWeight: '700', color: colors.text, paddingHorizontal: 8, paddingVertical: 6 },
-  empty: { color: colors.muted, fontSize: 14, paddingHorizontal: 8, paddingBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 999 },
-  title: { fontSize: 15, fontWeight: '600', color: colors.text },
-  sub: { fontSize: 12, color: colors.muted },
+  heading: { fontSize: font.lg, fontWeight: '700', color: colors.text, paddingHorizontal: 8, paddingVertical: 6 },
+  empty: { color: colors.muted, fontSize: font.md, paddingHorizontal: 8, paddingBottom: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: radius.md },
+  title: { fontSize: font.md, fontWeight: '600', color: colors.text },
+  sub: { fontSize: font.xs, color: colors.muted },
   iconCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' },
   remove: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 8, paddingBottom: 6 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, maxWidth: '100%' },
-  chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, maxWidth: '100%' },
+  chipText: { fontSize: font.md, fontWeight: '600', color: colors.text },
 });

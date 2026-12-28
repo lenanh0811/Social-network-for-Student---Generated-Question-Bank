@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { deleteMe, updateMe } from '@/modules/auth-user/api/client';
+import { updateMe } from '@/modules/auth-user/api/client';
 import { AuthError, type Gender } from '@/modules/auth-user/api/types';
 import { checkDate, checkName, collect } from '@/modules/auth-user/api/validate';
 import { Avatar, InfoRow, Notice } from '@/modules/auth-user/components/auth-ui';
@@ -13,10 +13,10 @@ import { Field } from '@/components/field';
 import { H2 } from '@/components/heading';
 import { Header } from '@/components/header';
 import { Muted } from '@/components/muted';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 import { Segmented } from '@/components/segmented';
 
-/** PUT /users/me (full_name, bio, gender, date_of_birth) + DELETE /users/me */
+/** PUT /users/me (full_name, bio, gender, date_of_birth) */
 export default function EditProfileScreen() {
   const { user, role, setUser } = useAuth();
   const [f, setF] = useState({ fullName: user.name, bio: user.bio ?? '', dateOfBirth: user.dateOfBirth ?? '' });
@@ -51,10 +51,10 @@ export default function EditProfileScreen() {
   };
 
   return (
-    <Screen footer={<Button title="Lưu thay đổi" icon="checkmark" onPress={save} loading={saving} />}>
+    <Screen footer={<FooterAction><Button full title="Lưu thay đổi" icon="checkmark" onPress={save} loading={saving} /></FooterAction>}>
       <Header title="Chỉnh sửa hồ sơ" />
       <Card style={{ alignItems: 'center' }}>
-        <Avatar name={f.fullName || user.name} size={80} />
+        <Avatar name={f.fullName || user.name} uri={user.avatarUrl} size={80} />
         <Muted>{user.email}</Muted>
       </Card>
       {formError ? <Notice>{formError}</Notice> : null}
@@ -75,42 +75,6 @@ export default function EditProfileScreen() {
         {role === 'student' ? <InfoRow icon="school-outline" label="Chuyên ngành" value={user.major} /> : null}
         {role === 'student' ? <InfoRow icon="people-outline" label="Lớp" value={user.className} /> : null}
       </Card>
-      <DeleteAccount />
-      <View style={{ height: 40 }} />
     </Screen>
-  );
-}
-
-/** Vùng nguy hiểm: DELETE /users/me (Swagger không yêu cầu mật khẩu => xác nhận 2 bước). */
-function DeleteAccount() {
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const confirm = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      await deleteMe(); // xoá phiên => guard đưa về /login
-    } catch (e) {
-      setError((e as Error).message);
-      setLoading(false);
-    }
-  };
-
-  return (
-    <Card style={{ borderColor: colors.dangerSoft }}>
-      <H2>Xoá tài khoản</H2>
-      <Muted>Hồ sơ của bạn sẽ bị vô hiệu hoá và xoá khỏi hệ thống. Hành động này không thể hoàn tác.</Muted>
-      {error ? <Notice>{error}</Notice> : null}
-      {open ? (
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><Button title="Huỷ" variant="outline" onPress={() => setOpen(false)} /></View>
-          <View style={{ flex: 1 }}><Button title="Xác nhận xoá" variant="danger" icon="trash-outline" onPress={confirm} loading={loading} /></View>
-        </View>
-      ) : (
-        <Button title="Xoá tài khoản" variant="outline" icon="trash-outline" onPress={() => setOpen(true)} />
-      )}
-    </Card>
   );
 }

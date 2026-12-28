@@ -129,6 +129,14 @@ const toWsUserInfo = (event: Record<string, unknown>): WsUserInfo => {
   };
 };
 
+/** Người gửi đã thu hồi tin nhắn với mọi người. */
+export type WsMessageRevokedEvent = { eventType: "message-revoked"; conversationId: number; messageId: number };
+export const isWsMessageRevokedEvent = (value: unknown): value is WsMessageRevokedEvent => {
+  if (!value || typeof value !== "object") return false;
+  const event = value as Partial<WsMessageRevokedEvent>;
+  return event.eventType === "message-revoked" && typeof event.messageId === "number" && typeof event.conversationId === "number";
+};
+
 export const isWsMessageReadEvent = (
   value: unknown,
 ): value is WsMessageReadEvent => {

@@ -29,10 +29,15 @@ type ChatState = {
   applyTyping: (event: WsTypingBroadcast) => void;
   markRead: (conversationId: Id) => void;
   incrementUnread: (conversationId: Id) => void;
+  /** Tin mới vừa đến, để hiện khung báo ở góc màn hình. */
+  incoming: ChatMessage | null;
+  setIncoming: (incoming: ChatMessage | null) => void;
 };
 
 export const useChatStore = create<ChatState>((set) => ({
-  clearChat: () => set({ conversations: [], messages: {}, deleted: {}, typing: {}, connection: "disconnected" }),
+  clearChat: () => set({ conversations: [], messages: {}, deleted: {}, typing: {}, incoming: null, connection: "disconnected" }),
+  incoming: null,
+  setIncoming: (incoming) => set({ incoming }),
   conversations: [],
   messages: {},
   typing: {},

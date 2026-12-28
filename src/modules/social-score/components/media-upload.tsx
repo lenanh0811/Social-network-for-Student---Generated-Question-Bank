@@ -1,11 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { hoverBg, hoverFill, smooth } from '@/components/interaction';
+import { Text } from '@/components/text';
 import * as ImagePicker from 'expo-image-picker';
-import { notify } from '@/modules/social-score/utils/dialog';
-import { colors } from '@/theme';
+import { notify } from '@/components/feedback';
+import { colors, font, radius } from '@/theme';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { media_asset } from '@/modules/social-score/api/types';
+import { useAuth } from '@/context/auth';
 
 export function MediaUpload({
   value,
@@ -18,6 +21,9 @@ export function MediaUpload({
   renderTrigger?: (open: () => void, uploading: boolean, previews: ReactNode) => ReactNode;
 }) {
   const [uploading, setUploading] = useState(false);
+  const { role } = useAuth();
+  /** Tiến độ tải video bài giảng theo phần (giảng viên). */
+  const [progress, setProgress] = useState('');
 
   const chooseMedia = async () => {
     try {
@@ -59,7 +65,12 @@ export function MediaUpload({
           mediaType: selected.type === 'video' ? 'video' : 'image',
           size: selected.fileSize,
         };
-        const uploaded = await socialApi.uploadMedia(asset);
+        // Giảng viên đăng video MP4/WebM: tải theo phần (lecture-uploads), video lớn không bị giới hạn như upload thường.
+        const lecture = asset.mediaType === 'video' && role !== 'student' && ['video/mp4', 'video/webm'].includes(mimeType.toLowerCase());
+        const uploaded = lecture
+          ? await socialApi.uploadLectureVideo(asset, { onProgress: (done, total) => setProgress(`Đang tải video: ${done}/${total} phần`) })
+          : await socialApi.uploadMedia(asset);
+        setProgress('');
         completed = [...completed, uploaded];
         onChange(completed);
       }
@@ -67,6 +78,7 @@ export function MediaUpload({
       notify('Tải media thất bại', error instanceof Error ? error.message : 'Vui lòng thử lại.');
     } finally {
       setUploading(false);
+      setProgress('');
     }
   };
 
@@ -76,18 +88,18 @@ export function MediaUpload({
         {value.map((asset, index) => (
           <View key={asset.url ?? asset.uri} style={styles.preview}>
             {asset.mediaType === 'image' ? <Image source={{ uri: asset.url ?? asset.uri }} style={styles.previewImage} /> : <View style={[styles.previewImage, styles.videoPreview]}><Ionicons name="videocam" size={28} color={colors.muted} /></View>}
-            <Pressable accessibilityRole="button" accessibilityLabel="Gỡ media" onPress={() => onChange(value.filter((_, i) => i !== index))} style={styles.remove}><Ionicons name="close" size={18} color="#fff" /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Gỡ media" onPress={() => onChange(value.filter((_, i) => i !== index))} style={(st) => [styles.remove, smooth, hoverFill(st, colors.text)]}><Ionicons name="close" size={18} color={colors.onPrimary} /></Pressable>
           </View>
         ))}
       </View>
     ) : null;
-    return <>{renderTrigger(chooseMedia, uploading, previews)}</>;
+    return <>{renderTrigger(chooseMedia, uploading, <>{previews}{progress ? <Text style={{ color: colors.primary, fontWeight: '600' }}>{progress}</Text> : null}</>)}</>;
   }
 
   return (
     <View style={styles.container}>
       {renderTrigger ? null : (
-        <Pressable accessibilityRole="button" disabled={uploading} onPress={chooseMedia} style={styles.chooseButton}>
+        <Pressable accessibilityRole="button" disabled={uploading} onPress={chooseMedia} style={(st) => [styles.chooseButton, smooth, hoverBg(st, { base: colors.card })]}>
           <Ionicons name="image-outline" size={22} color={colors.primary} />
           <Text style={styles.chooseLabel}>{uploading ? 'Đang tải lên…' : 'Ảnh / video'}</Text>
         </Pressable>
@@ -106,9 +118,9 @@ export function MediaUpload({
               accessibilityRole="button"
               accessibilityLabel="Gỡ media"
               onPress={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}
-              style={styles.remove}
+              style={(st) => [styles.remove, smooth, hoverFill(st, colors.text)]}
             >
-              <Ionicons name="close" size={18} color="#fff" />
+              <Ionicons name="close" size={18} color={colors.onPrimary} />
             </Pressable>
           </View>
         ))}
@@ -124,18 +136,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radius.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     backgroundColor: colors.card,
   },
-  chooseLabel: { color: colors.text, fontSize: 14, fontWeight: '600' },
+  chooseLabel: { color: colors.text, fontSize: font.md, fontWeight: '600' },
   previews: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   preview: { width: '48%', position: 'relative' },
-  previewImage: { width: '100%', height: 145, borderRadius: 10, backgroundColor: colors.bg },
+  previewImage: { width: '100%', height: 145, borderRadius: radius.md, backgroundColor: colors.bg },
   videoPreview: { alignItems: 'center', justifyContent: 'center' },
   videoText: { color: colors.text, fontWeight: '600' },
   remove: { position: 'absolute', top: 8, right: 8, height: 30, width: 30, borderRadius: 15, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' },
-  removeText: { color: '#fff', fontSize: 23, lineHeight: 26 },
+  removeText: { color: colors.onPrimary, fontSize: 23, lineHeight: 26 },
 });

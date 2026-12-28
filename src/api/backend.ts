@@ -1,4 +1,4 @@
-import { call, getApiBaseUrl, refreshAccessToken } from './http';
+import { call, getApiBaseUrl, readableMessage, refreshAccessToken } from './http';
 
 /** Lỗi từ backend: `message` là thông báo tiếng Việt của server. */
 export class ApiError extends Error {
@@ -29,12 +29,12 @@ export async function api<T>(method: string, path: string, opts: { body?: unknow
       let json: { code?: unknown; message?: string; data?: T } | undefined;
       try { json = text ? JSON.parse(text) : undefined; } catch { /* không phải JSON */ }
       if (!res.ok) {
-        const fallback = res.status === 401 ? 'Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.' : res.status === 403 ? 'Bạn không có quyền thực hiện thao tác này.' : `Lỗi máy chủ (HTTP ${res.status})`;
-        throw new ApiError(json?.message || fallback, res.status, json?.code === undefined ? undefined : String(json.code));
+        const fallback = res.status === 401 ? 'Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.' : `Lỗi máy chủ (HTTP ${res.status})`;
+        throw new ApiError(readableMessage(json?.message, res.status, fallback), res.status, json?.code === undefined ? undefined : String(json.code));
       }
       const code = json?.code === undefined ? undefined : String(json.code);
       if (code !== undefined && !SUCCESS_CODES.has(code)) {
-        throw new ApiError(json?.message || 'Yêu cầu không thành công.', res.status, code);
+        throw new ApiError(readableMessage(json?.message, res.status, 'Yêu cầu không thành công.'), res.status, code);
       }
       return (json && 'data' in json ? json.data : undefined) as T;
     },

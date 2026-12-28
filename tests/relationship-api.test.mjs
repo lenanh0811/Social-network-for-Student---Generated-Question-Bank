@@ -1,6 +1,6 @@
 /**
  * Test script — API Quan hệ & Báo cáo vi phạm, theo Swagger
- * https://snsqb.duckdns.org/api/v1/swagger-ui/index.html (07 Friendships, 08 Follows, 09 Blocks, 26 Reports)
+ * https://hieudv.id.vn/api/v1/swagger-ui/index.html (07 Friendships, 08 Follows, 09 Blocks, 26 Reports)
  *
  * Chạy:  npm run test:relationship
  * - Có REL_API_URL (hoặc AUTH_API_URL / EXPO_PUBLIC_API_URL / .env) => test backend thật.
@@ -83,9 +83,9 @@ function expectShape(obj, keys, what) {
   assert.equal(miss.length, 0, `${what} thiếu trường: ${miss.join(', ')} — nhận ${JSON.stringify(obj)?.slice(0, 200)}`);
 }
 
-async function signIn(acc) {
+async function signIn(acc, name) {
   const r = await req('POST', '/auth/login', {
-    body: { email: acc.email, password: acc.password, device_id: `rel-test-${acc.email}`, platform: 'WEB', device_name: 'node-test-relationship' },
+    body: { email: acc.email, password: acc.password, device_id: `test-live-rel-${name}`, platform: 'WEB', device_name: 'node-test-relationship' },
   });
   expectOk(r);
   const token = r.data.access_token;
@@ -142,8 +142,8 @@ before(async () => {
     mockServer = createRelationshipMockServer();
     API = await mockServer.listen();
   }
-  if (env.a.email && env.a.password) S.a = await signIn(env.a).catch((e) => { console.error('Đăng nhập A lỗi:', e.message); return null; });
-  if (S.a && env.b.email && env.b.password) S.b = await signIn(env.b).catch((e) => { console.error('Đăng nhập B lỗi:', e.message); return null; });
+  if (env.a.email && env.a.password) S.a = await signIn(env.a, 'a').catch((e) => { console.error('Đăng nhập A lỗi:', e.message); return null; });
+  if (S.a && env.b.email && env.b.password) S.b = await signIn(env.b, 'b').catch((e) => { console.error('Đăng nhập B lỗi:', e.message); return null; });
   if (S.b && S.b.role !== S.a.role) {
     console.error('Tài khoản B khác vai trò với A — bỏ qua các case 2 người.');
     S.b = null;
@@ -358,6 +358,7 @@ after(async () => {
     if (i.aBlocksB) await req('POST', `/blocks/${B}`, as('a'));
     if (i.bBlocksA) await req('POST', `/blocks/${A}`, as('b'));
   }
+  if (!USE_MOCK) for (const who of ['a', 'b']) if (S[who]) await req('POST', '/auth/logout', as(who));
   await mockServer?.close();
 
   const pass = results.filter((r) => r.result === 'PASS').length;

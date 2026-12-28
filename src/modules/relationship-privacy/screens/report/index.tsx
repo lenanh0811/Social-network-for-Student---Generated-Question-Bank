@@ -1,18 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { hoverBg, smooth } from '@/components/interaction';
+import { Text } from '@/components/text';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
-import { report } from '@/modules/relationship-privacy/api/client';
+import { report, uploadReportEvidence } from '@/modules/relationship-privacy/api/client';
 import type { ReportResult, ReportTarget, ViolationType } from '@/modules/relationship-privacy/api/types';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Empty } from '@/components/empty';
 import { Field } from '@/components/field';
 import { H1 } from '@/components/heading';
 import { Header } from '@/components/header';
 import { Muted } from '@/components/muted';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 
 const TYPES: { value: ViolationType; label: string; hint: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { value: 'HARASSMENT', label: 'Quấy rối, bắt nạt', hint: 'Lăng mạ, đe doạ, làm phiền hoặc nhắm vào ai đó liên tục.', icon: 'hand-left-outline' },
@@ -33,6 +37,21 @@ export default function ReportScreen() {
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ReportResult>();
+  // Ảnh bằng chứng: tải lên ngay khi chọn (POST /report/evidence), giữ lại key để gửi kèm báo cáo.
+  const [evidence, setEvidence] = useState<{ key: string; uri: string }>();
+  const [uploading, setUploading] = useState(false);
+  const pickEvidence = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) { setFormError('Cần quyền truy cập thư viện ảnh để đính kèm bằng chứng.'); return; }
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
+    if (r.canceled || !r.assets[0]) return;
+    const a = r.assets[0];
+    setUploading(true); setFormError('');
+    try {
+      const { key } = await uploadReportEvidence({ uri: a.uri, name: a.fileName ?? 'evidence.jpg', mimeType: a.mimeType ?? 'image/jpeg', size: a.fileSize });
+      setEvidence({ key, uri: a.uri });
+    } catch (e) { setFormError((e as Error).message); } finally { setUploading(false); }
+  };
 
   const submit = async () => {
     const e = {
@@ -47,7 +66,7 @@ export default function ReportScreen() {
     }
     setBusy(true);
     try {
-      setResult(await report({ targetType, targetId: params.targetId, violationType: type, description }));
+      setResult(await report({ targetType, targetId: params.targetId, violationType: type, description, evidenceKeys: evidence ? [evidence.key] : undefined }));
     } catch (err) {
       setFormError((err as Error).message);
     } finally {
@@ -66,14 +85,24 @@ export default function ReportScreen() {
             Báo cáo #{result.id} {result.status === 'PENDING' ? 'đang chờ quản trị viên xem xét' : 'đã được xử lý'}.
             {'\n'}Danh tính của bạn được giữ kín với người bị báo cáo.
           </Muted>
+          <Button title="Xong" onPress={() => router.back()} />
         </Card>
-        <Button title="Xong" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
+
+  // Backend chỉ nhận báo cáo về một người, bài viết hay bình luận cụ thể.
+  if (!params.targetId) {
+    return (
+      <Screen>
+        <Header title="Báo cáo vi phạm" />
+        <Card><Empty icon="flag-outline" text="Để báo cáo, hãy bấm nút “…” trên bài viết hoặc trang cá nhân của người đó." /></Card>
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen footer={<FooterAction><Button full title="Gửi báo cáo" icon="flag" variant="danger" loading={busy} disabled={uploading} onPress={submit} /></FooterAction>}>
       <Header title="Báo cáo vi phạm" />
       <Muted>
         Bạn đang báo cáo {TARGET[targetType]}{params.name ? <Text style={{ fontWeight: '600', color: colors.text }}> {params.name}</Text> : null}.
@@ -88,7 +117,7 @@ export default function ReportScreen() {
             <Pressable
               key={t.value}
               onPress={() => { setType(t.value); setErrors((p) => ({ ...p, type: undefined })); }}
-              style={({ pressed }) => [s.option, i < TYPES.length - 1 && s.divider, pressed && { opacity: 0.6 }]}
+              style={(st) => [s.option, i < TYPES.length - 1 && s.divider, smooth, hoverBg(st)]}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
             >
@@ -102,7 +131,7 @@ export default function ReportScreen() {
           );
         })}
       </Card>
-      {errors.type ? <Text style={{ color: colors.danger, fontSize: 12 }}>{errors.type}</Text> : null}
+      {errors.type ? <Text style={{ color: colors.danger, fontSize: font.xs }}>{errors.type}</Text> : null}
 
       <Card>
         <Field
@@ -112,15 +141,26 @@ export default function ReportScreen() {
         />
       </Card>
 
-      <Button title="Gửi báo cáo" icon="flag" variant="danger" loading={busy} onPress={submit} />
-      <View style={{ height: 32 }} />
+      <Card>
+        <Text style={s.label}>Ảnh bằng chứng (không bắt buộc)</Text>
+        <Text style={s.hint}>Tối đa 1 ảnh PNG, JPEG, GIF hoặc WebP, dưới 5 MB. Ảnh chỉ quản trị viên xem được.</Text>
+        {evidence ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Image source={{ uri: evidence.uri }} style={{ width: 96, height: 96, borderRadius: radius.lg, backgroundColor: colors.secondary }} />
+            <Button small variant="outline" icon="trash-outline" title="Bỏ ảnh" onPress={() => setEvidence(undefined)} />
+          </View>
+        ) : (
+          <Button variant="outline" icon="image-outline" title={uploading ? 'Đang tải ảnh…' : 'Chọn ảnh'} loading={uploading} onPress={pickEvidence} />
+        )}
+      </Card>
+
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 8, marginHorizontal: -8 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  label: { fontSize: 15, fontWeight: '600', color: colors.text },
-  hint: { fontSize: 12, color: colors.muted },
+  label: { fontSize: font.md, fontWeight: '600', color: colors.text },
+  hint: { fontSize: font.xs, color: colors.muted },
 });

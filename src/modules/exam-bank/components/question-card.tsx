@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import type { Question } from '@/modules/exam-bank/api/types';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
+import { ImageGrid } from '@/components/image-grid';
 import { Card } from '@/components/card';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
@@ -25,11 +27,12 @@ export function QuestionCard({ q, index, showStatus, showAnswer, showSource }: {
         <Row>
           {q.difficulty ? <DifficultyBadge d={q.difficulty} /> : null}
           {q.topic ? <Muted>{q.topic}</Muted> : null}
-          {showSource && q.source ? <Muted>· {q.source === 'ai' ? '🤖 AI tạo' : '✍️ Tự làm'}</Muted> : null}
+          {showSource && q.source ? <Muted>{q.source === 'ai' ? 'AI tạo' : 'Tự làm'}</Muted> : null}
         </Row>
         {showStatus ? <StatusBadge status={q.status} /> : null}
       </Row>
-      <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{index !== undefined ? `Câu ${index + 1}. ` : ''}{q.content}</Text>
+      <Text style={{ fontSize: font.md, fontWeight: '600', color: colors.text }}>{index !== undefined ? `Câu ${index + 1}. ` : ''}{q.content}</Text>
+      <ImageGrid urls={q.imageUrls ?? []} height={280} />
       {showAnswer ? (
         <View style={{ gap: 4 }}>
           {q.options.map((o, i) => (
@@ -40,7 +43,7 @@ export function QuestionCard({ q, index, showStatus, showAnswer, showSource }: {
           ))}
         </View>
       ) : null}
-      {q.status === 'rejected' && q.rejectionReason ? <Text style={{ color: colors.danger, fontSize: 13 }}>Lý do từ chối: {REJECTION[q.rejectionCode ?? ''] ? `${REJECTION[q.rejectionCode!]} — ` : ''}{q.rejectionReason}</Text> : null}
+      {q.status === 'rejected' && q.rejectionReason ? <Text style={{ color: colors.danger, fontSize: font.sm }}>Lý do từ chối: {REJECTION[q.rejectionCode ?? ''] ? `${REJECTION[q.rejectionCode!]} — ` : ''}{q.rejectionReason}</Text> : null}
       <Row style={{ justifyContent: 'space-between' }}>
         <Row style={{ gap: 6 }}><Stars value={q.avgRating} size={14} /><Muted>({q.ratingCount})</Muted></Row>
         <Muted>{q.answerCount} lượt trả lời</Muted>

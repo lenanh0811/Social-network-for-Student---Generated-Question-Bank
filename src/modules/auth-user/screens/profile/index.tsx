@@ -1,20 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
+import { hoverFade, smooth } from '@/components/interaction';
+import { Text } from '@/components/text';
 import { useState } from 'react';
-import { socialApi } from '@/modules/social-score/api/social-api';
-import { PostCard } from '@/modules/social-score/components/post-card';
+import { UserPostList } from '@/modules/social-score/components/user-post-list';
 import { ComposerCard } from '@/modules/social-score/components/composer-card';
 import { listFriends } from '@/modules/relationship-privacy/api/client';
-import { ActivityIndicator } from 'react-native';
 import { countApprovedQuestions, getCheckIn, getLeaderboard, listReviewableSessions } from '@/modules/exam-bank/api/client';
 import { isMock } from '@/modules/auth-user/api/client';
 import { PROFILE_W, ProfileHero } from '@/modules/auth-user/components/profile-hero';
 import { useProfilePhoto } from '@/modules/auth-user/components/use-profile-photo';
+import { BadgesCard } from '@/modules/auth-user/components/badges-card';
+import { DeletionNotice } from '@/modules/auth-user/components/deletion-notice';
 import { ActionRow, InfoRow, Notice } from '@/modules/auth-user/components/auth-ui';
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
 import { MENU_ITEMS } from '@/constants';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -22,7 +24,6 @@ import { fmtDate } from '@/utils/format-date';
 import { go } from '@/utils/navigation';
 import { H2 } from '@/components/heading';
 import { Muted } from '@/components/muted';
-import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { Segmented } from '@/components/segmented';
 
@@ -59,6 +60,9 @@ export default function ProfileScreen() {
       {role === 'lecturer' ? <LecturerStats /> : role === 'student' ? <StudentStats /> : null}
       <Shortcuts />
       <Card style={{ paddingVertical: 4 }}>
+        <ActionRow icon="storefront-outline" label="Cửa hàng vật phẩm" onPress={() => go('/account/shop')} />
+        <ActionRow icon="medal-outline" label="Huy hiệu" onPress={() => go('/account/badges')} />
+        <ActionRow icon="notifications-outline" label="Cài đặt thông báo" onPress={() => go('/account/notifications')} />
         <ActionRow icon="key-outline" label="Đổi mật khẩu" onPress={() => go('/account/password')} />
         <ActionRow icon="ban-outline" label="Người dùng đã chặn" onPress={() => go('/account/blocked')} />
         <ActionRow icon="phone-portrait-outline" label="Thiết bị đăng nhập" onPress={() => go('/account/devices')} />
@@ -77,6 +81,7 @@ export default function ProfileScreen() {
   return (
     <Screen wide onRefresh={onRefresh} refreshing={refreshing} hero={<Hero tab={tab} setTab={setTab} />}>
       <View style={{ width: '100%', maxWidth: PROFILE_W - 32, alignSelf: 'center', gap: 12 }}>
+        <DeletionNotice />
         {user.verified ? null : (
           <Notice tone="info" action={<Button small variant="outline" title="Xác thực ngay" onPress={() => go('/account/verify-email')} />}>
             Email của bạn chưa được xác thực. Hãy xác thực để dùng đầy đủ tính năng.
@@ -89,10 +94,10 @@ export default function ProfileScreen() {
         ) : null}
         {wide && tab === 'posts' ? (
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-            <View style={{ flex: 4, minWidth: 0, gap: 12 }}>{about}</View>
+            <View style={{ flex: 4, minWidth: 0, gap: 12 }}>{about}<BadgesCard /></View>
             <View style={{ flex: 6, gap: 12, minWidth: 0 }}><MyPosts /></View>
           </View>
-        ) : tab === 'posts' ? <MyPosts /> : tab === 'about' ? about : more}
+        ) : tab === 'posts' ? <MyPosts /> : tab === 'about' ? <>{about}<BadgesCard /></> : more}
       </View>
     </Screen>
   );
@@ -102,22 +107,7 @@ function MyPosts() {
   return (
     <>
       <ComposerCard onCreate={() => go('/create')} />
-      <PostList />
-    </>
-  );
-}
-
-function PostList() {
-  const [posts, setPosts] = useState<import('@/modules/social-score/api/types').post[]>([]);
-  const { loading, error } = useLoad(async () => { const p = await socialApi.getMyPosts(); setPosts(p.posts); return p; });
-  return (
-    <>
-      {loading ? <ActivityIndicator color={colors.primary} style={{ margin: 20 }} /> : null}
-      {error ? <Card><Muted>{error}</Muted></Card> : null}
-      {!loading && !error && posts.length === 0 ? <Card style={{ alignItems: 'center', paddingVertical: 28 }}><Muted>Bạn chưa có bài viết nào.</Muted></Card> : null}
-      {posts.map((p) => (
-        <PostCard key={p.id} post={p} onOpen={() => go(`/posts/${p.id}`)} onUpdate={(u) => setPosts((c) => c.map((x) => (x.id === u.id ? u : x)))} onDeleted={(id) => setPosts((c) => c.filter((x) => x.id !== id))} />
-      ))}
+      <UserPostList />
     </>
   );
 }
@@ -129,13 +119,13 @@ function Hero({ tab, setTab }: { tab: 'posts' | 'about' | 'more'; setTab: (t: 'p
   const photo = useProfilePhoto();
   return (
     <ProfileHero
-      name={user.name} avatarUrl={user.avatarUrl} coverUrl={user.coverUrl}
+      name={user.name} avatarUrl={user.avatarUrl} coverUrl={user.coverUrl} frameUrl={user.frameUrl}
       subtitle={[role === 'student' ? 'Sinh viên' : role === 'lecturer' ? 'Giảng viên' : 'Quản trị viên', user.faculty, role === 'student' ? user.major : undefined].filter(Boolean).join(' · ')}
       bio={user.bio}
       badge={user.verified ? null : <Badge label="Chưa xác thực" fg={colors.warning} bg={colors.warningSoft} />}
-      meta={friends.data ? <Text style={{ fontSize: 15, fontWeight: '600', color: colors.muted }}>{friends.data.total} bạn bè</Text> : null}
+      meta={friends.data ? <Text style={{ fontSize: font.md, fontWeight: '600', color: colors.muted }}>{friends.data.total} bạn bè</Text> : null}
       action={(
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
           <Button icon="add" title="Tạo bài viết" onPress={() => go('/create')} />
           <Button icon="pencil" variant="outline" title="Chỉnh sửa trang cá nhân" onPress={() => go('/account/edit')} />
         </View>
@@ -151,9 +141,9 @@ function StatGrid({ items }: { items: { label: string; value?: number | string; 
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {items.map((it) => (
-        <Pressable key={it.label} disabled={!it.onPress} onPress={it.onPress} style={({ pressed }) => ({ flexGrow: 1, flexBasis: 130, opacity: pressed ? 0.8 : 1 })}>
+        <Pressable key={it.label} disabled={!it.onPress} onPress={it.onPress} style={(st) => [{ flexGrow: 1, flexBasis: 130 }, smooth, it.onPress ? hoverFade(st) : null]}>
           <Card style={{ gap: 2 }}>
-            <Text style={{ fontSize: 26, fontWeight: '700', color: colors.primary }}>{it.value ?? '–'}</Text>
+            <Text style={{ fontSize: font.xxl, fontWeight: '700', color: colors.primary }}>{it.value ?? '–'}</Text>
             <Muted>{it.label}</Muted>
           </Card>
         </Pressable>

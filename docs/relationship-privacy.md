@@ -5,7 +5,7 @@ Nội dung: kết bạn, theo dõi, chặn, báo cáo vi phạm.
 **Người phụ trách:** _(điền tên)_
 
 ## API của module
-Nguồn: Swagger https://snsqb.duckdns.org/api/v1/swagger-ui/index.html (nhóm 07 Friendships, 08 Follows, 09 Blocks, 26 Reports).
+Nguồn: Swagger https://hieudv.id.vn/api/v1/swagger-ui/index.html (nhóm 07 Friendships, 08 Follows, 09 Blocks, 26 Reports).
 
 | STT | METHOD | Endpoint | Body / dữ liệu chính | Hàm trong `api/client.ts` | Màn hình |
 |---|---|---|---|---|---|

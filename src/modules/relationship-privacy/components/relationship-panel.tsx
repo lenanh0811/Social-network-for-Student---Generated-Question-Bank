@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import {
   acceptFriendRequest, block, cancelFriendRequest, declineFriendRequest, follow, getRelationship, sendFriendRequest, unblock, unfollow, unfriend,
@@ -8,31 +9,33 @@ import {
 import type { Relationship } from '@/modules/relationship-privacy/api/types';
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
-import { colors, glass, hoverOf } from '@/theme';
+import { colors, font, glass, hoverOf, radius } from '@/theme';
 import type { Role } from '@/types';
 import { Button } from '@/components/button';
+import { confirmAction } from '@/components/feedback';
 import { Card } from '@/components/card';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import { go } from '@/utils/navigation';
 import { Muted } from '@/components/muted';
-import { Row } from '@/components/row';
 
-type Confirm = 'unfriend' | 'block' | null;
 
 /**
  * Trạng thái + thao tác kết bạn / theo dõi / chặn với một người (dùng trên trang cá nhân của người đó).
  * Kết bạn chỉ có với người cùng vai trò (luật của server).
  * Trả về các phần để trang tự đặt đúng chỗ kiểu Facebook: `meta` dưới tên, `actions` cạnh tên, `notices` dưới đầu trang.
  */
-export function useRelationship({ userId, name, role }: { userId: string; name: string; role: Role }) {
+export function useRelationship({ userId, name, role, onUnblocked }: {
+  userId: string; name: string; role: Role;
+  /** Để trang tải lại những phần đã ẩn vì chặn. */
+  onUnblocked?: () => void;
+}) {
   const { user } = useAuth();
-  const { data: rel, error, reload, setData } = useLoad(() => getRelationship(userId), [userId]);
+  const { data: rel, error, loading, reload, setData } = useLoad(() => getRelationship(userId), [userId]);
   const [busy, setBusy] = useState<string>();
-  const [confirm, setConfirm] = useState<Confirm>(null);
   const [menu, setMenu] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string }>();
 
-  if (userId === user.id) return { meta: null, actions: null, notices: null };
+  if (userId === user.id) return { meta: null, actions: null, notices: null, blocked: false, loading: false };
   const sameRole = role === user.role;
   const patch = (p: Partial<Relationship> | ((r: Relationship) => Partial<Relationship>)) =>
     setData((r) => (r ? { ...r, ...(typeof p === 'function' ? p(r) : p) } : r));
@@ -43,7 +46,6 @@ export function useRelationship({ userId, name, role }: { userId: string; name: 
     setMessage(undefined);
     try {
       await fn();
-      setConfirm(null);
       if (ok) setMessage({ tone: 'success', text: ok });
     } catch (e) {
       setMessage({ tone: 'danger', text: (e as Error).message });
@@ -86,8 +88,16 @@ export function useRelationship({ userId, name, role }: { userId: string; name: 
     unblock: () => run('block', async () => {
       await unblock(userId);
       patch({ blocked: false });
+      onUnblocked?.();
     }, `Đã bỏ chặn ${name}.`),
   };
+
+  const askUnfriend = () => confirmAction(`Huỷ kết bạn với ${name}?`, 'Hai người sẽ không còn là bạn bè. Việc theo dõi vẫn giữ nguyên.', 'Huỷ kết bạn', () => void a.unfriend(), 'Thôi');
+  const askBlock = () => confirmAction(
+    `Chặn ${name}?`,
+    'Hệ thống sẽ huỷ kết bạn và theo dõi giữa hai người. Người này không thể tìm thấy hay tương tác với bạn. Bạn có thể bỏ chặn sau.',
+    'Chặn', () => void a.block(),
+  );
 
   const meta = rel ? (
     <Text style={s.meta}>
@@ -110,7 +120,7 @@ export function useRelationship({ userId, name, role }: { userId: string; name: 
           <Button title="Xoá lời mời" variant="outline" loading={busy === 'decline'} onPress={a.decline} />
         </>
       ) : (
-        <Button title="Bạn bè" icon="people" variant="outline" onPress={() => setConfirm('unfriend')} />
+        <Button title="Bạn bè" icon="people" variant="outline" onPress={askUnfriend} />
       )}
       <Button
         title={rel.following ? 'Đang theo dõi' : rel.followedBy ? 'Theo dõi lại' : 'Theo dõi'}
@@ -128,7 +138,7 @@ export function useRelationship({ userId, name, role }: { userId: string; name: 
         </Pressable>
         {menu ? (
           <View style={s.menu}>
-            <MenuItem icon="ban-outline" label={`Chặn ${name}`} onPress={() => { setMenu(false); setConfirm('block'); }} />
+            <MenuItem icon="ban-outline" label={`Chặn ${name}`} onPress={() => { setMenu(false); askBlock(); }} />
             <MenuItem
               icon="flag-outline" label="Báo cáo trang cá nhân"
               onPress={() => { setMenu(false); go(`/report?targetType=USER&targetId=${encodeURIComponent(userId)}&name=${encodeURIComponent(name)}`); }}
@@ -146,52 +156,36 @@ export function useRelationship({ userId, name, role }: { userId: string; name: 
       {rel?.blocked ? (
         <Card>
           <Text style={s.title}>Bạn đã chặn {name}</Text>
-          <Muted>Hai người không thể kết bạn hay theo dõi nhau cho tới khi bạn bỏ chặn.</Muted>
-        </Card>
-      ) : confirm ? (
-        <Card>
-          <Text style={s.title}>{confirm === 'block' ? `Chặn ${name}?` : `Huỷ kết bạn với ${name}?`}</Text>
-          <Muted>
-            {confirm === 'block'
-              ? 'Hệ thống sẽ huỷ kết bạn và theo dõi giữa hai người. Người này không thể tìm thấy hay tương tác với bạn. Bạn có thể bỏ chặn sau.'
-              : 'Hai người sẽ không còn là bạn bè. Việc theo dõi vẫn giữ nguyên.'}
-          </Muted>
-          <Row>
-            <Button
-              title={confirm === 'block' ? 'Chặn' : 'Huỷ kết bạn'} variant="danger" small
-              loading={busy === 'block' || busy === 'friend'} onPress={confirm === 'block' ? a.block : a.unfriend}
-            />
-            <Button title="Thôi" variant="outline" small onPress={() => setConfirm(null)} />
-          </Row>
+          <Muted>Hai người không xem được trang cá nhân, không nhắn tin và không kết bạn được với nhau cho tới khi bạn bỏ chặn.</Muted>
         </Card>
       ) : rel?.friend === 'incoming' ? (
         <Notice tone="info">{name} đã gửi cho bạn lời mời kết bạn.</Notice>
       ) : rel && !sameRole ? (
-        <Muted style={{ fontSize: 13, paddingHorizontal: 4 }}>Chỉ kết bạn được với người cùng vai trò (sinh viên – sinh viên, giảng viên – giảng viên). Bạn vẫn có thể theo dõi.</Muted>
+        <Muted style={{ fontSize: font.sm, paddingHorizontal: 4 }}>Chỉ kết bạn được với người cùng vai trò (sinh viên – sinh viên, giảng viên – giảng viên). Bạn vẫn có thể theo dõi.</Muted>
       ) : null}
     </>
   );
 
-  return { meta, actions, notices };
+  return { meta, actions, notices, blocked: !!rel?.blocked, loading };
 }
 
 function MenuItem({ icon, label, onPress }: { icon: 'ban-outline' | 'flag-outline'; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="menuitem" style={(st) => [s.menuItem, smooth, hoverBg(st)]}>
       <Ionicons name={icon} size={20} color={colors.text} />
-      <Text style={{ fontSize: 15, fontWeight: '500', color: colors.text }} numberOfLines={1}>{label}</Text>
+      <Text style={{ fontSize: font.md, fontWeight: '500', color: colors.text }} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
-  meta: { fontSize: 15, fontWeight: '600', color: colors.muted },
+  meta: { fontSize: font.md, fontWeight: '600', color: colors.muted },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   more: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   menu: {
-    position: 'absolute', top: 46, right: 0, zIndex: 40, width: 260, backgroundColor: '#fff', borderRadius: 8, padding: 8,
+    position: 'absolute', top: 46, right: 0, zIndex: 40, width: 260, backgroundColor: colors.card, borderRadius: radius.md, padding: 8,
     ...glass.shadow, shadowOpacity: 0.2, shadowRadius: 12, elevation: 8,
   },
-  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 999 },
-  title: { fontSize: 16, fontWeight: '600', color: colors.text },
+  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: radius.md },
+  title: { fontSize: font.md, fontWeight: '600', color: colors.text },
 });

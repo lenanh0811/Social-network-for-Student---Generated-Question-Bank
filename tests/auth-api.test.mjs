@@ -1,14 +1,15 @@
 /**
  * Test script — API Authentication & User Management, theo Swagger
- * https://snsqb.duckdns.org/api/v1/swagger-ui/index.html  (/auth/*, /users/*, /devices/*)
+ * https://hieudv.id.vn/api/v1/swagger-ui/index.html  (/auth/*, /users/*, /devices/*)
  *
  * Chạy:  npm run test:auth
- * - Có AUTH_API_URL (hoặc EXPO_PUBLIC_API_URL / .env), vd https://snsqb.duckdns.org => test backend thật.
+ * - Có AUTH_API_URL (hoặc EXPO_PUBLIC_API_URL / .env), vd https://hieudv.id.vn => test backend thật.
  * - Không có => tự bật tests/auth-mock-server.mjs (mô phỏng đúng hợp đồng Swagger).
  *
  * Biến môi trường cho backend thật:
  *   AUTH_TEST_EMAIL / AUTH_TEST_PASSWORD  tài khoản đã kích hoạt (nhà trường cấp) cho các case cần đăng nhập
  *   AUTH_EXPIRED_TOKEN                    một access token đã hết hạn (case TC16)
+ *   AUTH_ALLOW_PASSWORD_CHANGE=1          cho phép đổi rồi trả lại mật khẩu của tài khoản thật (case TC28)
  * Các API /auth/admin/* (đăng ký, xác thực OTP) là API admin, Swagger ghi "không được gọi" => chỉ test trên mock.
  * Với tài khoản thật, các case đổi mật khẩu / sửa hồ sơ đều trả lại giá trị cũ sau khi test.
  *
@@ -43,7 +44,7 @@ const env = {
 /** Trạng thái dùng chung giữa các case (chạy tuần tự theo thứ tự khai báo). */
 const S = {
   fresh: { email: `auth.test.${randomUUID().slice(0, 8)}@example.com`, password: 'Test1234a', verified: false },
-  deviceId: `test-device-${randomUUID().slice(0, 8)}`,
+  deviceId: 'test-live-auth',
   otherDeviceId: `test-device-b-${randomUUID().slice(0, 8)}`,
   otherRefresh: null,
   main: null, // { email, password, fresh }
@@ -90,8 +91,9 @@ function expectFail(r, statuses, codes) {
   if (codes) assert.ok(codes.includes(r.code), `Mong đợi code ${codes.join('/')}, nhận ${r.code}`);
   return show(r);
 }
+// DESKTOP giống app: với WEB, server trả refresh token qua cookie HttpOnly chứ không có trong JSON.
 const login = (email, password, deviceId = S.deviceId) => req('POST', '/auth/login', {
-  body: { email, password, device_id: deviceId, platform: 'WEB', device_name: 'node-test', os_version: process.platform, app_version: '1.0.0' },
+  body: { email, password, device_id: deviceId, platform: 'DESKTOP', device_name: 'node-test', os_version: process.platform, app_version: '1.0.0' },
 });
 const tokensOf = (r) => ({ access: r.data?.access_token, refresh: r.data?.refresh_token });
 
@@ -237,14 +239,14 @@ tc('TC21', 'Xem hồ sơ userId không tồn tại', 'GET /users/{userId}', '404
 tc('TC22', 'Cập nhật hồ sơ hợp lệ', 'PUT /users/me', '200, GET /users/me trả dữ liệu mới', async () => {
   const before = (await req('GET', '/users/me', { token: S.access })).data;
   const bio = `bio-${randomUUID().slice(0, 6)}`;
-  const out = expectOk(await req('PUT', '/users/me', { token: S.access, body: { full_name: 'Auth Tester', bio, gender: 'MALE', date_of_birth: '2004-08-05' } }));
+  // Tài khoản thật: chỉ đổi phần giới thiệu, giữ nguyên các thông tin khác rồi trả lại như cũ.
+  const old = { full_name: before.full_name, bio: before.bio ?? '', gender: before.gender ?? undefined, date_of_birth: before.date_of_birth ?? undefined };
+  const next = S.main.fresh ? { full_name: 'Auth Tester', bio, gender: 'MALE', date_of_birth: '2004-08-05' } : { ...old, bio };
+  const out = expectOk(await req('PUT', '/users/me', { token: S.access, body: next }));
   const me = await req('GET', '/users/me', { token: S.access });
-  assert.equal(me.data.full_name, 'Auth Tester');
+  if (!S.main.fresh) expectOk(await req('PUT', '/users/me', { token: S.access, body: old }));
+  assert.equal(me.data.full_name, next.full_name);
   assert.equal(me.data.bio, bio);
-  if (!S.main.fresh) {
-    // Tài khoản thật: trả lại hồ sơ cũ.
-    await req('PUT', '/users/me', { token: S.access, body: { full_name: before.full_name, bio: before.bio ?? '', gender: before.gender ?? undefined, date_of_birth: before.date_of_birth ?? undefined } });
-  }
   return `${out}; dữ liệu đã lưu`;
 }, needLogin);
 tc('TC23', 'Cập nhật hồ sơ với họ tên rỗng', 'PUT /users/me', '400', async () =>
@@ -274,7 +276,8 @@ tc('TC28', 'Đổi mật khẩu thành công', 'POST /auth/change-password', '20
     S.main.password = old;
   }
   return `${out}; mk cũ bị từ chối, mk mới OK`;
-}, needLogin);
+}, () => needLogin() ?? (!S.main.fresh && process.env.AUTH_ALLOW_PASSWORD_CHANGE !== '1'
+  ? 'Không đổi mật khẩu tài khoản thật (đặt AUTH_ALLOW_PASSWORD_CHANGE=1 để bật)' : undefined));
 
 // ═════════ 7. Thiết bị ═════════
 tc('TC29', 'Danh sách thiết bị có thiết bị hiện tại', 'GET /devices', '200, data.devices có is_current_device', async () => {

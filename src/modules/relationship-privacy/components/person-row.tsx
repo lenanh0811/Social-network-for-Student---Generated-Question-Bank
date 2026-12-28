@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Avatar } from '@/components/avatar';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import type { Person } from '@/modules/relationship-privacy/api/types';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { go } from '@/utils/navigation';
 import { timeAgo } from '@/utils/time-ago';
 
@@ -47,8 +48,8 @@ export const describe = (p: Person, verb?: string) =>
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4, flexWrap: 'wrap' },
   divider: {},
-  main: { flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 999 },
-  name: { fontSize: 17, fontWeight: '600', color: colors.text },
-  sub: { fontSize: 13, color: colors.muted },
+  main: { flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: radius.md },
+  name: { fontSize: font.lg, fontWeight: '600', color: colors.text },
+  sub: { fontSize: font.sm, color: colors.muted },
   actions: { flexDirection: 'row', gap: 8, marginLeft: 'auto' },
 });

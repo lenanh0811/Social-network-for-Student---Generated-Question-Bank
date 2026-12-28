@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '@/components/text';
 import { exportExam, getExam } from '@/modules/exam-bank/api/client';
 import type { ExportFormat } from '@/modules/exam-bank/api/types';
 import { QuestionCard } from '@/modules/exam-bank/components/question-card';
@@ -14,7 +14,7 @@ import { Header } from '@/components/header';
 import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 import { useLoad } from '@/hooks/use-load';
 import { openDownload } from '@/utils/share';
 import { colors } from '@/theme';
@@ -36,7 +36,7 @@ export default function ExamDetail() {
     } catch (x) { setMsg({ ok: false, t: (x as Error).message }); } finally { setBusy(false); }
   };
 
-  if (loading && !e) return <><Header title="Đề thi" /><Loading /></>;
+  if (loading && !e) return <Screen><Header title="Đề thi" /><Loading /></Screen>;
   if (!e) return <Screen><Header title="Đề thi" /><ErrorBox message={error ?? 'Lỗi'} onRetry={reload} /></Screen>;
   return (
     <Screen footer={<>
@@ -45,7 +45,7 @@ export default function ExamDetail() {
         <Chip label="Kèm bảng đáp án" active={withKey} onPress={() => setWithKey(!withKey)} />
       </Row>
       {msg ? <Text style={{ color: msg.ok ? colors.success : colors.danger }}>{msg.t}</Text> : null}
-      <Button title="Xuất đề thi" icon="download" loading={busy} onPress={doExport} />
+      <FooterAction><Button full title="Xuất đề thi" icon="download" loading={busy} onPress={doExport} /></FooterAction>
     </>}>
       <Header title="Đề thi" />
       <Card>

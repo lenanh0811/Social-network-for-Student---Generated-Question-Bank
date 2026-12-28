@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import {
   acceptFriendRequest, cancelFriendRequest, declineFriendRequest, follow, listFollowers, listFollowing, listFriends,
@@ -11,7 +12,7 @@ import { describe } from '@/modules/relationship-privacy/components/person-row';
 import { FriendsNav, NAV, type FriendsView } from '@/modules/relationship-privacy/screens/friends/friends-nav';
 import { CardGrid, PersonCard } from '@/modules/relationship-privacy/screens/friends/person-card';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Empty } from '@/components/empty';
@@ -19,7 +20,8 @@ import { ErrorBox } from '@/components/error-box';
 import { type Interaction } from '@/components/interaction';
 import { Loading } from '@/components/loading';
 import { TabBar } from '@/components/tab-bar';
-import { useTopBarHeight, WIDE_BREAKPOINT } from '@/components/top-bar';
+import { WIDE_BREAKPOINT } from '@/components/sections';
+import { useTopBarHeight } from '@/components/top-bar';
 
 type Key = 'received' | 'sent' | 'friends' | 'followers' | 'following';
 type Data = Record<Key, PersonList>;
@@ -77,35 +79,35 @@ export default function FriendsScreen() {
   const received = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={describe(p, 'gửi')}>
       <Button
-        title="Xác nhận" block loading={busy === `accept:${p.id}`}
+        title="Xác nhận" loading={busy === `accept:${p.id}`}
         onPress={() => act(`accept:${p.id}`, () => acceptFriendRequest(p.id), (d) => add('friends', { ...p, friend: true })(drop('received', p.id)(d)), `Bạn và ${p.name} đã là bạn bè.`)}
       />
-      <Button title="Xoá" variant="outline" block loading={busy === `decline:${p.id}`} onPress={() => act(`decline:${p.id}`, () => declineFriendRequest(p.id), drop('received', p.id))} />
+      <Button title="Xoá" variant="outline" loading={busy === `decline:${p.id}`} onPress={() => act(`decline:${p.id}`, () => declineFriendRequest(p.id), drop('received', p.id))} />
     </PersonCard>
   );
   const sent = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={['Đang chờ phản hồi', describe(p, 'gửi')].filter(Boolean).join(' · ')}>
       <Button
-        title="Huỷ lời mời" variant="outline" block loading={busy === `cancel:${p.id}`}
+        title="Huỷ lời mời" variant="outline" loading={busy === `cancel:${p.id}`}
         onPress={() => act(`cancel:${p.id}`, () => cancelFriendRequest(p.id), drop('sent', p.id), 'Đã huỷ lời mời kết bạn.')}
       />
     </PersonCard>
   );
   const friend = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={describe(p, 'kết bạn')}>
-      <Button title="Xem trang cá nhân" variant="outline" block onPress={() => router.push(`/users/${p.id}` as never)} />
+      <Button title="Trang cá nhân" variant="outline" onPress={() => router.push(`/users/${p.id}` as never)} />
     </PersonCard>
   );
   const follower = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={describe(p, 'theo dõi')}>
       {p.iFollow
-        ? <Button title={p.friend ? 'Bạn bè' : 'Đã theo dõi lại'} variant="outline" block disabled onPress={() => undefined} />
-        : <Button title="Theo dõi lại" block loading={busy === `follow:${p.id}`} onPress={() => act(`follow:${p.id}`, () => follow(p.id), mark('followers', p.id, { iFollow: true }))} />}
+        ? <Button title={p.friend ? 'Bạn bè' : 'Đã theo dõi lại'} variant="outline" disabled onPress={() => undefined} />
+        : <Button title="Theo dõi lại" loading={busy === `follow:${p.id}`} onPress={() => act(`follow:${p.id}`, () => follow(p.id), mark('followers', p.id, { iFollow: true }))} />}
     </PersonCard>
   );
   const followed = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={[p.followsMe ? 'Theo dõi bạn' : null, describe(p, 'từ')].filter(Boolean).join(' · ')}>
-      <Button title="Bỏ theo dõi" variant="outline" block loading={busy === `unfollow:${p.id}`} onPress={() => act(`unfollow:${p.id}`, () => unfollow(p.id), drop('following', p.id))} />
+      <Button title="Bỏ theo dõi" variant="outline" loading={busy === `unfollow:${p.id}`} onPress={() => act(`unfollow:${p.id}`, () => unfollow(p.id), drop('following', p.id))} />
     </PersonCard>
   );
 
@@ -142,7 +144,7 @@ export default function FriendsScreen() {
   return (
     // Nền phải đặc: các tab khác vẫn được giữ bên dưới, nền trong suốt sẽ lộ Bảng tin.
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bg }}>
-      {wide ? <FriendsNav value={view} onChange={change} requests={data?.received.total} top={top} /> : null}
+      {wide ? <FriendsNav value={view} onChange={change} requests={data?.received.total} /> : null}
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={[st.main, { paddingTop: top + (wide ? 24 : 12) }, wide && { paddingHorizontal: 32 }]}
@@ -172,10 +174,10 @@ function SeeAll({ onPress }: { onPress: () => void }) {
 
 const st = StyleSheet.create({
   main: { padding: 16, paddingBottom: 48, gap: 24 },
-  narrowTitle: { fontSize: 24, fontWeight: '700', color: colors.text, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
+  narrowTitle: { fontSize: font.xxl, fontWeight: '700', color: colors.text, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
   section: { gap: 12 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
-  count: { fontSize: 17, fontWeight: '400', color: colors.muted },
-  seeAll: { fontSize: 17, color: colors.primary },
+  sectionTitle: { fontSize: font.xl, fontWeight: '700', color: colors.text },
+  count: { fontSize: font.lg, fontWeight: '400', color: colors.muted },
+  seeAll: { fontSize: font.lg, color: colors.primary },
 });

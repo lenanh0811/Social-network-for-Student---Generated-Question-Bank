@@ -1,12 +1,12 @@
 /**
- * API Quan hệ & Quyền riêng tư — khớp Swagger https://snsqb.duckdns.org/api/v1/swagger-ui/index.html
+ * API Quan hệ & Quyền riêng tư — khớp Swagger https://hieudv.id.vn/api/v1/swagger-ui/index.html
  * (07 Friendships, 08 Follows, 09 Blocks, 26 Reports).
  * Gọi qua `api()` dùng chung của nhóm; đổi dữ liệu server ở `adapters.ts`.
  * Không đặt EXPO_PUBLIC_API_URL => chạy trên `relationMock`.
  */
 import { api } from '@/api/backend';
 import { isMock } from '@/api/http';
-import { getAccessToken } from '@/modules/auth-user/api/client';
+import { getAccessToken, onSessionChange } from '@/modules/auth-user/api/client';
 import * as A from './adapters';
 import { relationMock as mock } from './mock-db';
 import type { FriendState, PersonList, Relationship, ReportInput, ReportResult } from './types';
@@ -76,23 +76,39 @@ export const unfollow = (userId: string) =>
 /** GET /blocks */
 export const listBlocked = () => list('/blocks', (t) => mock.blocked(t), A.toBlocked);
 
+let blockedIds: { at: number; ids: Promise<ReadonlySet<string>> } | null = null;
+const forgetBlockedIds = () => { blockedIds = null; };
+onSessionChange(forgetBlockedIds);
+/** ID những người đã chặn. Nhiều bài trên cùng trang dùng chung một lần gọi GET /blocks (nhớ 30 giây). */
+export function getBlockedIds() {
+  if (!blockedIds || Date.now() - blockedIds.at > 30_000) {
+    const ids = listBlocked().then((r) => new Set(r.items.map((p) => p.id)));
+    ids.catch(forgetBlockedIds);
+    blockedIds = { at: Date.now(), ids };
+  }
+  return blockedIds.ids;
+}
+
 /** POST /blocks/{targetUserId} — server tự huỷ kết bạn và theo dõi 2 chiều. */
 export const block = (userId: string) =>
-  api<unknown>('POST', `/blocks/${enc(userId)}`, { mock: asMe((t) => mock.block(t, userId)) }).then(done);
+  api<unknown>('POST', `/blocks/${enc(userId)}`, { mock: asMe((t) => mock.block(t, userId)) }).then(forgetBlockedIds);
 
 /** DELETE /blocks/{targetUserId} */
 export const unblock = (userId: string) =>
-  api<unknown>('DELETE', `/blocks/${enc(userId)}`, { mock: asMe((t) => mock.unblock(t, userId)) }).then(done);
+  api<unknown>('DELETE', `/blocks/${enc(userId)}`, { mock: asMe((t) => mock.unblock(t, userId)) }).then(forgetBlockedIds);
 
 // ───────── Thống kê quan hệ ─────────
 /**
  * GET /users/{userId}/relationship-stats.
+ * `blocked` = tôi đã chặn người đó.
  * `friend_request_status = PENDING` không cho biết ai gửi ⇒ tra thêm danh sách lời mời đã nhận.
  */
 export async function getRelationship(userId: string): Promise<Relationship> {
   const d = await api<unknown>('GET', `/users/${enc(userId)}/relationship-stats`, { mock: asMe((t) => mock.stats(t, userId)) });
   if (isMock) return d as Relationship;
   const rel = A.toRelationship(d);
+  // Backend trả blocked = true cho cả hai chiều ⇒ chỉ tính là "tôi chặn" khi người đó có trong GET /blocks.
+  if (rel.blocked) return { ...rel, blocked: (await getBlockedIds()).has(userId) };
   if (rel.friend !== 'outgoing') return rel;
   const received = await listReceivedRequests().catch(() => null);
   return received?.items.some((p) => p.id === userId) ? { ...rel, friend: 'incoming' } : rel;
@@ -107,7 +123,26 @@ export const report = (p: ReportInput) =>
       target_id: A.toServerId(p.targetId),
       violation_type: p.violationType,
       description: p.description?.trim() || undefined,
-      evidence_urls: p.evidenceUrls?.length ? p.evidenceUrls : undefined,
+      evidence_keys: p.evidenceKeys?.length ? p.evidenceKeys.slice(0, 1) : undefined,
+      evidence_urls: !p.evidenceKeys?.length && p.evidenceUrls?.length ? p.evidenceUrls.slice(0, 1) : undefined,
     },
     mock: asMe((t) => mock.report(t, p)),
   }).then((d): ReportResult => (isMock ? (d as ReportResult) : A.toReportResult(d)));
+
+/**
+ * POST /report/evidence — tải 1 ảnh bằng chứng (PNG/JPEG/GIF/WebP, tối đa 5 MiB) vào kho riêng tư.
+ * Trả về object key để gửi kèm báo cáo trong 23 giờ (evidence_keys); đây không phải URL xem ảnh.
+ */
+export async function uploadReportEvidence(file: { uri: string; name: string; mimeType: string; size?: number }) {
+  const ALLOWED = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+  if (!ALLOWED.includes(file.mimeType.toLowerCase())) throw new Error('Chỉ nhận ảnh PNG, JPEG, GIF hoặc WebP.');
+  if ((file.size ?? 0) > 5 * 1024 * 1024) throw new Error('Ảnh bằng chứng tối đa 5 MB.');
+  if (isMock) return { key: `report-evidence/mock/${Date.now()}` };
+  const blob = await (await fetch(file.uri)).blob(); // đọc ảnh đã chọn trên máy (blob:/file:), không phải gọi API
+  if (blob.size > 5 * 1024 * 1024) throw new Error('Ảnh bằng chứng tối đa 5 MB.');
+  const form = new FormData();
+  form.append('file', blob, file.name);
+  const data = await api<{ key?: string }>('POST', '/report/evidence', { body: form });
+  if (!data?.key) throw new Error('Máy chủ không trả về mã ảnh bằng chứng.');
+  return { key: data.key };
+}

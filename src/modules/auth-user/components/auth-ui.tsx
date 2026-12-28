@@ -1,12 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState, type ComponentProps, type ComponentRef, type ReactNode } from 'react';
-import {
-  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type TextInputProps } from 'react-native';
+import { Text } from '@/components/text';
 import { BRAND } from '@/constants';
 import { Avatar as SharedAvatar } from '@/components/avatar';
-import { hoverBg, smooth, type Interaction } from '@/components/interaction';
-import { colors, radius, space } from '@/theme';
+import { hoverBg, smooth, type Interaction, hoverFade } from '@/components/interaction';
+import { colors, font, radius, space } from '@/theme';
 import { Field } from '@/components/field';
 import { GlassBackdrop } from '@/components/glass-backdrop';
 import { Muted } from '@/components/muted';
@@ -28,14 +27,14 @@ export function AuthShell({ title, subtitle, children, footer }: {
           <View style={[s.split, wide && s.splitWide]}>
             <View style={[s.brand, wide && s.brandWide]}>
               <Text style={[s.wordmark, wide && { fontSize: 60, textAlign: 'left' }]} accessibilityRole="header">{BRAND.first}{BRAND.second}</Text>
-              <Text style={[s.tagline, wide && { fontSize: 26, lineHeight: 32, textAlign: 'left' }]}>
+              <Text style={[s.tagline, wide && { fontSize: font.xxl, lineHeight: 32, textAlign: 'left' }]}>
                 {BRAND.first}{BRAND.second} giúp bạn kết nối với bạn học, chia sẻ kiến thức và cùng nhau ôn thi.
               </Text>
             </View>
             <View style={s.col}>
               <View style={s.card}>
                 <Text style={s.title}>{title}</Text>
-                {subtitle ? <Muted style={{ fontSize: 15, marginTop: -6 }}>{subtitle}</Muted> : null}
+                {subtitle ? <Muted style={{ fontSize: font.md, marginTop: -6 }}>{subtitle}</Muted> : null}
                 {children}
                 {footer ? (
                   <>
@@ -58,7 +57,7 @@ export function PasswordField(p: TextInputProps & { label: string; error?: strin
   return (
     <View>
       <Field {...p} secureTextEntry={!show} autoCapitalize="none" autoCorrect={false} />
-      <Pressable onPress={() => setShow(!show)} hitSlop={10} style={s.eye} accessibilityLabel={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}>
+      <Pressable onPress={() => setShow(!show)} hitSlop={10} style={(st) => [s.eye, smooth, hoverFade(st)]} accessibilityLabel={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}>
         <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
       </Pressable>
     </View>
@@ -68,15 +67,15 @@ export function PasswordField(p: TextInputProps & { label: string; error?: strin
 /** Thanh đo độ mạnh mật khẩu. */
 export function PasswordStrength({ value }: { value: string }) {
   if (!value) return null;
-  const score = [value.length >= 8, /[a-z]/.test(value) && /[A-Z]/.test(value), /\d/.test(value), /[^A-Za-z0-9]/.test(value), value.length >= 12]
+  const score = [value.length >= 8, /[a-z]/.test(value) && /[A-Z]/.test(value), /\d/.test(value), value.length >= 12]
     .filter(Boolean).length;
-  const level = score <= 2 ? { label: 'Yếu', color: colors.danger } : score <= 3 ? { label: 'Trung bình', color: colors.accent } : { label: 'Mạnh', color: colors.success };
+  const level = score <= 1 ? { label: 'Yếu', color: colors.danger } : score <= 2 ? { label: 'Trung bình', color: colors.accent } : { label: 'Mạnh', color: colors.success };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -4 }}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < score ? level.color : 'rgba(0,0,0,0.08)' }} />
+      {[0, 1, 2, 3].map((i) => (
+        <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < score ? level.color : colors.tint }} />
       ))}
-      <Text style={{ fontSize: 12, fontWeight: '600', color: level.color, width: 72, textAlign: 'right' }}>{level.label}</Text>
+      <Text style={{ fontSize: font.xs, fontWeight: '600', color: level.color, width: 72, textAlign: 'right' }}>{level.label}</Text>
     </View>
   );
 }
@@ -94,7 +93,7 @@ export function Notice({ tone = 'danger', icon, children, action }: {
     <View style={[s.notice, { backgroundColor: c.bg }]} accessibilityRole="alert">
       <Ionicons name={icon ?? c.icon} size={20} color={c.fg} />
       <View style={{ flex: 1, gap: 6 }}>
-        <Text style={{ color: c.fg, fontWeight: '600', fontSize: 13 }}>{children}</Text>
+        <Text style={{ color: c.fg, fontWeight: '600', fontSize: font.sm }}>{children}</Text>
         {action}
       </View>
     </View>
@@ -133,7 +132,7 @@ export function CodeInput({ value, onChange, error, length = 6 }: {
           style={[StyleSheet.absoluteFill, { opacity: 0.01, color: 'transparent' }]}
         />
       </Pressable>
-      {error ? <Text style={{ color: colors.danger, fontSize: 12, textAlign: 'center' }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger, fontSize: font.xs, textAlign: 'center' }}>{error}</Text> : null}
     </View>
   );
 }
@@ -148,7 +147,7 @@ export function InfoRow({ icon, label, value }: { icon: IconName; label: string;
   return (
     <View style={s.info}>
       <Ionicons name={icon} size={18} color={colors.muted} />
-      <Text style={{ width: 110, color: colors.muted, fontSize: 13 }}>{label}</Text>
+      <Text style={{ width: 110, color: colors.muted, fontSize: font.sm }}>{label}</Text>
       <Text style={{ flex: 1, color: value ? colors.text : colors.muted, fontWeight: '600' }}>{value || 'Chưa cập nhật'}</Text>
     </View>
   );
@@ -162,7 +161,7 @@ export function ActionRow({ icon, label, onPress, danger, last }: {
   return (
     <Pressable onPress={onPress} style={(st) => [s.action, !last && s.divider, smooth, hoverBg(st)]} accessibilityRole="button">
       <Ionicons name={icon} size={22} color={danger ? colors.danger : colors.primary} />
-      <Text style={{ flex: 1, fontWeight: '600', fontSize: 15, color: fg }}>{label}</Text>
+      <Text style={{ flex: 1, fontWeight: '600', fontSize: font.md, color: fg }}>{label}</Text>
       {danger ? null : <Ionicons name="chevron-forward" size={18} color={colors.muted} />}
     </Pressable>
   );
@@ -174,21 +173,21 @@ const s = StyleSheet.create({
   splitWide: { maxWidth: 980, flexDirection: 'row', alignItems: 'center', gap: 64 },
   brand: { alignItems: 'center', gap: 8 },
   brandWide: { flex: 1, alignItems: 'flex-start', paddingBottom: 80 },
-  wordmark: { fontSize: 44, fontWeight: '800', color: colors.primary, letterSpacing: -1.5, textAlign: 'center' },
-  tagline: { fontSize: 17, lineHeight: 23, color: colors.text, textAlign: 'center', maxWidth: 500 },
+  wordmark: { fontSize: 44, fontWeight: '700', color: colors.primary, letterSpacing: -1.5, textAlign: 'center' },
+  tagline: { fontSize: font.lg, lineHeight: 23, color: colors.text, textAlign: 'center', maxWidth: 500 },
   col: { width: '100%', maxWidth: 420 },
   card: {
-    backgroundColor: '#fff', borderRadius: radius.lg, padding: space.lg, paddingTop: 20, gap: space.md,
-    shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4,
+    backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, paddingTop: 20, gap: space.md,
+    shadowColor: colors.shadow, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4,
   },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text },
+  title: { fontSize: font.xl, fontWeight: '700', color: colors.text },
   rule: { height: 1, backgroundColor: colors.hoverOnBg, marginVertical: 4 },
-  eye: { position: 'absolute', right: 18, top: 37 },
+  eye: { position: 'absolute', right: 12, top: 35 },
   notice: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: radius.lg, alignItems: 'flex-start' },
   codeRow: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-  codeBox: { width: 46, height: 56, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  codeText: { fontSize: 24, fontWeight: '600', color: colors.text },
+  codeBox: { width: 46, height: 56, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  codeText: { fontSize: font.xxl, fontWeight: '600', color: colors.text },
   info: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, marginHorizontal: -12, borderRadius: 999 },
-  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(0,0,0,0.12)' },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, marginHorizontal: -12, borderRadius: radius.md },
+  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });

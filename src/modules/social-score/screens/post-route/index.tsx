@@ -6,11 +6,12 @@ import { Screen } from '@/components/screen';
 import { useAuth } from '@/context/auth';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
+import { useDeletedPosts } from '@/modules/social-score/hooks/deleted-posts';
 import { PostScreen } from '@/modules/social-score/screens/post';
-import { confirmAction, notify } from '@/modules/social-score/utils/dialog';
+import { confirmAction, notify } from '@/components/feedback';
 
 export default function PostRoute() {
-  const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
+  const { id, edit, comment } = useLocalSearchParams<{ id: string; edit?: string; comment?: string }>();
   const { user } = useAuth();
   const [post, setPost] = useState<post | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -25,12 +26,13 @@ export default function PostRoute() {
   }, [id]);
 
   const deletePost = () => {
-    confirmAction('Xóa bài viết?', 'Bài viết sẽ bị xóa vĩnh viễn.', 'Xóa', async () => {
+    confirmAction('Xoá bài viết?', 'Bài viết sẽ bị xoá vĩnh viễn.', 'Xoá', async () => {
       try {
         await socialApi.deletePost(id);
-        router.back();
+        useDeletedPosts.getState().add(id);
+        if (router.canGoBack()) router.back(); else router.replace('/social'); // mở thẳng bằng link thì không có trang trước
       } catch (cause) {
-        notify('Không thể xóa bài viết', cause instanceof Error ? cause.message : 'Vui lòng thử lại.');
+        notify('Không thể xoá bài viết', cause instanceof Error ? cause.message : 'Vui lòng thử lại.');
       }
     });
   };
@@ -38,5 +40,5 @@ export default function PostRoute() {
   if (error) return <Screen><ErrorBox message={error} onRetry={() => router.back()} /></Screen>;
   if (!post) return <Screen><Loading /></Screen>;
 
-  return <PostScreen post={post} canManage={post.isOwner ?? post.author.id === user.id} onDelete={deletePost} onUpdate={setPost} startEditing={edit === '1'} />;
+  return <PostScreen post={post} canManage={post.isOwner ?? post.author.id === user.id} onDelete={deletePost} onUpdate={setPost} startEditing={edit === '1'} focusCommentId={comment} />;
 }
