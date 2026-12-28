@@ -7,8 +7,10 @@ import { CONTACTS_BREAKPOINT, hasRightSidebar, leftColumnOf, WIDE_BREAKPOINT } f
 import { SettingsPanel } from '@/components/settings-panel';
 import { BottomNav, ContactsSidebar, Sidebar } from '@/components/side-menu';
 import { AccountMenu, TopBar, type MenuKind, useTopBarHeight } from '@/components/top-bar';
+import { ChatProvider } from '@/context/chat';
 import { NotificationProvider } from '@/context/notifications';
 import { SubmissionPanel } from '@/modules/exam-bank/components/contribute-panel';
+import { MessagePopup } from '@/modules/messaging-notification/components/message-popup';
 import { colors } from '@/theme';
 
 /** Các trang chính luôn nằm dưới cùng, kể cả khi mở thẳng một trang con bằng link. */
@@ -27,7 +29,7 @@ export default function AppLayout() {
   const [menu, setMenu] = useState<MenuKind>(null);
   const left = wide ? leftColumnOf(path) : 'none';
   return (
-    <NotificationProvider>
+    <NotificationProvider><ChatProvider>
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <View style={{ flex: 1, flexDirection: 'row' }}>
           {left === 'menu' ? <Sidebar top={barH} /> : left === 'settings' ? <SettingsPanel /> : left === 'contribute' ? <SubmissionPanel /> : null}
@@ -39,8 +41,9 @@ export default function AppLayout() {
         {wide ? null : <BottomNav bottomInset={bottom} />}
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}><TopBar menu={menu} setMenu={setMenu} /></View>
         <NotificationPopover />
+        <MessagePopup />
         <AccountMenu menu={menu} onClose={() => setMenu(null)} top={barH} />
       </View>
-    </NotificationProvider>
+    </ChatProvider></NotificationProvider>
   );
 }

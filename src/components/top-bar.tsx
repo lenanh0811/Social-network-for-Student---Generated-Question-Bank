@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { Platform, Pressable, type PressableStateCallbackType, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/components/text';
 import { Tooltip } from '@/components/tooltip';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BRAND, MENU_ITEMS, SETTINGS_ITEMS } from '@/constants';
 import { useAuth } from '@/context/auth';
+import { useUnreadMessages } from '@/context/chat';
 import { useNotifications } from '@/context/notifications';
 import { hoverBg, hoverFade, hoverFill, smooth, type Interaction } from '@/components/interaction';
 import { colors, font, glass, radius } from '@/theme';
@@ -56,16 +57,20 @@ function CenterTab({ icon, activeIcon, label, href, active }: { icon: any; activ
   );
 }
 
-/** Nút tròn bên phải navbar kèm nhãn tên khi rê chuột (ẩn nhãn khi menu của nút đang mở). */
-function CircleButton({ icon, size = 20, label, on, showLabel = true, onPress, children }: {
-  icon: IconName; size?: number; label: string; on: boolean; showLabel?: boolean; onPress: () => void; children?: ReactNode;
+/** Nút tròn bên phải navbar kèm số chưa đọc và nhãn tên khi rê chuột (ẩn nhãn khi menu của nút đang mở). */
+function CircleButton({ icon, size = 20, label, count = 0, on, showLabel = true, onPress }: {
+  icon: IconName; size?: number; label: string; count?: number; on: boolean; showLabel?: boolean; onPress: () => void;
 }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={circle(on)}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={count ? `${label}, ${count} chưa đọc` : label} style={circle(on)}>
       {(s) => (
         <>
           <Ionicons name={icon} size={size} color={on ? colors.primary : colors.text} />
-          {children}
+          {count > 0 ? (
+            <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.badge, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: colors.onPrimary, fontSize: font.xs, fontWeight: '700' }}>{count > 9 ? '9+' : count}</Text>
+            </View>
+          ) : null}
           {showLabel && (s as Interaction).hovered ? <Tooltip label={label} size={40} top={46} /> : null}
         </>
       )}
@@ -82,6 +87,7 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
   const wide = width >= WIDE_BREAKPOINT;
   const path = usePathname();
   const { unread, open, setOpen } = useNotifications();
+  const unreadMessages = useUnreadMessages();
   const { role } = useAuth();
   const h = (Platform.OS === 'web' ? 0 : insets.top) + 56;
   // Cụm tab luôn nằm giữa màn hình và đứng yên khi chuyển trang; hẹp lại khi hai bên hết chỗ.
@@ -115,14 +121,8 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
           {wide ? (
             <CircleButton icon="apps" size={22} label="Menu" on={menu === 'apps'} showLabel={menu !== 'apps'} onPress={() => { setOpen(false); setMenu(menu === 'apps' ? null : 'apps'); }} />
           ) : null}
-          <CircleButton icon="chatbubble-ellipses" label="Tin nhắn" on={path.startsWith('/messages')} onPress={() => { setMenu(null); openPage(path, '/messages'); }} />
-          <CircleButton icon="notifications" label="Thông báo" on={open} showLabel={!open} onPress={() => { setMenu(null); setOpen(!open); }}>
-            {unread > 0 ? (
-              <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.badge, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: colors.onPrimary, fontSize: font.xs, fontWeight: '700' }}>{unread > 9 ? '9+' : unread}</Text>
-              </View>
-            ) : null}
-          </CircleButton>
+          <CircleButton icon="chatbubble-ellipses" label="Tin nhắn" count={unreadMessages} on={path.startsWith('/messages')} onPress={() => { setMenu(null); openPage(path, '/messages'); }} />
+          <CircleButton icon="notifications" label="Thông báo" count={unread} on={open} showLabel={!open} onPress={() => { setMenu(null); setOpen(!open); }} />
           <Pressable onPress={() => { setOpen(false); setMenu(menu === 'account' ? null : 'account'); }} accessibilityRole="button" accessibilityLabel="Tài khoản">
             {(s) => (
               <>

@@ -4,11 +4,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/text';
 import { useAuth } from "@/context/auth";
-import { useChatSocket } from "@/modules/messaging-notification/hooks/use-chat-socket";
+import { useChat } from "@/modules/messaging-notification/hooks/chat-context";
 import { useChatStore } from "@/modules/messaging-notification/store/chat-store";
 import type { DeleteMessageScope } from "@/modules/messaging-notification/api/interfaces/messages.interface";
-import type { Id } from "@/modules/messaging-notification/api/realtime/stomp.types";
-import type { ConversationItemData, MessageItemData } from "@/modules/messaging-notification/api/types/types";
+import type { MessageItemData } from "@/modules/messaging-notification/api/types/types";
 import { GlassCard } from "@/modules/messaging-notification/components/glass-card";
 import { ConversationList } from "@/modules/messaging-notification/components/conversation-list";
 import { ChatWindow } from "@/modules/messaging-notification/components/chat-window";
@@ -30,7 +29,7 @@ export default function MessageScreen() {
   const { user } = useAuth();
   const { width } = useWindowDimensions();
   const isWide = width >= WIDE_BREAKPOINT;
-  const [selected, setSelected] = useState<ConversationItemData | null>(null);
+  const { selected, setSelected, sendMessage, sendTyping, connection, error, loadingConversations, loadingMessages, retry, reloadConversations } = useChat();
   const [starting, setStarting] = useState<string | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
   const conversationData = useChatStore((state) => state.conversations);
@@ -41,9 +40,6 @@ export default function MessageScreen() {
   );
   const typing = useChatStore((state) =>
     selected ? state.typing[Number(selected.id)] : null,
-  );
-  const { sendMessage, sendTyping, connection, error, loadingConversations, loadingMessages, retry, reloadConversations } = useChatSocket(
-    selected ? (Number(selected.id) as Id) : null,
   );
   const [dialog, setDialog] = useState<"info" | "vault" | null>(null);
   const [flash, setFlash] = useState("");

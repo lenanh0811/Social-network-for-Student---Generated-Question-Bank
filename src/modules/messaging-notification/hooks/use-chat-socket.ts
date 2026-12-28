@@ -48,6 +48,7 @@ export function useChatSocket(activeConversationId: Id | null) {
   const applyTyping = useChatStore((state) => state.applyTyping);
   const markRead = useChatStore((state) => state.markRead);
   const incrementUnread = useChatStore((state) => state.incrementUnread);
+  const setIncoming = useChatStore((state) => state.setIncoming);
 
   useEffect(() => {
     activeConversationRef.current = activeConversationId;
@@ -139,14 +140,23 @@ export function useChatSocket(activeConversationId: Id | null) {
       const knownConversation = state.conversations.some(item => item.conversationId === event.conversationId);
       const alreadyReceived = state.messages[event.conversationId]?.some(item => item.messageId === event.messageId && !item.pending);
       addMessage(toMessage(event));
-      if (event.conversationId === activeConversationRef.current) {
+      // Đang mở cuộc trò chuyện này và đang nhìn vào thẻ trình duyệt thì mới tính là đã đọc.
+      const isNew = !alreadyReceived && event.sender.userId !== Number(user.id);
+      const viewing = event.conversationId === activeConversationRef.current && appState.current === "active";
+      if (viewing) {
         markRead(event.conversationId);
         sendRead(event.conversationId, event.messageId);
-      } else if (!alreadyReceived && event.sender.userId !== Number(user.id)) {
+      } else if (isNew) {
         incrementUnread(event.conversationId);
       }
+      const announce = () => {
+        // Cuộc trò chuyện ẩn không có trong danh sách nên không bị lộ ở khung báo.
+        const conversation = useChatStore.getState().conversations.find(item => item.conversationId === event.conversationId);
+        if (isNew && !viewing && conversation && !conversation.muted) setIncoming(toMessage(event));
+      };
       // Only unknown conversations need REST metadata; known chats update from STOMP.
-      if (!knownConversation) void loadConversations(true);
+      if (knownConversation) announce();
+      else void loadConversations(true).then(announce);
       return;
     }
     if (isWsMessageReadEvent(payload)) {
@@ -161,7 +171,7 @@ export function useChatSocket(activeConversationId: Id | null) {
       "[Chat] Payload /user/queue/messages không nhận dạng được",
       { keys: payload && typeof payload === "object" ? Object.keys(payload) : [] },
     );
-  }, [addMessage, applyRead, applyTyping, incrementUnread, loadConversations, markRead, sendRead, user.id]);
+  }, [addMessage, applyRead, applyTyping, incrementUnread, loadConversations, markRead, sendRead, setIncoming, user.id]);
 
   const connectHandlers = useCallback(() => ({
     onMessage: handleUserMessage,
@@ -205,7 +215,16 @@ export function useChatSocket(activeConversationId: Id | null) {
         appState.current = nextState;
         // Browser visibility is not a network disconnect. Keep receiving messages
         // while testing in another tab/window; only mobile pauses the socket.
-        if (Platform.OS === "web") return;
+        if (Platform.OS === "web") {
+          // Quay lại thẻ trình duyệt đang mở sẵn cuộc trò chuyện: các tin đến lúc vắng mặt giờ mới là đã đọc.
+          const id = activeConversationRef.current;
+          const last = id === null ? undefined : useChatStore.getState().messages[id]?.at(-1);
+          if (nextState === "active" && id !== null && last) {
+            markRead(id);
+            sendRead(id, last.messageId);
+          }
+          return;
+        }
         if (nextState === "background" || nextState === "inactive") {
           if (typingTimer.current) clearTimeout(typingTimer.current);
           for (const [conversationId, typing] of typingStatuses) {
@@ -236,7 +255,7 @@ export function useChatSocket(activeConversationId: Id | null) {
       setConnection("disconnected");
       clearChat();
     };
-  }, [status, user.id, connectHandlers, setConnection, clearChat, loadConversations]);
+  }, [status, user.id, connectHandlers, setConnection, clearChat, loadConversations, markRead, sendRead]);
 
   useEffect(() => {
     const client = clientRef.current;
