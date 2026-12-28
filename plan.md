@@ -37,7 +37,7 @@ Giai đoạn 2 có thể làm song song với giai đoạn 1 và 3.
 
 - [x] **0.1** Commit các thay đổi đang dở trên nhánh `ui/facebook-consistency` và gộp vào `main`.
 - [x] **0.2** Hai tài khoản sinh viên trong `.env` đều đăng nhập được vào backend.
-- [ ] **0.3** Xin thầy một tài khoản **giảng viên**, có phụ trách lớp học phần của sinh viên test.
+- [x] **0.3** Có tài khoản giảng viên (`GV_USER`, `GV_PASS`). Tài khoản này không phụ trách lớp 171146 của SV1, SV2, nên đã tạo lớp `TESTNHOM02` (IT4409) và thêm SV2 vào. Tài khoản dùng chung với nhóm khác: không mở, duyệt phiên của lớp khác.
 - [x] **0.4** Dùng server `hieudv.id.vn` cho cả app, test, tài liệu và `vercel.json`.
 - [ ] **0.5** Điền người phụ trách vào bảng ở mục 9.
 
@@ -72,7 +72,8 @@ Sau lần chạy đó, bộ "Theo yêu cầu của đề" có thêm 5 test case 
 
 Cả 37 test case đều đã viết xong. Chưa chạy được với backend thật:
 
-- **QB-03 đến QB-07, GA-03:** cần tài khoản giảng viên (việc 0.3). Đã chạy đúng với server giả lập. Có tài khoản thì chạy `TEST_LECTURER=1 npm run test:requirements`. Lệnh này để lại một phiên đã chốt và vài đề thi `[TEST]`, vì backend không cho xoá.
+- **QB-03, 04, 05, 07, GA-03:** đạt trên backend thật ngày 28/12, chạy bằng `TEST_LECTURER=1 npm run test:requirements`. Mỗi lần chạy để lại một phiên đã chốt và 3 đề thi `[TEST]`, không xoá được.
+- **QB-06:** chưa có kết quả, vì dịch vụ AI của backend báo hết lượt (HTTP 503, mã 2101). Test ghi "Bỏ qua"; chạy lại khi dịch vụ có lượt: `TEST_LECTURER=1 TEST_ONLY=QB-06 npm run test:requirements`.
 - **GA-01, GA-02, GA-04:** dự đoán không rút lại được, chạy bằng `TEST_GAMES=1 npm run test:requirements`. GA-04 chỉ chạy được thứ Bảy.
 
 ### 4.1 Hạ tầng
