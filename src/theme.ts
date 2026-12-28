@@ -27,8 +27,6 @@ export const colors = {
   pressed: '#E4E6EB',
   /** Màu từng loại cảm xúc (giống Facebook). */
   like: '#1877F2',
-  love: '#F33E58',
-  wow: '#F7B125',
 };
 
 /** Hover nền tối hơn một nấc cho từng màu nút. */

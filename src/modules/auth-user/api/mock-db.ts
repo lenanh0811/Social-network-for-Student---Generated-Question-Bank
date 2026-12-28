@@ -162,11 +162,6 @@ const handlers = {
     Object.assign(u, { name: p.fullName.trim(), bio: p.bio, gender: p.gender, dateOfBirth: p.dateOfBirth, avatarUrl: p.avatarUrl ?? u.avatarUrl, coverUrl: p.coverUrl ?? u.coverUrl, profileCompleted: true });
     return strip(u);
   },
-  deleteMe(token: string | null) {
-    const { u } = me(token);
-    users.splice(users.indexOf(u), 1);
-    for (const [id, d] of devices) if (d.userId === u.id) { revokeTokens(id); devices.delete(id); }
-  },
   listDevices(token: string | null): Device[] {
     const { u, deviceId } = me(token);
     return [...devices.values()].filter((d) => d.userId === u.id)

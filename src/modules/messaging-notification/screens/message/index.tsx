@@ -16,8 +16,7 @@ import { ChatWindow } from "@/modules/messaging-notification/components/chat-win
 import { createDirectConversation, deleteMessage } from "@/modules/messaging-notification/api/messages";
 import type { Person } from "@/modules/relationship-privacy/api/types";
 import { getPresence } from "@/modules/messaging-notification/api/extra";
-import { ConversationInfoModal, GroupCreateModal } from "@/modules/messaging-notification/components/group-dialogs";
-import { GroupInvitations } from "@/modules/messaging-notification/components/group-invitations";
+import { ConversationInfoModal } from "@/modules/messaging-notification/components/conversation-info";
 import { HiddenVault } from "@/modules/messaging-notification/components/hidden-vault";
 import { hoverBg, smooth } from "@/components/interaction";
 import { colors } from "@/theme";
@@ -45,12 +44,12 @@ export default function MessageScreen() {
   const { sendMessage, sendTyping, connection, error, loadingConversations, loadingMessages, retry, reloadConversations } = useChatSocket(
     selected ? (Number(selected.id) as Id) : null,
   );
-  const [dialog, setDialog] = useState<"group" | "info" | "vault" | null>(null);
+  const [dialog, setDialog] = useState<"info" | "vault" | null>(null);
   const [flash, setFlash] = useState("");
 
   // Trạng thái hoạt động của người đối thoại (chat 1-1), cập nhật mỗi 30 giây.
   const [online, setOnline] = useState<Record<string, boolean>>({});
-  const directIds = conversationData.filter((c) => c.type !== "group").map((c) => Number(c.conversationId)).sort((a, b) => a - b).join(",");
+  const directIds = conversationData.map((c) => Number(c.conversationId)).sort((a, b) => a - b).join(",");
   useEffect(() => {
     if (!directIds) return;
     let alive = true;
@@ -62,17 +61,8 @@ export default function MessageScreen() {
     return () => { alive = false; clearInterval(timer); };
   }, [directIds]);
 
-  const conversations = conversationData.map(toConversationItem).map((c) => (c.type === "group" ? c : { ...c, online: online[c.id] }));
+  const conversations = conversationData.map(toConversationItem).map((c) => ({ ...c, online: online[c.id] }));
   const current = selected ? { ...selected, ...(conversations.find((c) => c.id === selected.id) ?? {}) } : null;
-  /** Mở một hội thoại vừa tạo / vừa tham gia (chưa có trong danh sách thì thêm tạm rồi tải lại). */
-  const openConversation = (id: number, name: string, type: "direct" | "group") => {
-    const store = useChatStore.getState();
-    if (!store.conversations.some((c) => Number(c.conversationId) === id)) {
-      store.setConversations([{ conversationId: id, type, displayName: name, displayAvatarUrl: null, lastMessage: null, unreadCount: 0 }, ...store.conversations]);
-    }
-    setSelected({ id: String(id), name, type });
-    void reloadConversations();
-  };
   const messages: MessageItemData[] = rawMessages.map(message => toMessageItem(message, user.id));
 
   const handleSend = (content: string) => {
@@ -131,23 +121,12 @@ export default function MessageScreen() {
         onStartChat={startChat}
         startingId={starting}
         headerRight={(
-          <View style={{ flexDirection: "row", gap: 6 }}>
-            <Pressable onPress={() => setDialog("vault")} accessibilityRole="button" accessibilityLabel="Kho trò chuyện ẩn"
-              style={(st) => [styles.iconBtn, smooth, hoverBg(st, { base: colors.secondary })]}>
-              <Ionicons name="lock-closed" size={18} color={colors.text} />
-            </Pressable>
-            <Pressable onPress={() => setDialog("group")} accessibilityRole="button" accessibilityLabel="Tạo nhóm chat"
-              style={(st) => [styles.iconBtn, smooth, hoverBg(st, { base: colors.secondary })]}>
-              <Ionicons name="people" size={18} color={colors.text} />
-            </Pressable>
-          </View>
+          <Pressable onPress={() => setDialog("vault")} accessibilityRole="button" accessibilityLabel="Kho trò chuyện ẩn"
+            style={(st) => [styles.iconBtn, smooth, hoverBg(st, { base: colors.secondary })]}>
+            <Ionicons name="lock-closed" size={18} color={colors.text} />
+          </Pressable>
         )}
-        top={(
-          <>
-            {flash ? <Text style={{ color: colors.success, fontWeight: "600", marginBottom: 6 }}>{flash}</Text> : null}
-            <GroupInvitations onJoined={(id, name) => openConversation(id, name, "group")} />
-          </>
-        )}
+        top={flash ? <Text style={{ color: colors.success, fontWeight: "600", marginBottom: 6 }}>{flash}</Text> : null}
       />
     </GlassCard>
   );
@@ -174,15 +153,10 @@ export default function MessageScreen() {
   return (
     <LinearGradient colors={messageBackground} style={styles.fill}>
       {/* Hộp thoại chỉ gắn khi mở: không gọi API thừa lúc tải trang, và mỗi lần mở là trạng thái mới. */}
-      {dialog === "group" ? (
-        <GroupCreateModal visible onClose={() => setDialog(null)}
-          onCreated={(id, name, invited) => { setDialog(null); setFlash(invited ? `Đã tạo nhóm "${name}" và gửi ${invited} lời mời.` : `Đã tạo nhóm "${name}".`); openConversation(id, name, "group"); }} />
-      ) : null}
       {dialog === "vault" ? <HiddenVault visible onClose={() => setDialog(null)} onOpen={setSelected} onChanged={() => void reloadConversations()} /> : null}
       {current && dialog === "info" ? (
         <ConversationInfoModal key={current.id} conversation={current} visible onClose={() => setDialog(null)}
-          onChanged={(msg) => { if (msg) setFlash(msg); void reloadConversations(); }}
-          onLeft={() => { setDialog(null); setSelected(null); }} />
+          onHidden={(msg) => { setFlash(msg); setDialog(null); setSelected(null); void reloadConversations(); }} />
       ) : null}
       <View style={[styles.root, { paddingTop: HEADER_HEIGHT + 16 }]}>
         {isWide ? (

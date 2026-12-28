@@ -43,16 +43,16 @@ Giai đoạn 2 có thể làm song song với giai đoạn 1 và 3.
 
 ## 3. Giai đoạn 1: Sửa lỗi và bỏ phần trái đề
 
-- [ ] **1.1 Cảnh báo trùng không hiện đoạn trích.** Đổi `matched_snipet` thành `matched_snippet` trong `src/modules/exam-bank/api/adapters.ts` và `tests/exam-bank-mock-server.mjs`.
+- [x] **1.1 Cảnh báo trùng không hiện đoạn trích.** Đổi `matched_snipet` thành `matched_snippet` trong `src/modules/exam-bank/api/adapters.ts` và `tests/exam-bank-mock-server.mjs`.
   *Xong khi:* `npm run test:exam-bank` đạt 7/7 (hiện 3/7). Nếu còn lỗi khác thì sửa tiếp.
-- [ ] **1.2 Chỉ giữ "Thích".** Bỏ Yêu thích, Wow và bảng chọn cảm xúc trong `reaction-button.tsx`, `reaction-icon.tsx`; chỉnh phần tổng kết trong `post-card.tsx`.
+- [x] **1.2 Chỉ giữ "Thích".** Bỏ Yêu thích, Wow và bảng chọn cảm xúc trong `reaction-button.tsx`, `reaction-icon.tsx`; chỉnh phần tổng kết trong `post-card.tsx`.
   *Xong khi:* bấm để thích, bấm lại để bỏ; chỉ hiện tổng số lượt.
-- [ ] **1.3 Bài viết chỉ công khai.** Bỏ chọn đối tượng ở `create-post/index.tsx`, `post-menu.tsx`, `post-card.tsx`; xoá `audience-picker.tsx`. Luôn gửi `visibility: PUBLIC`.
-- [ ] **1.4 Bỏ chat nhóm.** Gỡ tạo nhóm, thành viên, lời mời trong `screens/message/index.tsx`, `group-dialogs.tsx`, `group-invitations.tsx`, `api/extra.ts`. `group-dialogs.tsx` có thể chứa cả phần dùng cho chat 1-1, cần kiểm tra trước khi xoá.
+- [x] **1.3 Bài viết chỉ công khai.** Bỏ chọn đối tượng ở `create-post/index.tsx`, `post-menu.tsx`, `post-card.tsx`; xoá `audience-picker.tsx`. Bài mới luôn gửi `visibility: PUBLIC`; sửa bài cũ thì giữ chế độ xem đang có, để không làm lộ bài riêng tư.
+- [x] **1.4 Bỏ chat nhóm.** Gỡ tạo nhóm, thành viên, lời mời trong `screens/message/index.tsx`, `group-dialogs.tsx`, `group-invitations.tsx`, `api/extra.ts`. `group-dialogs.tsx` có thể chứa cả phần dùng cho chat 1-1, cần kiểm tra trước khi xoá.
   *Xong khi:* chat 1-1 và kho chat ẩn vẫn chạy; hội thoại nhóm cũ không hiện trong danh sách.
-- [ ] **1.5 Không cho sửa bình luận.** Bỏ nút sửa ở `comment-bubble.tsx`, `inline-comments.tsx`, `comment-section.tsx` và hàm `updateComment`. Giữ nút xoá bình luận của mình.
-- [ ] **1.6 Không cho tự xoá tài khoản.** Bỏ `DeleteAccount` trong `edit-profile/index.tsx` và hàm `deleteMe`. Giữ `deletion-notice.tsx` để ai đã lỡ yêu cầu xoá vẫn huỷ được.
-- [ ] **1.7** Sửa câu nguyên tắc trong QUY_UOC.md theo mục 1.
+- [x] **1.5 Không cho sửa bình luận.** Bỏ nút sửa ở `comment-bubble.tsx`, `inline-comments.tsx`, `comment-section.tsx` và hàm `updateComment`. Giữ nút xoá bình luận của mình.
+- [x] **1.6 Không cho tự xoá tài khoản.** Bỏ `DeleteAccount` trong `edit-profile/index.tsx` và hàm `deleteMe`. Giữ `deletion-notice.tsx` để ai đã lỡ yêu cầu xoá vẫn huỷ được.
+- [x] **1.7** Sửa câu nguyên tắc trong QUY_UOC.md theo mục 1.
 
 ## 4. Giai đoạn 2: Test script
 
@@ -140,7 +140,7 @@ Swagger cho thấy các test sau **có thể không đạt**. Giữ nguyên kế
 
 ## 6. Giai đoạn 4: Thống nhất giao diện và dọn code
 
-- [ ] **4.1 Xoá file cũ không còn dùng** trong `src/modules/social-score/`:
+- [x] **4.1 Xoá file cũ không còn dùng** trong `src/modules/social-score/`:
   - `screens/`: `FeedScreen.tsx`, `CreatePostScreen.tsx`, `SearchScreen.tsx`, `PostScreen.tsx`, `PostRouteScreen.tsx`
   - `components/`: `PostCard.tsx`, `CommentSection.tsx`, `MediaUpload.tsx`
 

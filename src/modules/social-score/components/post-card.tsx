@@ -4,16 +4,14 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { socialApi } from '@/modules/social-score/api/social-api';
-import type { post, reaction_type } from '@/modules/social-score/api/types';
+import type { post } from '@/modules/social-score/api/types';
 import { Avatar } from '@/modules/social-score/components/avatar';
 import { notify } from '@/modules/social-score/utils/dialog';
 import { go } from '@/utils/navigation';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
-import { ReactionButton, REACTIONS, reactionOf } from '@/modules/social-score/components/reaction-button';
-import { ReactionIcon } from '@/modules/social-score/components/reaction-icon';
+import { ReactionButton } from '@/modules/social-score/components/reaction-button';
 import { InlineComments, type InlineCommentsHandle } from '@/modules/social-score/components/inline-comments';
 import { PostMenu } from '@/modules/social-score/components/post-menu';
-import { VisibilityIcon } from '@/modules/social-score/components/audience-picker';
 import { timeAgo } from '@/utils/time-ago';
 import { colors } from '@/theme';
 
@@ -35,21 +33,17 @@ export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = t
   const [width, setWidth] = useState(0);
 
   /** Đổi giao diện ngay (lạc quan), rồi đồng bộ với kết quả server; lỗi thì trả lại như cũ. */
-  const react = async (type: Exclude<reaction_type, 'NONE'>) => {
+  const liked = post.myReaction !== 'NONE';
+  const toggleLike = async () => {
     if (reacting) return;
-    const next = post.myReaction === type ? 'NONE' : type; // bấm lại cùng loại => gỡ
-    const counts = { ...post.reactionCounts };
-    if (post.myReaction !== 'NONE') counts[post.myReaction] = Math.max(0, (counts[post.myReaction] ?? 1) - 1);
-    if (next !== 'NONE') counts[next] = (counts[next] ?? 0) + 1;
-    const delta = (next === 'NONE' ? 0 : 1) - (post.myReaction === 'NONE' ? 0 : 1);
-    onUpdate({ ...post, myReaction: next, reactionCounts: counts, reactionCount: Math.max(0, post.reactionCount + delta) });
+    onUpdate({ ...post, myReaction: liked ? 'NONE' : 'LIKE', reactionCount: Math.max(0, post.reactionCount + (liked ? -1 : 1)) });
     setReacting(true);
     try {
-      const result = await socialApi.react(post.id, type);
-      onUpdate({ ...post, myReaction: result.myReaction, reactionCount: result.totalCount, reactionCounts: Object.keys(result.counts).length > 1 ? result.counts : counts });
+      const result = await socialApi.react(post.id, post.myReaction === 'NONE' ? 'LIKE' : post.myReaction); // gửi lại đúng loại đang có => server gỡ
+      onUpdate({ ...post, myReaction: result.myReaction, reactionCount: result.totalCount });
     } catch (error) {
       onUpdate(post);
-      notify('Không thể bày tỏ cảm xúc', error instanceof Error ? error.message : 'Vui lòng thử lại.');
+      notify(liked ? 'Không thể bỏ thích' : 'Không thể thích bài viết', error instanceof Error ? error.message : 'Vui lòng thử lại.');
     } finally {
       setReacting(false);
     }
@@ -68,15 +62,14 @@ export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = t
               <View style={{ flex: 1 }}>
                 <Text style={[styles.authorName, (s as Interaction).hovered && styles.underline]} numberOfLines={1}>{post.author.name}</Text>
                 <View style={styles.metaRow}>
-                  <Text style={styles.timestamp}>{timeAgo(post.createdAt)}{post.isEdited ? ' · Đã chỉnh sửa' : ''}{post.visibility ? ' ·' : ''}</Text>
-                  {post.visibility ? <VisibilityIcon value={post.visibility} /> : null}
+                  <Text style={styles.timestamp}>{timeAgo(post.createdAt)}{post.isEdited ? ' · Đã chỉnh sửa' : ''}</Text>
                 </View>
               </View>
             </>
           )}
         </Pressable>
         {tag ? <Badge label={tag} fg={colors.primary} bg={colors.primarySoft} /> : null}
-        {menu ? <PostMenu post={post} onUpdate={onUpdate} onDeleted={onDeleted} /> : null}
+        {menu ? <PostMenu post={post} onDeleted={onDeleted} /> : null}
       </View>
 
       <Pressable onPress={onOpen}><Text style={styles.content}>{post.content}</Text></Pressable>
@@ -104,7 +97,7 @@ export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = t
       <Summary post={post} onOpenComments={openComments} />
 
       <View style={styles.actionRow}>
-        <ReactionButton value={post.myReaction} onReact={react} disabled={reacting} />
+        <ReactionButton liked={liked} onPress={toggleLike} disabled={reacting} />
         <Pressable accessibilityRole="button" onPress={focusComment} style={(s) => [styles.action, smooth, hoverBg(s)]}>
           <Ionicons name="chatbubble-outline" size={20} color={colors.muted} />
           <Text style={styles.actionText}>Bình luận</Text>
@@ -125,22 +118,15 @@ function isVideo(url: string) {
   return /\.(mp4|mov|m4v|webm)(?:$|[?#])/i.test(url);
 }
 
-/** Dòng tổng kết kiểu Facebook: tối đa 3 biểu tượng cảm xúc nhiều nhất + tổng số bên trái, số bình luận bên phải. */
+/** Dòng tổng kết kiểu Facebook: tổng số lượt thích bên trái, số bình luận bên phải. */
 function Summary({ post, onOpenComments }: { post: post; onOpenComments: () => void }) {
   if (!post.reactionCount && !post.commentCount) return null;
-  const counts = post.reactionCounts ?? {};
-  let top = REACTIONS.filter((r) => (counts[r.type] ?? 0) > 0).sort((a, b) => (counts[b.type] ?? 0) - (counts[a.type] ?? 0)).slice(0, 3);
-  if (!top.length && post.reactionCount) top = [reactionOf(post.myReaction) ?? REACTIONS[0]];
   const others = post.reactionCount - (post.myReaction === 'NONE' ? 0 : 1);
   return (
     <View style={styles.summary}>
       {post.reactionCount ? (
-        <View style={styles.summaryLeft} accessibilityLabel={`${post.reactionCount} lượt bày tỏ cảm xúc`}>
-          <View style={{ flexDirection: 'row' }}>
-            {top.map((r, i) => (
-              <View key={r.type} style={[styles.bubble, { marginLeft: i ? -4 : 0, zIndex: 3 - i }]}><ReactionIcon type={r.type} size={18} /></View>
-            ))}
-          </View>
+        <View style={styles.summaryLeft} accessibilityLabel={`${post.reactionCount} lượt thích`}>
+          <View style={styles.likeIcon}><Ionicons name="thumbs-up" size={10} color="#fff" /></View>
           <Text style={styles.summaryText}>{post.myReaction !== 'NONE' ? (others > 0 ? `Bạn và ${others} người khác` : 'Bạn') : post.reactionCount}</Text>
         </View>
       ) : <View />}
@@ -170,5 +156,5 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
   summaryLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   summaryText: { color: colors.muted, fontSize: 15 },
-  bubble: { borderRadius: 11, borderWidth: 2, borderColor: '#fff' },
+  likeIcon: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.like, alignItems: 'center', justifyContent: 'center' },
 });

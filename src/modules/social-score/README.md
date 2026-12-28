@@ -29,7 +29,6 @@ Xác thực, refresh token, envelope lỗi và mock transport được xử lý 
 | GET | `/video-posts` | `getVideoPosts` |
 | GET | `/comments` | `getComments`, `getCommentsPage` |
 | POST | `/comments` | `createComment` |
-| PUT | `/comments/{commentId}` | `updateComment` |
 | DELETE | `/comments/{commentId}` | `deleteComment` |
 | POST | `/react` | `react` |
 | GET | `/search` | `search` |
@@ -41,7 +40,7 @@ Xác thực, refresh token, envelope lỗi và mock transport được xử lý 
 | POST | `/medias/verify` | `verifyMedias` |
 | GET | `/subjects` | `getSubjects` |
 
-`getFeed` dùng Activity Feed; `getMyPosts` là danh sách bài viết cá nhân. Bình luận nhận `parentCommentId` để gửi reply. `react` mặc định thao tác trên bài viết và LIKE, đồng thời nhận loại mục tiêu và cảm xúc khác. Các hàm presign/verify nhận payload theo schema backend; `uploadMedia` thực hiện multipart upload trực tiếp (`file`, `purpose=POST`).
+`getFeed` dùng Activity Feed; `getMyPosts` là danh sách bài viết cá nhân. Bình luận nhận `parentCommentId` để gửi reply. `react` mặc định thao tác trên bài viết và LIKE, đồng thời nhận loại mục tiêu khác. Giao diện chỉ có Thích; LOVE/WOW chỉ còn để đọc dữ liệu cũ từ server. App không gọi `PUT /comments/{commentId}` vì đề không cho sửa bình luận. Các hàm presign/verify nhận payload theo schema backend; `uploadMedia` thực hiện multipart upload trực tiếp (`file`, `purpose=POST`).
 
 ## Cấu hình
 

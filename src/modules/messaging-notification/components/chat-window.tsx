@@ -91,9 +91,7 @@ export function ChatWindow({
           <Text style={styles.headerName} numberOfLines={1}>
             {conversation.name}
           </Text>
-          {conversation.type === "group" ? (
-            <Text style={styles.headerSub}>{conversation.memberCount ? `${conversation.memberCount} thành viên` : "Nhóm"}</Text>
-          ) : conversation.online !== undefined ? (
+          {conversation.online !== undefined ? (
             <Text style={[styles.headerSub, conversation.online && { color: "#31A24C" }]}>{conversation.online ? "Đang hoạt động" : "Không hoạt động"}</Text>
           ) : null}
         </View>

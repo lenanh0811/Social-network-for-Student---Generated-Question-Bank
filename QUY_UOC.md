@@ -79,7 +79,8 @@ export const listMyPosts = () =>
 **Đặt tên dữ liệu**
 - Backend trả `snake_case` + chữ HOA cho kiểu liệt kê (`WEB`, `PENDING`). Trong module, chuyển sang `camelCase` + chữ thường bằng một file `api/adapters.ts` (xem `src/modules/exam-bank/api/adapters.ts` làm mẫu). Giao diện **không** đọc `snake_case`.
 - ID luôn là **chuỗi** trong giao diện (`String(id)`), gửi lên thì `Number(id)`.
-- **Backend là nguồn đúng, không phải slide.** Trước khi làm một API, đọc Swagger: <https://hieudv.id.vn/api/v1/docs>. Tên trường, giá trị hợp lệ, API nào có thật — đều ở đó.
+- **Chức năng làm theo đề, dữ liệu theo Swagger.** App được làm gì, không được làm gì thì theo mục 3 trong slide của thầy, kể cả khi backend có API cho phép (vd. chỉ có "Thích", không chat nhóm, không sửa bình luận, không tự xoá tài khoản).
+- Tên trường, giá trị hợp lệ, API nào có thật thì theo Swagger: <https://hieudv.id.vn/api/v1/docs>. Đọc trước khi làm một API.
 
 **Chế độ demo:** mỗi module phải có dữ liệu `mock` để chạy `npm run demo` (không cần backend/tài khoản). Dữ liệu mock **cùng hình dạng** với dữ liệu sau khi chuyển đổi.
 

@@ -1,6 +1,6 @@
 import { api } from '@/api/backend';
 import { isMock } from '@/api/http';
-import { fromApi, toApi } from './adapters';
+import { fromApi, toApi, withoutGroups } from './adapters';
 import type { DeleteMessageResult, DeleteMessageScope, GetConversationMessagesData, GetConversationsData } from './interfaces/messages.interface';
 
 export function deleteMessage(id: number, scope: DeleteMessageScope) {
@@ -11,8 +11,11 @@ export function deleteMessage(id: number, scope: DeleteMessageScope) {
   }).then(fromApi<DeleteMessageResult>);
 }
 export const getConversations = (after?: number) => api<unknown>('GET', '/conversations', {
-  query: { limit: 10, after },
-}).then(fromApi<GetConversationsData>);
+  query: { limit: 50, after }, // tối đa server cho phép, vì các nhóm bị lọc bỏ vẫn chiếm chỗ trong trang
+}).then((raw) => {
+  const page = fromApi<GetConversationsData>(raw);
+  return { ...page, items: withoutGroups(page.items ?? []) };
+});
 export const getConversationMessages = (conversationId: number, after?: number) =>
   api<unknown>('GET', '/conversations/' + conversationId + '/messages', {
     query: { limit: 100, after },

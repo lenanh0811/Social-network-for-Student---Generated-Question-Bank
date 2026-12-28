@@ -23,7 +23,7 @@ export type InlineCommentsHandle = {
 
 /**
  * Bình luận ngay dưới bài viết trong Bảng tin, kiểu Facebook: danh sách bình luận (mở khi cần) + ô "Bình luận dưới tên …".
- * Bình luận của tôi có nút "…" để chỉnh sửa / xoá (PUT / DELETE /comments/{id}).
+ * Bình luận của tôi có nút "…" để xoá (DELETE /comments/{id}).
  */
 export const InlineComments = forwardRef<InlineCommentsHandle, {
   postId: string; total: number; onCountChange: (change: number) => void;
@@ -36,8 +36,6 @@ export const InlineComments = forwardRef<InlineCommentsHandle, {
   const [loading, setLoading] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
-  /** Bình luận vừa sửa trong phiên này (API không trả cờ "đã chỉnh sửa"). */
-  const [edited, setEdited] = useState<Set<string>>(new Set());
   const firstName = user.name.trim().split(/\s+/).pop() ?? '';
 
   const loadPage = async (cursor?: string) => {
@@ -81,21 +79,6 @@ export const InlineComments = forwardRef<InlineCommentsHandle, {
     }
   };
 
-  const save = async (c: comment, content: string) => {
-    if (wordCount(content) > MAX_COMMENT_WORDS) {
-      notify('Bình luận quá dài', `Bình luận tối đa ${MAX_COMMENT_WORDS} từ.`);
-      throw new Error('too long');
-    }
-    try {
-      const updated = await socialApi.updateComment(c.id, postId, content);
-      setComments((cur) => (cur ?? []).map((x) => (x.id === c.id ? { ...x, ...updated, content: updated.content || content } : x)));
-      setEdited((set) => new Set(set).add(c.id));
-    } catch (error) {
-      notify('Không thể sửa bình luận', error instanceof Error ? error.message : 'Vui lòng thử lại.');
-      throw error;
-    }
-  };
-
   const remove = (c: comment) => confirmAction('Xoá bình luận?', 'Bạn có chắc muốn xoá bình luận này không?', 'Xoá', async () => {
     try {
       await socialApi.deleteComment(c.id);
@@ -113,9 +96,9 @@ export const InlineComments = forwardRef<InlineCommentsHandle, {
     <View style={s.wrap}>
       {visible.map((c) => (
         <CommentBubble
-          key={c.id} c={c} edited={edited.has(c.id)}
+          key={c.id} c={c}
           mine={c.isOwner ?? c.author.id === user.id}
-          onSave={(content) => save(c, content)} onDelete={() => remove(c)}
+          onDelete={() => remove(c)}
         />
       ))}
       {loading ? <ActivityIndicator color={colors.primary} style={{ alignSelf: 'flex-start', marginLeft: 44 }} /> : null}

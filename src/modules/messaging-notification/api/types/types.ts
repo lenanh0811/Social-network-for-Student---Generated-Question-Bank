@@ -5,8 +5,6 @@ export type ConversationItemData = {
   lastMessage?: string;
   time?: string;
   unreadCount?: number;
-  type?: "direct" | "group";
-  memberCount?: number;
   /** Người đối thoại đang hoạt động (chỉ chat 1-1, GET /conversations/presence). */
   online?: boolean;
 };

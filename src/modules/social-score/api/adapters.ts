@@ -81,7 +81,7 @@ export function toPost(value: raw_post | unknown, actor?: unknown): post {
     author: toUser(rawPost.author ?? actor),
     createdAt: String(rawPost.created_at ?? rawPost.createdAt ?? ''),
     mediaUrls: toMediaUrls(rawPost.media_urls ?? rawPost.mediaUrls ?? rawPost.media_url),
-    // Bảng tin có thể không gửi visibility: để trống thay vì đoán 'PUBLIC', giao diện sẽ không hiện icon quyền xem.
+    // Bảng tin có thể không gửi visibility: để trống thay vì đoán 'PUBLIC'.
     visibility: visibility === 'ONLY_ME' || visibility === 'FRIENDS' || visibility === 'PUBLIC' ? visibility : undefined,
     postType: typeof rawPost.post_type === 'string' ? rawPost.post_type as post['postType'] : undefined,
     subjectId: rawPost.subject_id === undefined ? undefined : String(rawPost.subject_id),
@@ -93,7 +93,6 @@ export function toPost(value: raw_post | unknown, actor?: unknown): post {
     reactionCount: Object.keys(counts).length
       ? (['LIKE', 'LOVE', 'WOW'] as const).reduce((sum, t) => sum + asNumber(counts[t] ?? 0), 0)
       : asNumber(rawPost.react_count ?? rawPost.like_count),
-    reactionCounts: Object.fromEntries((['LIKE', 'LOVE', 'WOW'] as const).filter((t) => counts[t] !== undefined).map((t) => [t, asNumber(counts[t])])),
     commentCount: asNumber(rawPost.comment_count),
     myReaction: reaction === 'LIKE' || reaction === 'LOVE' || reaction === 'WOW' ? reaction : 'NONE',
   };

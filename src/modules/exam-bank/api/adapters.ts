@@ -205,13 +205,13 @@ export const toReviewable = (r: RawReviewable): Session => ({
 /** GET /lecturer/sessions/{id} */
 export type RawReviewDetail = {
   items?: RawQuestion[];
-  duplicate_warnings?: { question_index: number; similar_question_id: number; similarity_score: number; matched_snipet?: string }[];
+  duplicate_warnings?: { question_index: number; similar_question_id: number; similarity_score: number; matched_snippet?: string }[];
 };
 export function toReviewDetail(r: RawReviewDetail, session: { id: string; subject: string; authorName?: string }): ReviewDetail {
   return {
     questions: (r.items ?? []).map((q) => toQuestion(q, session)),
     duplicates: (r.duplicate_warnings ?? []).map((w): DuplicateWarning => ({
-      questionIndex: w.question_index, similarQuestionId: String(w.similar_question_id), score: w.similarity_score, snippet: w.matched_snipet,
+      questionIndex: w.question_index, similarQuestionId: String(w.similar_question_id), score: w.similarity_score, snippet: w.matched_snippet,
     })),
   };
 }

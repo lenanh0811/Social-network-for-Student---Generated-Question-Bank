@@ -338,12 +338,6 @@ export const updateProfilePhoto = (me: UserProfile, patch: { avatarUrl?: string;
     avatarUrl: patch.avatarUrl ?? me.avatarUrl, coverUrl: patch.coverUrl ?? me.coverUrl,
   });
 
-/** DELETE /users/me — sau đó xoá phiên. */
-export async function deleteMe() {
-  await authed('DELETE', '/users/me', undefined, (t) => mock.deleteMe(t));
-  await setSession(null);
-}
-
 // ───────── /devices ─────────
 /** GET /devices — data.devices[] */
 export const listDevices = () =>

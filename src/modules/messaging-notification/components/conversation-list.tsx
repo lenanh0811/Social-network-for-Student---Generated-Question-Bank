@@ -32,9 +32,9 @@ type Props = {
   onStartChat?: (person: Person) => void;
   /** ID người đang được mở cuộc trò chuyện (hiện vòng xoay). */
   startingId?: string | null;
-  /** Nút cạnh tiêu đề "Tin nhắn" (tạo nhóm, kho ẩn). */
+  /** Nút cạnh tiêu đề "Tin nhắn" (kho ẩn). */
   headerRight?: ReactNode;
-  /** Nội dung phía trên danh sách (lời mời vào nhóm). */
+  /** Nội dung phía trên danh sách (thông báo ngắn). */
   top?: ReactNode;
 };
 

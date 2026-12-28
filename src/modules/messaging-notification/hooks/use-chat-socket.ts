@@ -133,6 +133,7 @@ export function useChatSocket(activeConversationId: Id | null) {
     }
     if (isWsNewMessageEvent(payload)) {
       const event = normalizeWsNewMessageEvent(payload);
+      if (event.conversationType === "group") return; // không hỗ trợ chat nhóm
       const state = useChatStore.getState();
       const knownConversation = state.conversations.some(item => item.conversationId === event.conversationId);
       const alreadyReceived = state.messages[event.conversationId]?.some(item => item.messageId === event.messageId && !item.pending);
@@ -311,7 +312,7 @@ export function useChatSocket(activeConversationId: Id | null) {
       void loadConversations();
       if (activeConversationId !== null) void loadMessages(activeConversationId);
     },
-    /** Tải lại danh sách cuộc trò chuyện (sau khi tạo nhóm, nhận lời mời, ẩn / bỏ ẩn…). */
+    /** Tải lại danh sách cuộc trò chuyện (sau khi ẩn / bỏ ẩn…). */
     reloadConversations: () => loadConversations(true),
     sendMessage,
     sendTyping,

@@ -28,7 +28,6 @@ import type {
   search_type,
   subject,
   target_type,
-  visibility_type,
 } from './types';
 
 const maxImageBytes = 4 * 1024 * 1024;
@@ -40,7 +39,6 @@ type post_input = {
   media: media_asset[];
   subjectId?: string;
   postType: post_type;
-  visibility?: visibility_type;
 };
 
 const mockSavedSearches: saved_searches = { recent: [], trending: ['Công nghệ Web', 'Giải thuật', 'REST API', 'Cấu trúc dữ liệu'] };
@@ -199,7 +197,7 @@ export async function createPost(input: post_input): Promise<post> {
     body: {
       content: input.content,
       media_urls: A.toMediaItems(input.media),
-      visibility: input.visibility ?? 'PUBLIC',
+      visibility: 'PUBLIC', // đề: bài viết chỉ có chế độ công khai
       post_type: input.postType,
       ...(subjectId ? { subject_id: toId(subjectId) } : {}),
     },
@@ -208,14 +206,14 @@ export async function createPost(input: post_input): Promise<post> {
   return isMock ? result as post : A.toPost(result as raw_post);
 }
 
-/** PUT /posts/{id} — giữ nguyên quyền hiển thị nếu request không chỉ định. */
+/** PUT /posts/{id} — giữ nguyên quyền hiển thị đang có, để sửa nội dung không làm lộ bài riêng tư cũ. */
 export async function updatePost(
   id: string,
-  input: { content?: string; media?: media_asset[]; mediaUrls?: string[]; visibility?: visibility_type },
+  input: { content?: string; media?: media_asset[]; mediaUrls?: string[] },
 ): Promise<post> {
   const current = await getPost(id);
   const body: Record<string, unknown> = {
-    visibility: input.visibility ?? current.visibility ?? 'PUBLIC',
+    visibility: current.visibility ?? 'PUBLIC',
   };
   if (input.content !== undefined) body.content = input.content;
   if (input.media !== undefined) body.media_urls = A.toMediaItems(input.media);
@@ -288,20 +286,6 @@ export async function createComment(
     mock: () => M.mockCreateComment(targetId, content, parentCommentId),
   });
   return isMock ? result as comment : A.toComment(result as raw_comment);
-}
-
-/** PUT /comments/{commentId}. */
-export async function updateComment(id: string, targetId: string, content: string): Promise<comment> {
-  const result = await api<raw_comment | comment | undefined>('PUT', `/comments/${encodeURIComponent(id)}`, {
-    body: { content },
-    mock: () => M.mockUpdateComment(id, content),
-  });
-  if (isMock) return result as comment;
-  if (result && (result as raw_comment).comment_id !== undefined) return A.toComment(result as raw_comment);
-  const current = await getComments(targetId);
-  const updated = current.find((item) => item.id === id);
-  if (!updated) throw new Error('Không tải lại được bình luận vừa sửa.');
-  return updated;
 }
 
 /** DELETE /comments/{commentId}. */
@@ -558,7 +542,6 @@ export const socialApi = {
   getComments,
   getCommentsPage,
   createComment,
-  updateComment,
   deleteComment,
   react,
   search,

@@ -9,8 +9,7 @@ import { Segmented } from '@/components/segmented';
 import { useLoad } from '@/hooks/use-load';
 import { UserAvatar } from '@/components/side-menu';
 import { socialApi } from '@/modules/social-score/api/social-api';
-import type { media_asset, post, post_type, visibility_type } from '@/modules/social-score/api/types';
-import { AudienceButton, AudiencePicker } from '@/modules/social-score/components/audience-picker';
+import type { media_asset, post, post_type } from '@/modules/social-score/api/types';
 import { MediaUpload } from '@/modules/social-score/components/media-upload';
 import { notify } from '@/modules/social-score/utils/dialog';
 import { wordCount } from '@/modules/social-score/utils/text';
@@ -31,9 +30,6 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
   const [content, setContent] = useState('');
   const [subjectId, setSubjectId] = useState('');
   const [postType, setPostType] = useState<post_type>('SOCIAL_POST');
-  const [visibility, setVisibility] = useState<visibility_type>('PUBLIC');
-  /** Đang ở màn "Chọn đối tượng" (thay nội dung hộp thoại, như Facebook). */
-  const [picking, setPicking] = useState(false);
   const [media, setMedia] = useState<media_asset[]>([]);
   const [saving, setSaving] = useState(false);
   const words = wordCount(content);
@@ -65,7 +61,6 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
         media: media.filter((asset) => asset.url),
         subjectId: postType === 'LEARNING_VIDEO' ? subjectId.trim() : undefined,
         postType,
-        visibility,
       }));
     } catch (error) {
       notify('Không thể đăng bài', error instanceof Error ? error.message : 'Vui lòng thử lại.');
@@ -80,29 +75,16 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
       <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onPress={close} accessibilityLabel="Đóng" />
       <View style={{ width: '100%', maxWidth: 560, maxHeight: height - 24, backgroundColor: '#fff', borderRadius: 12, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12, overflow: 'hidden' }}>
         <View style={{ height: 60, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#E4E6EB' }}>
-          {picking ? (
-            <Pressable onPress={() => setPicking(false)} accessibilityLabel="Quay lại" style={{ position: 'absolute', left: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4E6EB', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="arrow-back" size={22} color={colors.muted} />
-            </Pressable>
-          ) : null}
-          <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>{picking ? 'Chọn đối tượng' : 'Tạo bài viết'}</Text>
+          <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>Tạo bài viết</Text>
           <Pressable onPress={close} accessibilityLabel="Đóng" style={{ position: 'absolute', right: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4E6EB', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="close" size={22} color={colors.muted} />
           </Pressable>
         </View>
 
-        {picking ? (
-          <ScrollView contentContainerStyle={{ padding: 16 }}>
-            <AudiencePicker value={visibility} onCancel={() => setPicking(false)} onDone={(v) => { setVisibility(v); setPicking(false); }} />
-          </ScrollView>
-        ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <UserAvatar size={44} />
-            <View style={{ gap: 4 }}>
-              <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{user.name}</Text>
-              <AudienceButton value={visibility} onPress={() => setPicking(true)} />
-            </View>
+            <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{user.name}</Text>
           </View>
 
           <TextInput
@@ -150,7 +132,6 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
             <Text style={{ fontSize: 15, fontWeight: '600', color: canPost ? '#fff' : '#BCC0C4' }}>{saving ? 'Đang đăng…' : 'Đăng'}</Text>
           </Pressable>
         </ScrollView>
-        )}
       </View>
     </View>
   );

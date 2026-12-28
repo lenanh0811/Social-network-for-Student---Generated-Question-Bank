@@ -160,13 +160,6 @@ export function mockCreateComment(targetId: string, content: string, parentComme
   return comment;
 }
 
-export function mockUpdateComment(id: string, content: string) {
-  const comment = MOCK_COMMENTS.find((item) => item.id === id);
-  if (!comment) throw new Error('Không tìm thấy bình luận.');
-  comment.content = content;
-  return comment;
-}
-
 export function mockDeleteComment(id: string) {
   const index = MOCK_COMMENTS.findIndex((comment) => comment.id === id);
   if (index < 0) return;

@@ -152,7 +152,7 @@ export function createExamBankMockServer(spec) {
           question_id: q.id, content: q.content, image_urls: [], options: q.options, correct_answer: answerKey(q), explanation: q.explanation, status: q.status,
           ...(q.rejection_code ? { rejection_code: q.rejection_code, rejection_reason: q.rejection_reason } : {}),
         })),
-        duplicate_warnings: [{ question_index: 0, similar_question_id: 900, similarity_score: 0.91, tier: 'TRIGRAM', matched_snipet: 'câu hỏi tương tự trong ngân hàng' }],
+        duplicate_warnings: [{ question_index: 0, similar_question_id: 900, similarity_score: 0.91, tier: 'TRIGRAM', matched_snippet: 'câu hỏi tương tự trong ngân hàng' }],
       };
     },
     'POST /lecturer/sessions/approve': ({ body }) => {
