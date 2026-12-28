@@ -1,5 +1,5 @@
 import { Platform, StyleSheet, type PressableStateCallbackType, type ViewStyle } from 'react-native';
-import { colors, hoverOf } from '@/theme';
+import { colors, hoverOf, radius } from '@/theme';
 
 /**
  * Trạng thái của Pressable. Trên web, react-native-web còn báo `hovered` (chuột đang nằm trên phần tử).
@@ -13,6 +13,14 @@ export function hoverBg(state: PressableStateCallbackType, { onBg = false, base 
   if (pressed) return { backgroundColor: colors.pressed };
   if (hovered) return { backgroundColor: onBg ? colors.hoverOnBg : colors.hover };
   return { backgroundColor: base };
+}
+
+/** Dòng điều hướng ở các cột bên: bo tròn hết cỡ, xám khi rê chuột, xanh nhạt khi đang chọn. */
+export function navRow(state: PressableStateCallbackType, { active = false, onBg = false }: { active?: boolean; onBg?: boolean } = {}): ViewStyle {
+  const { pressed, hovered } = state as Interaction;
+  const backgroundColor = active ? (pressed || hovered ? hoverOf[colors.selected] : colors.selected)
+    : pressed ? colors.pressed : hovered ? (onBg ? colors.hoverOnBg : colors.navHover) : 'transparent';
+  return { borderRadius: radius.pill, backgroundColor };
 }
 
 /** Nút có màu nền riêng (xám, xanh, nền tối): đậm hơn một nấc khi rê chuột. Màu lấy từ `hoverOf` trong theme. */

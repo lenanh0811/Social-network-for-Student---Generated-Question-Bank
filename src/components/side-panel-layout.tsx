@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/components/text';
 import { Card } from '@/components/card';
-import { hoverBg, smooth, type Interaction } from '@/components/interaction';
+import { navRow, smooth, type Interaction } from '@/components/interaction';
 import { PANEL_W, WIDE_BREAKPOINT } from '@/components/sections';
 import { useTopBarHeight } from '@/components/top-bar';
 import { colors, font, radius } from '@/theme';
@@ -60,15 +60,15 @@ export function PanelItem({ icon, label, hint, count, active, onPress, iconBg, i
 }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: !!active }}
-      style={(st) => [s.item, smooth, active ? { backgroundColor: colors.hover } : hoverBg(st)]}>
+      style={(st) => [s.item, smooth, navRow(st, { active })]}>
       <View style={[s.icon, { backgroundColor: active && !iconBg ? colors.primary : iconBg ?? colors.secondary }]}>
         <Ionicons name={icon} size={20} color={active && !iconBg ? colors.onPrimary : iconColor ?? colors.text} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={[s.itemLabel, active && { color: colors.primary }]} numberOfLines={2}>{label}</Text>
+        <Text style={[s.itemLabel, active && { color: colors.onSelected }]} numberOfLines={2}>{label}</Text>
         {hint ? <Text style={s.hint} numberOfLines={1}>{hint}</Text> : null}
       </View>
-      {count !== undefined ? <Text style={[s.count, active && { color: colors.primary }]}>{count}</Text> : null}
+      {count !== undefined ? <Text style={[s.count, active && { color: colors.onSelected }]}>{count}</Text> : null}
     </Pressable>
   );
 }
@@ -142,11 +142,11 @@ const s = StyleSheet.create({
   panelContent: { paddingHorizontal: 12, paddingBottom: 24, gap: 4 },
   panelTitle: { fontSize: font.xxl, fontWeight: '700', color: colors.text, paddingHorizontal: 8, marginBottom: 8 },
   panelSection: { fontSize: font.lg, fontWeight: '700', color: colors.text, paddingHorizontal: 8, marginTop: 16, marginBottom: 4 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: radius.md },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8 },
   icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   itemLabel: { fontSize: font.md, fontWeight: '600', color: colors.text },
   hint: { fontSize: font.sm, color: colors.muted },
-  count: { fontSize: font.md, fontWeight: '600', color: colors.muted, paddingRight: 6 },
+  count: { fontSize: font.md, fontWeight: '600', color: colors.muted, paddingRight: 10 },
   main: { padding: 16, paddingBottom: 48, gap: 16 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headTitle: { flexShrink: 1, fontSize: font.xl, fontWeight: '700', color: colors.text },

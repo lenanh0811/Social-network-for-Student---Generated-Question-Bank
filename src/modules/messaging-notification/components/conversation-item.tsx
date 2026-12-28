@@ -1,7 +1,7 @@
 import { View, Pressable, StyleSheet } from 'react-native';
-import { hoverBg, smooth } from '@/components/interaction';
+import { navRow, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
-import { colors, font, radius } from '@/theme';
+import { colors, font } from '@/theme';
 import { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
 import { Avatar } from "@/modules/messaging-notification/components/avatar";
 
@@ -16,7 +16,7 @@ export function ConversationItem({ data, active, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      style={(st) => [styles.item, smooth, active ? styles.active : hoverBg(st)]}
+      style={(st) => [styles.item, smooth, navRow(st, { active })]}
       onPress={() => onPress(data)}
     >
       <Avatar name={data.name} uri={data.avatarUrl} online={data.online} />
@@ -49,10 +49,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 8,
-    borderRadius: radius.md,
-  },
-  active: {
-    backgroundColor: colors.hover,
+    paddingRight: 16,
   },
   body: { flex: 1 },
   name: { fontSize: font.md, fontWeight: "600", color: colors.text },

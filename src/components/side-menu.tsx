@@ -7,10 +7,10 @@ import { Avatar } from '@/components/avatar';
 import { useLoad } from '@/hooks/use-load';
 import { useAuth } from '@/context/auth';
 import { MENU_ITEMS } from '@/constants';
-import { hoverBg, smooth } from '@/components/interaction';
+import { hoverBg, navRow, smooth } from '@/components/interaction';
 import { openPage } from '@/components/open-page';
 import { isActive, SIDEBAR_W } from '@/components/sections';
-import { colors, font, radius } from '@/theme';
+import { colors, font } from '@/theme';
 
 const useItems = () => {
   const { role } = useAuth();
@@ -23,12 +23,12 @@ export function UserAvatar({ size = 36 }: { size?: number }) {
   return <Avatar name={user.name} uri={user.avatarUrl} size={size} />;
 }
 
-/** Một dòng trong sidebar. `onWhite`: nằm trên cột nền trắng (sidebar trái) nên dùng màu hover nhạt hơn. */
+/** Một dòng trong cột bên. `onWhite`: nằm trên cột nền trắng (sidebar trái) nên dùng màu hover nhạt hơn. */
 function Item({ onPress, active, onWhite, children }: { onPress: () => void; active?: boolean; onWhite?: boolean; children: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="link" accessibilityState={{ selected: !!active }} style={(s) => [
-      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 8, borderRadius: radius.md },
-      smooth, active ? { backgroundColor: onWhite ? colors.hover : colors.hoverOnBg } : hoverBg(s, { onBg: !onWhite }),
+      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12 },
+      smooth, navRow(s, { active, onBg: !onWhite }),
     ]}>
       {children}
     </Pressable>
@@ -57,7 +57,7 @@ export function Sidebar({ top }: { top: number }) {
         </Item>
         <Item onWhite onPress={() => go('/friends')} active={isActive(path, '/friends')}>
           <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="people" size={26} color={colors.primary} /></View>
-          <Text style={{ fontWeight: '400', fontSize: font.md, color: colors.text }}>Bạn bè & theo dõi</Text>
+          <Text style={{ fontWeight: isActive(path, '/friends') ? '600' : '400', fontSize: font.md, color: isActive(path, '/friends') ? colors.onSelected : colors.text }}>Bạn bè & theo dõi</Text>
         </Item>
         {items.map((i) => {
           const active = isActive(path, i.href);
@@ -66,7 +66,7 @@ export function Sidebar({ top }: { top: number }) {
               <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name={i.icon} size={25} color={colors.primary} />
               </View>
-              <Text style={{ fontWeight: active ? '600' : '400', fontSize: font.md, color: colors.text }}>{i.label}</Text>
+              <Text style={{ fontWeight: active ? '600' : '400', fontSize: font.md, color: active ? colors.onSelected : colors.text }}>{i.label}</Text>
             </Item>
           );
         })}

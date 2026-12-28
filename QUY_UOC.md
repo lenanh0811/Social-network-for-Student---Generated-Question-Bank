@@ -143,7 +143,7 @@ Làm đủ **3 việc**, mỗi việc một dòng:
 
 **Giao diện dùng chung:** nút, ô nhập, thẻ, màu… lấy từ `@/components/*` và `@/theme`. Không tự chế màu / nút riêng. Cần màu mới thì thêm vào `src/theme.ts`, đặt tên theo công dụng.
 - Chữ: dùng `Text` ở `@/components/text` (không dùng `Text` của `react-native`, lint sẽ báo lỗi). Cỡ chữ lấy từ `font`, bo góc lấy từ `radius` trong `@/theme`, không ghi số trực tiếp.
-- Rê chuột: mọi chỗ bấm được phải có hiệu ứng, lấy từ `@/components/interaction`: `hoverBg` cho dòng/thẻ, `hoverFill` cho nút có màu nền, `hoverFade` cho ảnh và biểu tượng. Nút chỉ có biểu tượng trên thanh trên cùng thì thêm nhãn bằng `Tooltip`.
+- Rê chuột: mọi chỗ bấm được phải có hiệu ứng, lấy từ `@/components/interaction`: `hoverBg` cho dòng/thẻ, `navRow` cho dòng điều hướng ở cột bên (bo tròn, xanh nhạt khi đang chọn), `hoverFill` cho nút có màu nền, `hoverFade` cho ảnh và biểu tượng. Nút chỉ có biểu tượng trên thanh trên cùng thì thêm nhãn bằng `Tooltip`.
 - Nút: `Button` mặc định ôm vừa chữ. Chỉ thêm `full` (trải hết chiều ngang) ở trang đăng nhập/đăng ký, trong hộp thoại và trong `FooterAction`.
 - Hộp thoại: dùng `Dialog` ở `@/components/dialog`. Báo lỗi, hỏi xác nhận, báo xong việc: `notify`, `confirmAction`, `toast` ở `@/components/feedback`, không dùng `window.alert` / `window.confirm` (lint sẽ báo lỗi).
 - Nút lưu/gửi chính của trang: đặt trong `footer` của `Screen` cùng `FooterAction`. Màn trống: `<Card><Empty … /></Card>`. Ô tìm kiếm: `SearchField`.

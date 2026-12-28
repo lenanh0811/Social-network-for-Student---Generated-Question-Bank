@@ -23,6 +23,8 @@ export const colors = {
   secondary: '#E4E6EB',
   /** Nền khi rê chuột lên một mục nằm trên bề mặt trắng (dòng menu, nút Thích…). */
   hover: '#F2F2F2',
+  /** Nền khi rê chuột lên một dòng điều hướng ở cột trái. */
+  navHover: '#ECEDEF',
   /** Nền khi rê chuột lên một mục nằm trên nền xám của trang (sidebar). */
   hoverOnBg: '#E4E6EB',
   /** Nền khi đang nhấn. */
