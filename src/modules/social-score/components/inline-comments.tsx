@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from '@/components/text';
 import { smooth, type Interaction } from '@/components/interaction';
 import { useAuth } from '@/context/auth';
 import { socialApi } from '@/modules/social-score/api/social-api';
@@ -10,7 +11,7 @@ import { CommentBubble } from '@/modules/social-score/components/comment-bubble'
 import { confirmAction, notify } from '@/modules/social-score/utils/dialog';
 import { useBlockedIds } from '@/modules/relationship-privacy/hooks/use-blocked-ids';
 import { wordCount } from '@/modules/social-score/utils/text';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 const MAX_COMMENT_WORDS = 500;
 const PAGE = 5;
@@ -140,10 +141,10 @@ function TextButton({ label, onPress }: { label: string; onPress: () => void }) 
 
 const s = StyleSheet.create({
   wrap: { marginHorizontal: 12, paddingHorizontal: 4, paddingTop: 8, paddingBottom: 12, gap: 8, borderTopWidth: 1, borderTopColor: colors.hoverOnBg },
-  more: { fontSize: 15, fontWeight: '600', color: colors.muted },
-  empty: { fontSize: 14, color: colors.muted },
+  more: { fontSize: font.md, fontWeight: '600', color: colors.muted },
+  empty: { fontSize: font.md, color: colors.muted },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  field: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg, borderRadius: 20, paddingLeft: 12, paddingRight: 4, minHeight: 36 },
-  input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 8 },
+  field: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg, borderRadius: radius.pill, paddingLeft: 12, paddingRight: 4, minHeight: 36 },
+  input: { flex: 1, fontSize: font.md, color: colors.text, paddingVertical: 8 },
   send: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
 });

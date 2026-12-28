@@ -1,5 +1,6 @@
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { colors, radius, glass } from "@/theme";
+import { View, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/text';
+import { colors, font, glass, radius } from '@/theme';
 import { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
 import { Avatar } from "@/modules/messaging-notification/components/avatar";
 
@@ -55,11 +56,11 @@ const styles = StyleSheet.create({
     borderColor: glass.border,
   },
   body: { flex: 1 },
-  name: { fontSize: 16, fontWeight: "700", color: colors.text },
-  preview: { fontSize: 14, color: colors.muted, marginTop: 2 },
+  name: { fontSize: font.md, fontWeight: "700", color: colors.text },
+  preview: { fontSize: font.md, color: colors.muted, marginTop: 2 },
   previewUnread: { color: colors.text, fontWeight: "600" },
   meta: { alignItems: "flex-end", gap: 6 },
-  time: { fontSize: 12, color: colors.muted },
+  time: { fontSize: font.xs, color: colors.muted },
   badge: {
     minWidth: 22,
     height: 22,
@@ -69,5 +70,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeText: { color: colors.card, fontSize: 12, fontWeight: "700" },
+  badgeText: { color: colors.card, fontSize: font.xs, fontWeight: "700" },
 });

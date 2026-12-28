@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { hoverBg, smooth } from "@/components/interaction";
-import { colors } from "@/theme";
+import { colors, font, radius } from '@/theme';
 
 /** Khung hộp thoại giữa màn hình (tiêu đề + nút đóng), dùng chung cho các hộp thoại tin nhắn. */
 export function Dialog({ visible, title, onClose, children, footer }: {
@@ -30,11 +31,11 @@ export function Dialog({ visible, title, onClose, children, footer }: {
 const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: colors.scrim, alignItems: "center", justifyContent: "center", padding: 12 },
   dialog: {
-    width: "100%", maxWidth: 520, maxHeight: "92%", backgroundColor: colors.card, borderRadius: 12, overflow: "hidden",
+    width: "100%", maxWidth: 520, maxHeight: "92%", backgroundColor: colors.card, borderRadius: radius.lg, overflow: "hidden",
     shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12,
   },
   head: { height: 60, alignItems: "center", justifyContent: "center", borderBottomWidth: 1, borderBottomColor: colors.hoverOnBg },
-  title: { fontSize: 20, fontWeight: "700", color: colors.text },
+  title: { fontSize: font.xl, fontWeight: "700", color: colors.text },
   close: { position: "absolute", right: 12, top: 12, width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   footer: { padding: 16, borderTopWidth: 1, borderTopColor: colors.hoverOnBg },
 });

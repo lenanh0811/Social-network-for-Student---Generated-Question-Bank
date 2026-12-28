@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import { getMySubmission, listMyClasses, proposeSession, updateMySubmission } from '@/modules/exam-bank/api/client';
@@ -15,7 +15,7 @@ import { Header } from '@/components/header';
 import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 import { colors } from '@/theme';
 
 const notify = (m: string) => (Platform.OS === 'web' ? window.alert(m) : Alert.alert('Thông báo', m));
@@ -35,6 +35,20 @@ export default function SubmissionForm() {
   const [busy, setBusy] = useState(false);
   const [honest, setHonest] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
+  /** Đã được phép rời trang: gửi xong thì quay lại, hoặc đi tiếp tới trang người dùng vừa bấm. */
+  const [exit, setExit] = useState<() => void>();
+
+  // Đang soạn dở mà bấm sang trang khác: hỏi trước khi bỏ bài soạn (chỉ với phiên mới, vì phiên cũ vẫn còn bản đã lưu).
+  const navigation = useNavigation();
+  const dirty = !id && !exit && (!!title.trim() || !!content.trim() || qs.some((q) => !!q.content.trim() || q.options.some((o) => !!o.trim())));
+  usePreventRemove(dirty, ({ data }) => {
+    const leave = () => setExit(() => () => navigation.dispatch(data.action));
+    const ask = 'Bạn chưa gửi đề xuất này. Rời trang thì phần đang soạn sẽ mất.';
+    if (Platform.OS === 'web') { if (window.confirm(ask)) leave(); return; }
+    Alert.alert('Rời trang?', ask, [{ text: 'Ở lại', style: 'cancel' }, { text: 'Rời trang', style: 'destructive', onPress: leave }]);
+  });
+  // Chờ lần vẽ sau (đã thôi chặn) rồi mới rời, nếu không sẽ bị chính phần chặn ở trên giữ lại.
+  useEffect(() => { exit?.(); }, [exit]);
 
   useEffect(() => {
     (async () => {
@@ -66,13 +80,13 @@ export default function SubmissionForm() {
       if (id) await updateMySubmission(id, { title, content, sourceUrl, questions: qs });
       else await proposeSession({ title, content, sourceUrl, courseClassId: classId!, questions: qs });
       notify(id ? 'Đã cập nhật phiên đề xuất.' : 'Đã gửi đề xuất, vui lòng chờ giảng viên duyệt.');
-      router.back();
+      setExit(() => () => router.back());
     } catch (e) { notify((e as Error).message); } finally { setBusy(false); }
   };
 
-  if (loading) return <><Header title="Đề xuất câu hỏi" /><Loading /></>;
+  if (loading) return <Screen><Header title="Đề xuất câu hỏi" /><Loading /></Screen>;
   return (
-    <Screen footer={<Button title={id ? 'Lưu thay đổi' : 'Gửi đề xuất'} icon="send" loading={busy} disabled={!!error && !id && !classes.length} onPress={submit} />}>
+    <Screen footer={<FooterAction><Button title={id ? 'Lưu thay đổi' : 'Gửi đề xuất'} icon="send" loading={busy} disabled={!!error && !id && !classes.length} onPress={submit} /></FooterAction>}>
       <Header title={id ? 'Chỉnh sửa phiên gửi' : 'Đề xuất câu hỏi'} />
       {error ? <ErrorBox message={error} /> : null}
       <Card>

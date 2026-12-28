@@ -10,7 +10,7 @@ import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/header';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 import { colors } from '@/theme';
 
 /** API 25: giảng viên chỉnh sửa trực tiếp câu hỏi, có thể duyệt luôn vào ngân hàng sau khi lưu. */
@@ -33,7 +33,7 @@ export default function EditQuestion() {
     try { await editQuestion(id, d, autoApprove); router.back(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <Screen footer={<Button title={autoApprove ? 'Lưu và duyệt' : 'Lưu thay đổi'} icon="save-outline" loading={busy} onPress={save} />}>
+    <Screen footer={<FooterAction><Button title={autoApprove ? 'Lưu và duyệt' : 'Lưu thay đổi'} icon="save-outline" loading={busy} onPress={save} /></FooterAction>}>
       <Header title="Sửa câu hỏi" />
       {err ? <ErrorBox message={err} /> : null}
       <Card><QuestionEditor value={d} onChange={setD} showErrors={show} /></Card>

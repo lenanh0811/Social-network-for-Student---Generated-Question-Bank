@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { colors } from '@/theme';
+import { StyleSheet } from 'react-native';
+import { Text } from '@/components/text';
+import { colors, font } from '@/theme';
 
 /** Chữ phụ nhỏ, màu xám. */
 export function Muted({ children, style }: { children: ReactNode; style?: object }) {
@@ -8,5 +9,5 @@ export function Muted({ children, style }: { children: ReactNode; style?: object
 }
 
 const styles = StyleSheet.create({
-  muted: { fontSize: 13, color: colors.muted },
+  muted: { fontSize: font.sm, color: colors.muted },
 });

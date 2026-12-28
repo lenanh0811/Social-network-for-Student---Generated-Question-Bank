@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Button } from '@/components/button';
 import { Field } from '@/components/field';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
-import { colors, radius } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 /** Ghi chú của giảng viên trên bài báo câu hỏi được duyệt. Ai cũng xem được; chỉ giảng viên phụ trách lớp mới sửa được. */
 export function LecturerNote({ post, onUpdate }: { post: post; onUpdate: (post: post) => void }) {
@@ -66,6 +67,6 @@ const s = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
   box: { backgroundColor: colors.primarySoft, borderRadius: radius.md, padding: 12, gap: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { color: colors.primary, fontSize: 13, fontWeight: '600' },
-  note: { color: colors.text, fontSize: 14, lineHeight: 20 },
+  title: { color: colors.primary, fontSize: font.sm, fontWeight: '600' },
+  note: { color: colors.text, fontSize: font.md, lineHeight: 20 },
 });

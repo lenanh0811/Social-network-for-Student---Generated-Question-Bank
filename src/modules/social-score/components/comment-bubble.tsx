@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/text';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import type { comment } from '@/modules/social-score/api/types';
 import { Avatar } from '@/modules/social-score/components/avatar';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { go } from '@/utils/navigation';
 import { timeAgo } from '@/utils/time-ago';
 
@@ -72,15 +73,15 @@ function MenuItem({ icon, label, danger, onPress }: { icon: 'trash'; label: stri
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  bubble: { backgroundColor: colors.bg, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 },
-  name: { fontSize: 13, fontWeight: '600', color: colors.text },
-  text: { fontSize: 15, color: colors.text, lineHeight: 20 },
-  time: { fontSize: 12, color: colors.muted, marginLeft: 12 },
+  bubble: { backgroundColor: colors.bg, borderRadius: radius.bubble, paddingHorizontal: 12, paddingVertical: 8 },
+  name: { fontSize: font.sm, fontWeight: '600', color: colors.text },
+  text: { fontSize: font.md, color: colors.text, lineHeight: 20 },
+  time: { fontSize: font.xs, color: colors.muted, marginLeft: 12 },
   dots: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
   menu: {
-    position: 'absolute', width: 220, backgroundColor: colors.card, borderRadius: 12, padding: 8,
+    position: 'absolute', width: 220, backgroundColor: colors.card, borderRadius: radius.lg, padding: 8,
     shadowColor: colors.shadow, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
   },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 999 },
-  itemText: { fontSize: 15, fontWeight: '600', color: colors.text },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10, paddingVertical: 9, borderRadius: radius.md },
+  itemText: { fontSize: font.md, fontWeight: '600', color: colors.text },
 });

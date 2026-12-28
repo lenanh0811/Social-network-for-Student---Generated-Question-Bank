@@ -1,5 +1,6 @@
-import { Platform, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { colors } from '@/theme';
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Text } from '@/components/text';
+import { colors, font, radius } from '@/theme';
 
 /** Ô nhập có nhãn và dòng báo lỗi. */
 export function Field({ label, error, ...p }: TextInputProps & { label: string; error?: string }) {
@@ -9,14 +10,14 @@ export function Field({ label, error, ...p }: TextInputProps & { label: string; 
       <TextInput
         placeholderTextColor={colors.muted}
         {...p}
-        style={[styles.input, p.multiline && { borderRadius: 20, minHeight: 80, textAlignVertical: 'top' }, !!error && { borderColor: colors.danger }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+        style={[styles.input, p.multiline && { minHeight: 88, textAlignVertical: 'top' }, !!error && { borderColor: colors.danger }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
       />
-      {error ? <Text style={{ color: colors.danger, fontSize: 12 }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger, fontSize: font.xs }}>{error}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 13, fontWeight: '600', color: colors.text },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 12, paddingHorizontal: 18, fontSize: 15, backgroundColor: colors.card, color: colors.text },
+  label: { fontSize: font.sm, fontWeight: '600', color: colors.text },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 12, minHeight: 42, fontSize: font.md, backgroundColor: colors.card, color: colors.text },
 });

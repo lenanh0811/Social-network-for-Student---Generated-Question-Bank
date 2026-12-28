@@ -10,6 +10,7 @@ import { Field } from '@/components/field';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
 import { Segmented } from '@/components/segmented';
+import { font } from '@/theme';
 
 /**
  * POST /auth/admin/register — body theo Swagger: email, password, role, device_id.
@@ -49,7 +50,7 @@ export default function RegisterScreen() {
     <AuthShell
       title="Tạo tài khoản"
       subtitle="Chỉ mất một phút. Chúng tôi sẽ gửi mã xác thực OTP tới email của bạn."
-      footer={<Row><Muted style={{ fontSize: 14 }}>Đã có tài khoản?</Muted><TextLink title="Đăng nhập" onPress={() => router.replace('/login')} /></Row>}
+      footer={<Row><Muted style={{ fontSize: font.md }}>Đã có tài khoản?</Muted><TextLink title="Đăng nhập" onPress={() => router.replace('/login')} /></Row>}
     >
       {formError ? <Notice>{formError}</Notice> : null}
       <Segmented value={role} onChange={setRole} options={[{ value: 'student', label: 'Sinh viên' }, { value: 'lecturer', label: 'Giảng viên' }]} />

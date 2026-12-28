@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/text';
 import { useState } from 'react';
 import { UserPostList } from '@/modules/social-score/components/user-post-list';
 import { ComposerCard } from '@/modules/social-score/components/composer-card';
@@ -14,7 +15,7 @@ import { ActionRow, InfoRow, Notice } from '@/modules/auth-user/components/auth-
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
 import { MENU_ITEMS } from '@/constants';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -121,9 +122,9 @@ function Hero({ tab, setTab }: { tab: 'posts' | 'about' | 'more'; setTab: (t: 'p
       subtitle={[role === 'student' ? 'Sinh viên' : role === 'lecturer' ? 'Giảng viên' : 'Quản trị viên', user.faculty, role === 'student' ? user.major : undefined].filter(Boolean).join(' · ')}
       bio={user.bio}
       badge={user.verified ? null : <Badge label="Chưa xác thực" fg={colors.warning} bg={colors.warningSoft} />}
-      meta={friends.data ? <Text style={{ fontSize: 15, fontWeight: '600', color: colors.muted }}>{friends.data.total} bạn bè</Text> : null}
+      meta={friends.data ? <Text style={{ fontSize: font.md, fontWeight: '600', color: colors.muted }}>{friends.data.total} bạn bè</Text> : null}
       action={(
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
           <Button icon="add" title="Tạo bài viết" onPress={() => go('/create')} />
           <Button icon="pencil" variant="outline" title="Chỉnh sửa trang cá nhân" onPress={() => go('/account/edit')} />
         </View>
@@ -141,7 +142,7 @@ function StatGrid({ items }: { items: { label: string; value?: number | string; 
       {items.map((it) => (
         <Pressable key={it.label} disabled={!it.onPress} onPress={it.onPress} style={({ pressed }) => ({ flexGrow: 1, flexBasis: 130, opacity: pressed ? 0.8 : 1 })}>
           <Card style={{ gap: 2 }}>
-            <Text style={{ fontSize: 26, fontWeight: '700', color: colors.primary }}>{it.value ?? '–'}</Text>
+            <Text style={{ fontSize: font.xxl, fontWeight: '700', color: colors.primary }}>{it.value ?? '–'}</Text>
             <Muted>{it.label}</Muted>
           </Card>
         </Pressable>

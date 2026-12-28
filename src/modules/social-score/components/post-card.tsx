@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { ImageGrid } from '@/components/image-grid';
@@ -17,7 +18,7 @@ import { ReactionButton } from '@/modules/social-score/components/reaction-butto
 import { InlineComments, type InlineCommentsHandle } from '@/modules/social-score/components/inline-comments';
 import { PostMenu } from '@/modules/social-score/components/post-menu';
 import { timeAgo } from '@/utils/time-ago';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 export function PostCard({ post, onOpen, onUpdate, onDeleted, detail = false, menu = true }: {
   post: post;
@@ -127,15 +128,15 @@ function Summary({ post, onOpenComments }: { post: post; onOpenComments: () => v
 const styles = StyleSheet.create({
   authorRow: { padding: 16, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   authorLink: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  authorName: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  authorName: { color: colors.text, fontSize: font.md, fontWeight: '600' },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
-  timestamp: { color: colors.muted, fontSize: 12 },
+  timestamp: { color: colors.muted, fontSize: font.xs },
   actionRow: { marginHorizontal: 12, paddingVertical: 4, borderTopWidth: 1, borderTopColor: colors.hoverOnBg, flexDirection: 'row', gap: 4 },
-  action: { flex: 1, minHeight: 36, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  actionText: { color: colors.muted, fontSize: 15, fontWeight: '600' },
+  action: { flex: 1, minHeight: 36, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  actionText: { color: colors.muted, fontSize: font.md, fontWeight: '600' },
   underline: { textDecorationLine: 'underline' },
   summary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
   summaryLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  summaryText: { color: colors.muted, fontSize: 15 },
+  summaryText: { color: colors.muted, fontSize: font.md },
   likeIcon: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.like, alignItems: 'center', justifyContent: 'center' },
 });

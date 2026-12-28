@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { hoverBg, smooth } from "@/components/interaction";
@@ -10,7 +11,7 @@ import { toConversationItem } from "@/modules/messaging-notification/api/adapter
 import { listHiddenConversations, lockHidden, setHiddenChatPin, unhideConversation, unlockHidden } from "@/modules/messaging-notification/api/extra";
 import type { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
 import { Dialog } from "@/modules/messaging-notification/components/dialog";
-import { colors } from "@/theme";
+import { colors, font, radius } from '@/theme';
 
 const onlyDigits = (t: string) => t.replace(/\D/g, "").slice(0, 6);
 
@@ -129,12 +130,12 @@ export function HiddenVault({ visible, onClose, onOpen, onChanged }: {
 }
 
 const s = StyleSheet.create({
-  label: { fontSize: 13, fontWeight: "600", color: colors.text },
-  pin: { borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 18, fontSize: 22, letterSpacing: 8, textAlign: "center", color: colors.text },
-  muted: { fontSize: 13, color: colors.muted },
+  label: { fontSize: font.sm, fontWeight: "600", color: colors.text },
+  pin: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 18, fontSize: font.xl, letterSpacing: 8, textAlign: "center", color: colors.text },
+  muted: { fontSize: font.sm, color: colors.muted },
   link: { color: colors.primary, fontWeight: "600" },
   headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  open: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, padding: 6, borderRadius: 999 },
-  name: { fontSize: 15, fontWeight: "600", color: colors.text },
+  open: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, padding: 6, borderRadius: radius.md },
+  name: { fontSize: font.md, fontWeight: "600", color: colors.text },
 });

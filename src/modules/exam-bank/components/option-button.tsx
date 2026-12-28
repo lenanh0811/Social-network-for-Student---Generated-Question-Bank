@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 import { smooth, type Interaction } from '@/components/interaction';
-import { colors, radius } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { LETTERS } from './question-card';
 
 /**
@@ -25,7 +26,7 @@ export function OptionButton({ index, text, selected, verdict, disabled, onPress
       <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: accent ?? colors.bg }}>
         <Text style={{ fontWeight: '600', color: accent ? colors.onPrimary : colors.text }}>{LETTERS[index]}</Text>
       </View>
-      <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>{text}</Text>
+      <Text style={{ flex: 1, fontSize: font.md, color: colors.text }}>{text}</Text>
       {verdict === 'correct' ? <Ionicons name="checkmark-circle" size={22} color={colors.success} />
         : verdict === 'wrong' ? <Ionicons name="close-circle" size={22} color={colors.danger} /> : null}
     </Pressable>

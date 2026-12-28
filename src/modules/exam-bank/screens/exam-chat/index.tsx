@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Text } from '@/components/text';
 import { generateExam, listLecturerClasses } from '@/modules/exam-bank/api/client';
 import type { DifficultyMix, Exam, ExamParams, LecturerClass } from '@/modules/exam-bank/api/types';
-import { colors, glass } from '@/theme';
+import { colors, font, glass, radius } from '@/theme';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
 import { Glass } from '@/components/glass';
@@ -11,6 +12,7 @@ import { GlassBackdrop } from '@/components/glass-backdrop';
 import { go } from '@/utils/navigation';
 import { Header } from '@/components/header';
 import { Muted } from '@/components/muted';
+import { useTopBarHeight } from '@/components/top-bar';
 import { Row } from '@/components/row';
 
 interface Msg { id: string; from: 'lecturer' | 'ai'; text: string; exam?: Exam }
@@ -49,6 +51,7 @@ export default function ExamChat() {
   const last = useRef<ExamParams>(undefined);
   const myClasses = useRef<LecturerClass[]>(undefined);
   const scroll = useRef<ScrollViewInstance>(null);
+  const top = useTopBarHeight();
   const end = () => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60);
 
   const send = async (t = text) => {
@@ -72,20 +75,20 @@ export default function ExamChat() {
 
   return (
     <GlassBackdrop>
-      <Header title="Tạo đề với AI" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, paddingTop: (Platform.OS === 'web' ? 72 : 108) + 8, gap: 12, alignItems: 'center' }}>
-          <View style={{ width: '100%', maxWidth: 720, gap: 12 }}>
+        <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, paddingTop: top + 16, gap: 12, alignItems: 'center' }}>
+          <View style={{ width: '100%', maxWidth: 680, gap: 12 }}>
+            <Header title="Tạo đề với AI" />
             {msgs.map((m) => (
               <View key={m.id} style={{ alignItems: m.from === 'lecturer' ? 'flex-end' : 'flex-start' }}>
                 {m.from === 'lecturer' ? (
-                  <View style={{ maxWidth: '88%', backgroundColor: colors.primary, borderRadius: 20, borderBottomRightRadius: 6, paddingVertical: 10, paddingHorizontal: 14 }}><Text style={{ color: colors.onPrimary }}>{m.text}</Text></View>
+                  <View style={{ maxWidth: '88%', backgroundColor: colors.primary, borderRadius: radius.bubble, borderBottomRightRadius: 6, paddingVertical: 10, paddingHorizontal: 14 }}><Text style={{ color: colors.onPrimary }}>{m.text}</Text></View>
                 ) : (
-                  <Glass strong style={{ maxWidth: '92%', borderRadius: 20, borderBottomLeftRadius: 6, padding: 12, gap: 8 }}>
+                  <Glass strong style={{ maxWidth: '92%', borderRadius: radius.bubble, borderBottomLeftRadius: 6, padding: 12, gap: 8 }}>
                     <Row style={{ gap: 6 }}><Ionicons name="sparkles" size={16} color={colors.accent} /><Text style={{ fontWeight: '600', color: colors.text }}>AI</Text></Row>
                     <Text style={{ color: colors.text }}>{m.text}</Text>
                     {m.exam ? (
-                      <View style={{ backgroundColor: colors.card, borderRadius: 14, padding: 10, gap: 6, borderWidth: 1, borderColor: glass.edge }}>
+                      <View style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: 10, gap: 6, borderWidth: 1, borderColor: glass.edge }}>
                         <Text style={{ fontWeight: '600', color: colors.text }}>{m.exam.title}</Text>
                         {m.exam.questions.slice(0, 4).map((q, i) => <Text key={q.id} numberOfLines={1} style={{ color: colors.text }}>{i + 1}. {q.content}</Text>)}
                         {m.exam.questions.length > 4 ? <Muted>… và {m.exam.questions.length - 4} câu nữa</Muted> : null}
@@ -102,14 +105,14 @@ export default function ExamChat() {
             {busy ? <Muted>AI đang tạo đề…</Muted> : null}
           </View>
         </ScrollView>
-        <Glass strong style={{ margin: 10, borderRadius: 28, padding: 8, gap: 8, alignSelf: 'center', width: '100%', maxWidth: 720 }}>
+        <Glass strong style={{ margin: 10, borderRadius: radius.lg, padding: 8, gap: 8, alignSelf: 'center', width: '100%', maxWidth: 680 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 4 }}>
             {QUICK.map((q) => <Chip key={q} label={q} onPress={() => send(q)} />)}
-            <Chip label="📝 Tạo bằng form" onPress={() => go('/exam-bank/exam/generate')} />
+            <Chip icon="document-text-outline" label="Tạo bằng form" onPress={() => go('/exam-bank/exam/generate')} />
           </ScrollView>
           <Row style={{ flexWrap: 'nowrap' }}>
             <TextInput value={text} onChangeText={setText} onSubmitEditing={() => send()} placeholder="Mô tả đề thi bạn muốn tạo…" placeholderTextColor={colors.muted}
-              style={[{ flex: 1, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.card, color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]} />
+              style={[{ flex: 1, height: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.bg, color: colors.text, fontSize: font.md }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]} />
             <Pressable onPress={() => send()} disabled={!text.trim() || busy} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || busy ? 0.45 : 1 }}>
               <Ionicons name="arrow-up" size={22} color={colors.onPrimary} />
             </Pressable>

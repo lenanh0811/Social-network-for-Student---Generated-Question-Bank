@@ -1,20 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { getBadge, listMyBadges, listUserBadges, TIER, TRIGGER, type Badge } from '@/modules/auth-user/api/extra';
 import { Card } from '@/components/card';
 import { H2 } from '@/components/heading';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
 import { Muted } from '@/components/muted';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { fmtDate } from '@/utils/format-date';
 import { go } from '@/utils/navigation';
 
-/** Biểu tượng huy hiệu: ảnh nếu có, không thì huy chương tô màu theo cấp bậc. */
+/** Biểu tượng huy hiệu: ảnh nếu có, không có hoặc link hỏng thì huy chương tô màu theo cấp bậc. */
 export function BadgeIcon({ b, size = 48 }: { b: Badge; size?: number }) {
+  const [failed, setFailed] = useState<string>();
   const color = b.tier ? TIER[b.tier].color : colors.primary;
-  if (b.iconUrl) return <Image source={{ uri: b.iconUrl }} style={{ width: size, height: size, borderRadius: size / 2, opacity: b.active ? 1 : 0.5 }} />;
+  if (b.iconUrl && failed !== b.iconUrl) return <Image onError={() => setFailed(b.iconUrl)} source={{ uri: b.iconUrl }} style={{ width: size, height: size, borderRadius: size / 2, opacity: b.active ? 1 : 0.5 }} />;
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: `${color}22`, alignItems: 'center', justifyContent: 'center', opacity: b.active ? 1 : 0.5 }}>
       <Ionicons name="medal" size={size * 0.58} color={color} />
@@ -81,14 +83,14 @@ export function BadgesCard({ userId }: { userId?: string }) {
 
 const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  item: { width: 92, alignItems: 'center', gap: 4, padding: 6, borderRadius: 12 },
-  itemName: { fontSize: 12, fontWeight: '600', color: colors.text, textAlign: 'center' },
+  item: { width: 92, alignItems: 'center', gap: 4, padding: 6, borderRadius: radius.lg },
+  itemName: { fontSize: font.xs, fontWeight: '600', color: colors.text, textAlign: 'center' },
   backdrop: { flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 16 },
   dialog: {
-    width: '100%', maxWidth: 380, backgroundColor: colors.card, borderRadius: 12, padding: 20, alignItems: 'center', gap: 8,
+    width: '100%', maxWidth: 380, backgroundColor: colors.card, borderRadius: radius.lg, padding: 20, alignItems: 'center', gap: 8,
     shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12,
   },
-  name: { fontSize: 20, fontWeight: '700', color: colors.text, textAlign: 'center' },
-  desc: { fontSize: 15, color: colors.text, textAlign: 'center' },
-  close: { marginTop: 8, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 999 },
+  name: { fontSize: font.xl, fontWeight: '700', color: colors.text, textAlign: 'center' },
+  desc: { fontSize: font.md, color: colors.text, textAlign: 'center' },
+  close: { marginTop: 8, paddingHorizontal: 24, paddingVertical: 10, borderRadius: radius.pill },
 });

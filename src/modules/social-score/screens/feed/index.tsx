@@ -60,10 +60,7 @@ export function FeedScreen({ onOpenPost, onCreatePost }: { onOpenPost: (post: po
         scrollRef={scroll} onRefresh={reload} refreshing={refreshing}
         onEndReached={feed.error ? undefined : feed.loadMore}
       >
-        <ComposerCard onCreate={onCreatePost} />
-        <View style={styles.tools}>
-          <Button small variant="soft" icon="refresh" title="Làm mới" loading={refreshing} onPress={reload} />
-        </View>
+        <ComposerCard onCreate={onCreatePost} onRefresh={reload} refreshing={refreshing} />
 
         {feed.loading ? <Loading /> : feed.error && feed.posts.length === 0 ? (
           <ErrorBox message={feed.error} onRetry={reload} />
@@ -88,6 +85,5 @@ export function FeedScreen({ onOpenPost, onCreatePost }: { onOpenPost: (post: po
 }
 
 const styles = StyleSheet.create({
-  tools: { flexDirection: 'row', justifyContent: 'flex-end' },
   newPosts: { position: 'absolute', top: 68, left: 0, right: 0, alignItems: 'center', pointerEvents: 'box-none' },
 });

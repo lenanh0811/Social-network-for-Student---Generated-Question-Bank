@@ -1,7 +1,8 @@
 import { toConversationItem, toMessageItem } from '../../api/adapters';
 import { useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/components/text';
 import { useAuth } from "@/context/auth";
 import { useChatSocket } from "@/modules/messaging-notification/hooks/use-chat-socket";
 import { useChatStore } from "@/modules/messaging-notification/store/chat-store";

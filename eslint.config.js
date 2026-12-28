@@ -7,4 +7,12 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    // Chữ phải dùng thành phần chung để cỡ chữ, giãn dòng nhất quán.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/components/text.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [{ name: 'react-native', importNames: ['Text'], message: "Dùng Text từ '@/components/text'." }] }],
+    },
+  },
 ]);

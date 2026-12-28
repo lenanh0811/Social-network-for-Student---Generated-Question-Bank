@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -19,7 +20,7 @@ import type { post, search_question, search_results, search_session, search_subj
 import { Avatar } from '@/modules/social-score/components/avatar';
 import { PostCard } from '@/modules/social-score/components/post-card';
 import { openSearch } from '@/modules/social-score/components/search-box';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { go } from '@/utils/navigation';
 
 const ROLE = { student: 'Sinh viên', lecturer: 'Giảng viên', admin: 'Quản trị viên' } as const;
@@ -209,7 +210,7 @@ function PersonResult({ person }: { person: social_user }) {
             : <Button small variant="outline" title={state === 'friends' ? 'Bạn bè' : 'Đã gửi lời mời'} onPress={() => go(`/users/${person.id}`)} />
         ) : null}
       </ResultRow>
-      {error ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 76 }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger, fontSize: font.xs, marginLeft: 76 }}>{error}</Text> : null}
     </View>
   );
 }
@@ -274,14 +275,14 @@ function SessionResult({ s }: { s: search_session }) {
 }
 
 const st = StyleSheet.create({
-  heading: { fontSize: 20, fontWeight: '700', color: colors.text },
+  heading: { fontSize: font.xl, fontWeight: '700', color: colors.text },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },
-  sectionTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
-  link: { fontSize: 15, color: colors.primary },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 12 },
-  iconBox: { width: 48, height: 48, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 16, fontWeight: '600', color: colors.text },
-  text: { fontSize: 15, color: colors.text, lineHeight: 20 },
-  muted: { fontSize: 13, color: colors.muted },
+  sectionTitle: { fontSize: font.xl, fontWeight: '700', color: colors.text },
+  link: { fontSize: font.md, color: colors.primary },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: radius.lg },
+  iconBox: { width: 48, height: 48, borderRadius: radius.lg, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: font.lg, fontWeight: '600', color: colors.text },
+  text: { fontSize: font.md, color: colors.text, lineHeight: 20 },
+  muted: { fontSize: font.sm, color: colors.muted },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

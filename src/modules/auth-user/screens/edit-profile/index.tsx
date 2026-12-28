@@ -13,7 +13,7 @@ import { Field } from '@/components/field';
 import { H2 } from '@/components/heading';
 import { Header } from '@/components/header';
 import { Muted } from '@/components/muted';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 import { Segmented } from '@/components/segmented';
 
 /** PUT /users/me (full_name, bio, gender, date_of_birth) */
@@ -51,10 +51,10 @@ export default function EditProfileScreen() {
   };
 
   return (
-    <Screen footer={<Button title="Lưu thay đổi" icon="checkmark" onPress={save} loading={saving} />}>
+    <Screen footer={<FooterAction><Button title="Lưu thay đổi" icon="checkmark" onPress={save} loading={saving} /></FooterAction>}>
       <Header title="Chỉnh sửa hồ sơ" />
       <Card style={{ alignItems: 'center' }}>
-        <Avatar name={f.fullName || user.name} size={80} />
+        <Avatar name={f.fullName || user.name} uri={user.avatarUrl} size={80} />
         <Muted>{user.email}</Muted>
       </Card>
       {formError ? <Notice>{formError}</Notice> : null}
@@ -75,7 +75,6 @@ export default function EditProfileScreen() {
         {role === 'student' ? <InfoRow icon="school-outline" label="Chuyên ngành" value={user.major} /> : null}
         {role === 'student' ? <InfoRow icon="people-outline" label="Lớp" value={user.className} /> : null}
       </Card>
-      <View style={{ height: 40 }} />
     </Screen>
   );
 }

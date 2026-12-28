@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { assignStudents, getCourseClass, listActiveLecturers, listClassStudents, type AssignResult } from '@/modules/exam-bank/api/extra';
 import { Avatar } from '@/components/avatar';
 import { Badge } from '@/components/badge';
@@ -16,7 +17,7 @@ import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 import { fmtDate } from '@/utils/format-date';
 import { go } from '@/utils/navigation';
 
@@ -55,7 +56,7 @@ export default function ClassDetail() {
       {c ? (
         <Card>
           <H1>{c.classCode}</H1>
-          <Text style={{ color: colors.text, fontSize: 16 }}>{[c.subjectCode, c.subjectName].filter(Boolean).join(' · ')}</Text>
+          <Text style={{ color: colors.text, fontSize: font.md }}>{[c.subjectCode, c.subjectName].filter(Boolean).join(' · ')}</Text>
           <Row>
             {c.semesterName ? <Muted>{c.semesterName}</Muted> : null}
             {c.activeSemester ? <Badge label="Học kỳ hiện tại" fg={colors.success} bg={colors.successSoft} /> : null}

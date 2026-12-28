@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
+import { Text } from '@/components/text';
 import { useAuth } from '@/context/auth';
 import { getMe } from '@/modules/auth-user/api/client';
 import {
@@ -20,7 +21,7 @@ import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { TabBar } from '@/components/tab-bar';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { fmtDate } from '@/utils/format-date';
 
 type Sort = 'NEWEST' | 'PRICE_ASC' | 'PRICE_DESC' | 'RARITY';
@@ -33,7 +34,7 @@ const ACQUIRE: Record<string, string> = { ACHIEVEMENT: 'Thành tích', SHOP_PURC
 function Preview({ c }: { c: Cosmetic }) {
   const color = c.rarity ? RARITY[c.rarity].color : colors.primary;
   return (
-    <View style={{ width: 72, height: 72, borderRadius: 16, backgroundColor: `${color}18`, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+    <View style={{ width: 72, height: 72, borderRadius: radius.lg, backgroundColor: `${color}18`, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       {c.assetUrl ? <Image source={{ uri: c.assetUrl }} style={{ width: 72, height: 72 }} resizeMode="contain" />
         : <Ionicons name={c.type === 'CHAT_BUBBLE' ? 'chatbubble-ellipses' : 'aperture'} size={36} color={color} />}
     </View>
@@ -72,7 +73,7 @@ export default function ShopScreen() {
       <Header title="Cửa hàng vật phẩm" />
       <Card style={{ padding: 0, gap: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14 }}>
-          <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>Vật phẩm trang trí</Text>
+          <Text style={{ fontSize: font.xl, fontWeight: '700', color: colors.text }}>Vật phẩm trang trí</Text>
           {shop.data ? (
             <Row style={{ gap: 4 }}><Ionicons name="wallet" size={18} color={colors.accent} /><Text style={{ fontWeight: '700', color: colors.text }}>{shop.data.points} SQB Coins</Text></Row>
           ) : null}
@@ -97,17 +98,17 @@ export default function ShopScreen() {
               <Card key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <Preview c={c} />
                 <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text }}>{c.name}</Text>
+                  <Text style={{ fontSize: font.lg, fontWeight: '700', color: colors.text }}>{c.name}</Text>
                   <Row>
                     {c.rarity ? <Badge label={RARITY[c.rarity].label} fg={RARITY[c.rarity].color} bg={`${RARITY[c.rarity].color}18`} /> : null}
                     {c.type ? <Muted>{COSMETIC_TYPE[c.type]}</Muted> : null}
                   </Row>
                   {c.description ? <Muted>{c.description}</Muted> : null}
-                  {c.availableUntil ? <Text style={{ color: colors.warning, fontSize: 13 }}>Mở bán tới {fmtDate(c.availableUntil)}</Text> : null}
+                  {c.availableUntil ? <Text style={{ color: colors.warning, fontSize: font.sm }}>Mở bán tới {fmtDate(c.availableUntil)}</Text> : null}
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 6 }}>
                   <Text style={{ fontWeight: '700', color: colors.text }}>{c.price ?? 0} coins</Text>
-                  {c.originalPrice && c.originalPrice > (c.price ?? 0) ? <Text style={{ color: colors.muted, textDecorationLine: 'line-through', fontSize: 12 }}>{c.originalPrice}</Text> : null}
+                  {c.originalPrice && c.originalPrice > (c.price ?? 0) ? <Text style={{ color: colors.muted, textDecorationLine: 'line-through', fontSize: font.xs }}>{c.originalPrice}</Text> : null}
                   {c.owned ? <Text style={{ color: colors.success, fontWeight: '600' }}>Đã sở hữu</Text>
                     : <Button small title={short ? 'Không đủ xu' : 'Mua'} disabled={short} loading={busy === `b${c.id}`} onPress={() => buy(c)} />}
                 </View>
@@ -127,7 +128,7 @@ export default function ShopScreen() {
               <Card key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <Preview c={c} />
                 <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text }}>{c.name}</Text>
+                  <Text style={{ fontSize: font.lg, fontWeight: '700', color: colors.text }}>{c.name}</Text>
                   <Muted>{[c.type ? COSMETIC_TYPE[c.type] : undefined, c.acquireMethod ? ACQUIRE[c.acquireMethod] ?? c.acquireMethod : undefined, c.unlockedAt ? `nhận ${fmtDate(c.unlockedAt)}` : undefined].filter(Boolean).join(' · ')}</Muted>
                 </View>
                 <Button small variant={on ? 'outline' : 'primary'} title={on ? 'Tháo ra' : 'Trang bị'} loading={busy === `e${c.id}`} onPress={() => equip(c, !on)} />

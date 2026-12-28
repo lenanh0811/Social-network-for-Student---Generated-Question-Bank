@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 import { reportQuestion } from '@/modules/exam-bank/api/client';
 import type { Question } from '@/modules/exam-bank/api/types';
 import { Button } from '@/components/button';

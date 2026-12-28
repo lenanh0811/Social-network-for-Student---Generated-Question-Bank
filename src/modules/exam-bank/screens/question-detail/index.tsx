@@ -1,6 +1,7 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { answerQuestion, getCachedQuestion, getQuestionStatistics, listRatings, rateQuestion } from '@/modules/exam-bank/api/client';
 import type { AnswerResult, Question } from '@/modules/exam-bank/api/types';
 import { LETTERS } from '@/modules/exam-bank/components/question-card';
@@ -26,7 +27,7 @@ import { Stars } from '@/components/stars';
 import { DifficultyBadge } from '@/modules/exam-bank/components/badges';
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 
 type Tab = 'answer' | 'stats' | 'ratings';
 
@@ -44,7 +45,7 @@ export default function QuestionDetail() {
       <Header title="Câu hỏi" />
       <Card>
         <Row>{q.difficulty ? <DifficultyBadge d={q.difficulty} /> : null}<Muted>{[q.topic, q.subject].filter(Boolean).join(' · ')}</Muted></Row>
-        <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>{q.content}</Text>
+        <Text style={{ fontSize: font.lg, fontWeight: '600', color: colors.text }}>{q.content}</Text>
         <ImageGrid urls={q.imageUrls ?? []} height={280} />
         {q.authorName ? <Muted>Đóng góp bởi {q.authorName}</Muted> : null}
         {role === 'lecturer' ? (
@@ -83,7 +84,7 @@ function AnswerTab({ q }: { q: Question }) {
       ))}
       {res ? (
         <Card style={{ backgroundColor: res.correct ? colors.successSoft : colors.dangerSoft, borderColor: res.correct ? colors.success : colors.danger }}>
-          <Text style={{ fontWeight: '600', fontSize: 16, color: res.correct ? colors.success : colors.danger }}>{res.correct ? 'Chính xác! 🎉' : `Chưa đúng — đáp án đúng là ${LETTERS[res.correctIndex]}`}</Text>
+          <Text style={{ fontWeight: '600', fontSize: font.lg, color: res.correct ? colors.success : colors.danger }}>{res.correct ? 'Chính xác!' : `Chưa đúng — đáp án đúng là ${LETTERS[res.correctIndex]}`}</Text>
           {res.explanation ? <Text style={{ color: colors.text }}>{res.explanation}</Text> : null}
         </Card>
       ) : answered ? (
@@ -110,8 +111,8 @@ function StatsTab({ id, options, correct }: { id: string; options: string[]; cor
   return (
     <Card>
       <Row style={{ justifyContent: 'space-around' }}>
-        <View style={{ alignItems: 'center' }}><Text style={{ fontSize: 28, fontWeight: '600', color: colors.primary }}>{data.totalAnswers}</Text><Muted>lượt trả lời</Muted></View>
-        <View style={{ alignItems: 'center' }}><Text style={{ fontSize: 28, fontWeight: '600', color: colors.success }}>{Math.round(data.correctRate * 100)}%</Text><Muted>trả lời đúng</Muted></View>
+        <View style={{ alignItems: 'center' }}><Text style={{ fontSize: font.xxl, fontWeight: '600', color: colors.primary }}>{data.totalAnswers}</Text><Muted>lượt trả lời</Muted></View>
+        <View style={{ alignItems: 'center' }}><Text style={{ fontSize: font.xxl, fontWeight: '600', color: colors.success }}>{Math.round(data.correctRate * 100)}%</Text><Muted>trả lời đúng</Muted></View>
       </Row>
       {data.rating ? (
         <Row style={{ gap: 8 }}>
@@ -122,7 +123,7 @@ function StatsTab({ id, options, correct }: { id: string; options: string[]; cor
       <H2>Phân bố lựa chọn</H2>
       {options.map((o, i) => (
         <View key={i} style={{ gap: 4 }}>
-          <Text numberOfLines={1} style={{ fontSize: 13, color: colors.text }}>{LETTERS[i]}. {o}{i === correct ? '  ✓' : ''}</Text>
+          <Text numberOfLines={1} style={{ fontSize: font.sm, color: colors.text }}>{LETTERS[i]}. {o}{i === correct ? '  ✓' : ''}</Text>
           <Row style={{ flexWrap: 'nowrap' }}>
             <Bar ratio={data.distribution[i] / max} color={i === correct ? colors.success : colors.blue} />
             <Text style={{ width: 28, textAlign: 'right', fontWeight: '600' }}>{data.distribution[i]}</Text>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
@@ -9,7 +10,7 @@ import { MediaUpload } from '@/modules/social-score/components/media-upload';
 import { PostCard } from '@/modules/social-score/components/post-card';
 import { notify } from '@/modules/social-score/utils/dialog';
 import { wordCount } from '@/modules/social-score/utils/text';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 import { CommentContext } from '@/modules/social-score/components/comment-context';
 
 const MAX_POST_WORDS = 500;
@@ -72,9 +73,9 @@ export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing =
             value={content}
             onChangeText={setContent}
             placeholderTextColor={colors.muted}
-            style={{ minHeight: 130, fontSize: 15, color: colors.text, textAlignVertical: 'top' }}
+            style={{ minHeight: 130, fontSize: font.md, color: colors.text, textAlignVertical: 'top' }}
           />
-          <Text style={{ textAlign: 'right', color: colors.muted, fontSize: 12 }}>{wordCount(content)}/{MAX_POST_WORDS} từ</Text>
+          <Text style={{ textAlign: 'right', color: colors.muted, fontSize: font.xs }}>{wordCount(content)}/{MAX_POST_WORDS} từ</Text>
           <MediaUpload value={media} onChange={setMedia} />
           <Button title="Lưu thay đổi" onPress={saveEdit} loading={saving} />
         </Card>

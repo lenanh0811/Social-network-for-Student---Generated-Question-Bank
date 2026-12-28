@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 import { listGame1Classes, listMySubmissions, listSubjects, placeGame1, placeGame2, placeGame4 } from '@/modules/exam-bank/api/client';
 import { questionCountOf } from '@/modules/exam-bank/api/types';
 import { GameShell } from './game-shell';
 import { GAME_META } from './meta';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, radius } from '@/theme';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -46,7 +47,7 @@ export function Mg1({ onClose }: { onClose?: () => void }) {
         <>
           {data.map((c) => (
             <Pressable key={c.classId} disabled={c.alreadyPredicted} onPress={() => { setCls(c.classId); clear(); }} style={{ opacity: c.alreadyPredicted ? 0.6 : 1 }}>
-              <Row style={{ flexWrap: 'nowrap', padding: 10, borderRadius: 14, backgroundColor: cls === c.classId ? colors.primarySoft : colors.card, borderWidth: 1, borderColor: cls === c.classId ? colors.primary : colors.card }}>
+              <Row style={{ flexWrap: 'nowrap', padding: 10, borderRadius: radius.md, backgroundColor: cls === c.classId ? colors.primarySoft : colors.card, borderWidth: 1, borderColor: cls === c.classId ? colors.primary : colors.card }}>
                 <Ionicons name={cls === c.classId ? 'radio-button-on' : 'radio-button-off'} size={22} color={cls === c.classId ? colors.primary : colors.muted} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontWeight: '600', color: colors.text }}>{c.subjectName} · {c.classCode}</Text>
@@ -83,8 +84,8 @@ export function Mg2({ onClose }: { onClose?: () => void }) {
           {s ? (
             <>
               <Row style={{ flexWrap: 'nowrap' }}>
-                <View style={{ flex: 1 }}><Field label="🤖 Câu do AI được duyệt" value={llm} onChangeText={(t) => { setLlm(digits(t)); clear(); }} keyboardType="number-pad" placeholder="0" /></View>
-                <View style={{ flex: 1 }}><Field label="✍️ Câu tự làm được duyệt" value={human} onChangeText={(t) => { setHuman(digits(t)); clear(); }} keyboardType="number-pad" placeholder="0" /></View>
+                <View style={{ flex: 1 }}><Field label="Câu do AI được duyệt" value={llm} onChangeText={(t) => { setLlm(digits(t)); clear(); }} keyboardType="number-pad" placeholder="0" /></View>
+                <View style={{ flex: 1 }}><Field label="Câu tự làm được duyệt" value={human} onChangeText={(t) => { setHuman(digits(t)); clear(); }} keyboardType="number-pad" placeholder="0" /></View>
               </Row>
               <MsgText m={msg} />
               <Button title="Gửi dự đoán" icon="flash" disabled={!llm || !human} loading={busy} onPress={() => run(() => placeGame2(s.id, +llm, +human), 'Đã ghi nhận dự đoán của bạn!')} />

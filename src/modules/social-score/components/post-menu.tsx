@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/text';
 import { hoverBg, smooth } from '@/components/interaction';
 import { useAuth } from '@/context/auth';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
 import { confirmAction, notify } from '@/modules/social-score/utils/dialog';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { go } from '@/utils/navigation';
 
 type Item = { icon: keyof typeof Ionicons.glyphMap; label: string; hint?: string; danger?: boolean; onPress: () => void };
@@ -95,11 +96,11 @@ export function PostMenu({ post, onDeleted }: {
 const s = StyleSheet.create({
   dots: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   menu: {
-    position: 'absolute', backgroundColor: colors.card, borderRadius: 12, padding: 8,
+    position: 'absolute', backgroundColor: colors.card, borderRadius: radius.lg, padding: 8,
     shadowColor: colors.shadow, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 10,
   },
   group: { borderTopWidth: 1, borderTopColor: colors.hoverOnBg, marginTop: 6, paddingTop: 6 },
-  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 999 },
-  label: { fontSize: 15, fontWeight: '600', color: colors.text },
-  hint: { fontSize: 12, color: colors.muted, marginTop: 1 },
+  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 10, paddingVertical: 9, borderRadius: radius.md },
+  label: { fontSize: font.md, fontWeight: '600', color: colors.text },
+  hint: { fontSize: font.xs, color: colors.muted, marginTop: 1 },
 });

@@ -88,7 +88,18 @@ export const hoverOf: Record<string, string> = {
   [colors.primarySoft]: '#DBE7F2',
   [colors.hover]: '#E4E6EB',
 };
-export const radius = { sm: 6, md: 8, lg: 12, pill: 999 };
+/**
+ * Độ bo góc: `sm` nhãn nhỏ · `md` ô nhập, dòng menu · `lg` thẻ, hộp thoại · `bubble` bong bóng chat, bình luận ·
+ * `pill` cho ô tìm kiếm, ô viết bình luận và mọi nút bấm (Button, Chip, Segmented). Không ghi số trực tiếp trong component (trừ hình tròn).
+ */
+export const radius = { sm: 6, md: 8, lg: 12, bubble: 18, pill: 999 };
+/**
+ * Cỡ chữ: `xs` thời gian, số đếm · `sm` chú thích, nhãn ô nhập · `md` nội dung, nút · `lg` tiêu đề thẻ · `xl` tiêu đề phần ·
+ * `xxl` tiêu đề trang · `display` tên ở trang cá nhân, điểm số lớn. Dùng với `Text` ở components/text.tsx.
+ */
+export const font = { xs: 12, sm: 13, md: 15, lg: 17, xl: 20, xxl: 24, display: 32 };
+const LINE: Record<number, number> = { 12: 16, 13: 18, 15: 20, 17: 22, 20: 26, 24: 30, 32: 38 };
+export const lineHeightOf = (size: number) => LINE[size] ?? Math.round(size * 1.25);
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };
 
 /** Bề mặt phẳng kiểu Facebook: nền trắng, viền mảnh, bóng nhẹ. */

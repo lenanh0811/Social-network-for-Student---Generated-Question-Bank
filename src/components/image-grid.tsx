@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { ImageViewer } from '@/components/image-viewer';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 
 /** Lưới ảnh kiểu Facebook: 1 ảnh trải hết bề ngang, 2 ảnh chia đôi, từ 3 ảnh xếp ô; bấm vào ảnh để xem toàn màn hình. */
 export function ImageGrid({ urls, height = 320 }: { urls: string[]; height?: number }) {
@@ -32,5 +33,5 @@ export function ImageGrid({ urls, height = 320 }: { urls: string[]; height?: num
 
 const s = StyleSheet.create({
   more: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrimDark, alignItems: 'center', justifyContent: 'center' },
-  moreText: { color: colors.onPrimary, fontSize: 28, fontWeight: '700' },
+  moreText: { color: colors.onPrimary, fontSize: font.xxl, fontWeight: '700' },
 });

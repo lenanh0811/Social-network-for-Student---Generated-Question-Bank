@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Text, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/text';
 import { exportQuestionBank, listMyExams, listSubjects } from '@/modules/exam-bank/api/client';
 import type { ExportFormat } from '@/modules/exam-bank/api/types';
 import { Button } from '@/components/button';
@@ -17,7 +18,7 @@ import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { useLoad } from '@/hooks/use-load';
 import { openDownload } from '@/utils/share';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 
 const FORMATS: { value: ExportFormat; label: string }[] = [{ value: 'pdf', label: 'PDF' }, { value: 'excel', label: 'Excel' }];
 
@@ -36,7 +37,7 @@ export default function Exams() {
       {data?.map((e) => (
         <Card key={e.id} onPress={() => go(`/exam-bank/exam/${e.id}`)}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text, flexShrink: 1 }}>{e.title}</Text>
+            <Text style={{ fontSize: font.lg, fontWeight: '600', color: colors.text, flexShrink: 1 }}>{e.title}</Text>
             <Muted>{fmtDate(e.createdAt)}</Muted>
           </Row>
           <Row style={{ justifyContent: 'space-between' }}>

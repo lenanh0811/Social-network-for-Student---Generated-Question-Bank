@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { countErrorReports, listErrorReports, type ErrorReportItem, type ReportStatus } from '@/modules/exam-bank/api/extra';
 import { listLecturerClasses } from '@/modules/exam-bank/api/client';
 import { Badge } from '@/components/badge';

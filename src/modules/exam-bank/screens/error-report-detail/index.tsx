@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
+import { Text } from '@/components/text';
 import { getErrorReport, reviewErrorReport, type ErrorReportDetail } from '@/modules/exam-bank/api/extra';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
@@ -14,7 +15,7 @@ import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { fmtDate } from '@/utils/format-date';
 
 const STATUS = {
@@ -43,8 +44,8 @@ export default function ErrorReportDetailScreen() {
           {data.classCode ? <Badge label={data.classCode} fg={colors.text} bg={colors.secondary} /> : null}
           {data.confirmedError ? <Badge label="Câu hỏi đã bị thu hồi" fg={colors.danger} bg={colors.dangerSoft} /> : null}
         </Row>
-        <Text style={{ fontSize: 16, color: colors.text, lineHeight: 22 }}>{data.content}</Text>
-        {data.imageUrls.map((u) => <Image key={u} source={{ uri: u }} style={{ width: '100%', height: 200, borderRadius: 12 }} resizeMode="contain" />)}
+        <Text style={{ fontSize: font.lg, color: colors.text, lineHeight: 22 }}>{data.content}</Text>
+        {data.imageUrls.map((u) => <Image key={u} source={{ uri: u }} style={{ width: '100%', height: 200, borderRadius: radius.lg }} resizeMode="contain" />)}
         {data.options.map((o) => (
           <Text key={o.key} style={{ color: o.correct ? colors.success : colors.text, fontWeight: o.correct ? '700' : '400' }}>
             {o.key}. {o.text}{o.correct ? '  ✓ đáp án đúng hiện tại' : ''}

@@ -180,6 +180,12 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
 - [x] **4.4 Thống nhất thành phần.** Bảng tin và trang chi tiết dùng chung một phần bình luận (`inline-comments.tsx`); hai trang cá nhân dùng chung `user-post-list.tsx`. Màn chờ, báo lỗi, màn trống ở các trang chính dùng `Loading`, `ErrorBox`, `Empty`.
 - [x] **4.5 Thống nhất chữ.** Viết "Xoá", "Huỷ", "Khoá", "Tuỳ" (dấu đặt ở nguyên âm cuối).
 - [x] **4.6 Sửa lỗi lint.** Còn 0 lỗi, 0 cảnh báo.
+- [x] **4.7 Thống nhất khung trang, cỡ chữ, bo góc** (làm bổ sung ngày 28/12, vì đợt đầu mới gom màu và thành phần).
+  - 25 trang con trước đây có header riêng, nay dùng chung thanh trên cùng và cột trái. Trang mới khai báo ở `src/components/sections.ts`.
+  - Chữ dùng `Text` ở `src/components/text.tsx`, cỡ lấy từ `font` trong `theme.ts` (lint báo lỗi nếu dùng `Text` của react-native).
+  - Nút bấm, nút chọn, ô tìm kiếm bo tròn; ô nhập bo 8px; thẻ bo 12px (`radius` trong `theme.ts`).
+  - Đang soạn đề xuất mà bấm sang trang khác thì app hỏi lại trước khi bỏ.
+  - *Còn lại:* xem các trang giảng viên với dữ liệu thật (cần tài khoản giảng viên, 0.3).
 
 Sửa thêm trong lúc làm:
 

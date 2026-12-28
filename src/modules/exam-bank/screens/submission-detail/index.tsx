@@ -35,7 +35,7 @@ export default function SubmissionDetail() {
     ]);
   };
 
-  if (loading && !s) return <><Header title="Chi tiết phiên" /><Loading /></>;
+  if (loading && !s) return <Screen><Header title="Chi tiết phiên" /><Loading /></Screen>;
   if (!s) return <Screen><Header title="Chi tiết phiên" /><ErrorBox message={error ?? 'Không tải được'} onRetry={reload} /></Screen>;
   const editable = s.status === 'pending';
   const approved = s.questions.filter((q) => q.status === 'approved').length;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 import { listAllBadges, listMyBadges, TIER, type Badge } from '@/modules/auth-user/api/extra';
 import { BadgeDetail, BadgeIcon } from '@/modules/auth-user/components/badges-card';
 import { Card } from '@/components/card';
@@ -10,7 +11,7 @@ import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
 import { Screen } from '@/components/screen';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 
 /** Danh mục huy hiệu (GET /badges), đánh dấu các huy hiệu tôi đã đạt (GET /badges/me). */
 export default function BadgesScreen() {
@@ -33,7 +34,7 @@ export default function BadgesScreen() {
               <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, opacity: got ? 1 : 0.6, ...(hoverBg(st, { base: colors.card }) as object), ...(smooth as object) }}>
                 <BadgeIcon b={b} size={56} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text }}>{b.name}</Text>
+                  <Text style={{ fontSize: font.lg, fontWeight: '700', color: colors.text }}>{b.name}</Text>
                   {b.description ? <Text style={{ color: colors.text }}>{b.description}</Text> : null}
                   <Muted>{[b.tier ? `Hạng ${TIER[b.tier].label}` : undefined, b.totalEarned !== undefined ? `${b.totalEarned} người đã đạt` : undefined, b.active ? undefined : 'Đã ngừng trao'].filter(Boolean).join(' · ')}</Muted>
                 </View>

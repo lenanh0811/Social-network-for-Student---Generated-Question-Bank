@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 import { approveQuestions, completeReview, getCachedSession, getReviewDetail, rejectQuestions } from '@/modules/exam-bank/api/client';
 import type { RejectionCode } from '@/modules/exam-bank/api/types';
 import { QuestionCard, REJECTION } from '@/modules/exam-bank/components/question-card';
@@ -52,7 +53,7 @@ export default function ReviewSession() {
     try { await completeReview(id); router.back(); } catch (e) { setMsg({ ok: false, t: (e as Error).message }); setBusy(false); }
   };
 
-  if (loading && !data) return <><Header title="Duyệt phiên" /><Loading /></>;
+  if (loading && !data) return <Screen><Header title="Duyệt phiên" /><Loading /></Screen>;
   if (!data) return <Screen><Header title="Duyệt phiên" /><ErrorBox message={error ?? 'Không tải được phiên'} onRetry={reload} /></Screen>;
 
   const pending = data.questions.filter((q) => q.status === 'pending');
@@ -96,7 +97,7 @@ export default function ReviewSession() {
         <Muted>{[meta?.authorName, meta?.subject, meta?.className].filter(Boolean).join(' · ')}{meta ? ' · ' : ''}{data.questions.length} câu hỏi</Muted>
       </Card>
       <Card style={{ backgroundColor: colors.primarySoft }}>
-        <Muted>💡 Tích chọn các câu chưa duyệt rồi bấm Duyệt hoặc Từ chối. Chạm vào câu hỏi để xem, sửa hoặc nhờ AI tinh chỉnh. Xong thì bấm “Chốt hoàn tất duyệt”.</Muted>
+        <Muted>Tích chọn các câu chưa duyệt rồi bấm Duyệt hoặc Từ chối. Chạm vào câu hỏi để xem, sửa hoặc nhờ AI tinh chỉnh. Xong thì bấm “Chốt hoàn tất duyệt”.</Muted>
       </Card>
       {msg ? <Text style={{ color: msg.ok ? colors.success : colors.danger, fontWeight: '600' }}>{msg.t}</Text> : null}
       {data.questions.map((q, i) => {
@@ -112,7 +113,7 @@ export default function ReviewSession() {
             </Row>
             {dups.map((w) => (
               <Text key={w.similarQuestionId} style={{ color: colors.warning, marginLeft: 36 }}>
-                ⚠️ Có thể trùng câu #{w.similarQuestionId} trong ngân hàng ({Math.round(w.score * 100)}%){w.snippet ? `: “${w.snippet}”` : ''}
+                Có thể trùng câu #{w.similarQuestionId} trong ngân hàng ({Math.round(w.score * 100)}%){w.snippet ? `: “${w.snippet}”` : ''}
               </Text>
             ))}
             <DuplicatePanel sessionId={id} questionId={q.id} hasWarning={dups.length > 0} pending={!locked} />

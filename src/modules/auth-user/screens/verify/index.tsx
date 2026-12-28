@@ -9,6 +9,7 @@ import { Button } from '@/components/button';
 import { Field } from '@/components/field';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
+import { font } from '@/theme';
 
 export default function VerifyScreen() {
   const params = useLocalSearchParams<{ email?: string }>();
@@ -63,7 +64,7 @@ export default function VerifyScreen() {
     <AuthShell
       title="Xác thực email"
       subtitle={params.email ? `Nhập mã 6 số chúng tôi vừa gửi tới ${params.email}.` : 'Nhập email và mã 6 số đã được gửi tới hộp thư của bạn.'}
-      footer={<Row><Muted style={{ fontSize: 14 }}>Nhầm email?</Muted><TextLink title="Đăng ký lại" onPress={() => router.replace('/register')} /></Row>}
+      footer={<Row><Muted style={{ fontSize: font.md }}>Nhầm email?</Muted><TextLink title="Đăng ký lại" onPress={() => router.replace('/register')} /></Row>}
     >
       {params.email ? null : (
         <Field label="Email" value={email} onChangeText={setEmail} error={emailError} keyboardType="email-address" autoCapitalize="none" placeholder="ten.ho@sis.hust.edu.vn" />

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Platform, Text, TextInput, View } from 'react-native';
+import { Platform, TextInput, View } from 'react-native';
+import { Text } from '@/components/text';
 import { listSubjects } from '@/modules/exam-bank/api/client';
 import { listPracticeCatalog, type PracticeSet } from '@/modules/exam-bank/api/extra';
 import { Button } from '@/components/button';
@@ -11,7 +12,7 @@ import { Empty } from '@/components/empty';
 import { ErrorBox } from '@/components/error-box';
 import { BandCard, CardGrid, cardText, PanelItem, PanelSection, PanelTitle, SectionHead, SidePanelLayout } from '@/components/side-panel-layout';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { hueOf } from '@/utils/hue';
 import { go } from '@/utils/navigation';
 import { timeAgo } from '@/utils/time-ago';
@@ -53,12 +54,12 @@ export default function PracticeCatalog() {
 
   const current = subjects.data?.find((s) => s.id === subjectId);
   const search = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.bg }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.bg }}>
       <Ionicons name="search" size={18} color={colors.muted} />
       <TextInput
         value={q} onChangeText={setQ} placeholder="Tìm theo tên bộ câu hỏi hoặc mã phiên" placeholderTextColor={colors.muted}
         accessibilityLabel="Tìm bộ câu hỏi" returnKeyType="search" onSubmitEditing={() => setTerm(q.trim())}
-        style={[{ flex: 1, fontSize: 15, color: colors.text, padding: 0, minWidth: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+        style={[{ flex: 1, fontSize: font.md, color: colors.text, padding: 0, minWidth: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
       />
       {q ? <Ionicons name="close-circle" size={18} color={colors.muted} onPress={() => setQ('')} accessibilityLabel="Xoá từ khoá" /> : null}
     </View>

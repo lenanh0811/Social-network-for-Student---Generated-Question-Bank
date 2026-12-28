@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, TextInput, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, radius, glass } from "@/theme";
+import { colors, font, glass, radius } from '@/theme';
 
 type Props = {
   onSend: (text: string) => void;
@@ -61,13 +61,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: glass.border,
     color: colors.text,
-    fontSize: 15,
+    fontSize: font.md,
     outlineStyle: "none" as any,
   },
   send: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radius.pill,
     backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",

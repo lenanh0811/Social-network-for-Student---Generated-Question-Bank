@@ -1,15 +1,8 @@
 import { useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  FlatList,
-  Pressable,
-  ActivityIndicator,
-  StyleSheet,
-  Modal,
-} from "react-native";
+import { View, FlatList, Pressable, ActivityIndicator, StyleSheet, Modal } from 'react-native';
+import { Text } from '@/components/text';
 import { Ionicons } from "@expo/vector-icons";
-import { colors, glass } from "@/theme";
+import { colors, font, glass, radius } from '@/theme';
 import { ConversationItemData, MessageItemData } from "@/modules/messaging-notification/api/types/types";
 import { Avatar } from "@/modules/messaging-notification/components/avatar";
 import { MessageBubble } from "@/modules/messaging-notification/components/message-bubble";
@@ -123,8 +116,8 @@ export function ChatWindow({
       <MessageInput key={`composer-${conversation.id}`} onSend={onSend} onTypingChange={onTypingChange} />
       <Modal visible={!!actionMessage} transparent animationType="fade" onRequestClose={closeActions}>
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 24, backgroundColor: colors.scrimDark }}>
-          <View style={{ width: "100%", maxWidth: 400, backgroundColor: colors.card, borderRadius: 20, padding: 20, gap: 14 }}>
-            <Text style={{ fontSize: 18, fontWeight: "700", color: colors.text }}>Xoá tin nhắn</Text>
+          <View style={{ width: "100%", maxWidth: 400, backgroundColor: colors.card, borderRadius: radius.lg, padding: 20, gap: 14 }}>
+            <Text style={{ fontSize: font.lg, fontWeight: "700", color: colors.text }}>Xoá tin nhắn</Text>
             {deleteScope ? <>
               <Text>{deleteScope === "me" ? "Tin nhắn sẽ chỉ bị xoá ở phía bạn." : "Tin nhắn sẽ được thu hồi với tất cả thành viên."}</Text>
               <Button title="Xác nhận" variant="danger" onPress={confirmDelete} loading={deleting} />
@@ -151,9 +144,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: glass.edge,
   },
-  headerSub: { fontSize: 12, color: colors.muted },
+  headerSub: { fontSize: font.xs, color: colors.muted },
   headerName: {
-    fontSize: 17,
+    fontSize: font.lg,
     fontWeight: "700",
     color: colors.text,
   },
@@ -161,13 +154,13 @@ const styles = StyleSheet.create({
   listContent: { paddingVertical: 12, flexGrow: 1 },
   loading: { flex: 1 },
   empty: { textAlign: "center", color: colors.muted, marginTop: 40 },
-  typing: { color: colors.muted, fontSize: 12, height: 20, marginTop: 4 },
+  typing: { color: colors.muted, fontSize: font.xs, height: 20, marginTop: 4 },
   placeholder: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
-  placeholderTitle: { fontSize: 18, fontWeight: "700", color: colors.text },
+  placeholderTitle: { fontSize: font.lg, fontWeight: "700", color: colors.text },
   placeholderSub: { color: colors.muted },
 });

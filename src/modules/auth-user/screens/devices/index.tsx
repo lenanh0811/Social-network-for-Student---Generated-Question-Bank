@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { listDevices, logoutDevice, removeDevice } from '@/modules/auth-user/api/client';
 import type { Device } from '@/modules/auth-user/api/types';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -59,11 +60,11 @@ export default function DevicesScreen() {
       {[...(data ?? [])].sort((a, b) => Number(b.current) - Number(a.current) || Number(b.active) - Number(a.active)).map((d) => (
         <Card key={d.id}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: d.active ? colors.primarySoft : colors.tint, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: d.active ? colors.primarySoft : colors.tint, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={icon(d.platform)} size={22} color={d.active ? colors.primary : colors.muted} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontWeight: '600', fontSize: 15, color: colors.text }}>{d.name}</Text>
+              <Text style={{ fontWeight: '600', fontSize: font.md, color: colors.text }}>{d.name}</Text>
               <Muted>{[d.platform, d.osVersion].filter(Boolean).join(' · ')}</Muted>
               <Muted>Hoạt động {ago(d.lastActiveAt)}</Muted>
             </View>

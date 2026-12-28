@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { generateExam, listLecturerClasses } from '@/modules/exam-bank/api/client';
 import { getQuestionBankSummary, listSubjectTopics } from '@/modules/exam-bank/api/extra';
 import type { DifficultyMix } from '@/modules/exam-bank/api/types';
@@ -15,10 +16,10 @@ import { Header } from '@/components/header';
 import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 import { Segmented } from '@/components/segmented';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 
 /** Tỉ lệ độ khó (0–1) gửi lên backend. */
 const PRESETS: Record<string, DifficultyMix> = {
@@ -70,7 +71,7 @@ export default function GenerateExam() {
   };
 
   return (
-    <Screen footer={<Button title="Sinh đề thi" icon="sparkles" disabled={!ok} loading={busy} onPress={submit} />}>
+    <Screen footer={<FooterAction><Button title="Sinh đề thi" icon="sparkles" disabled={!ok} loading={busy} onPress={submit} /></FooterAction>}>
       <Header title="Tạo đề thi" />
       {err ? <ErrorBox message={err} /> : null}
       {classes.loading && !classes.data ? <Loading /> : classes.error ? <ErrorBox message={classes.error} onRetry={classes.reload} /> : !mine.length ? (
@@ -90,7 +91,7 @@ export default function GenerateExam() {
             {bank.loading && !bank.data ? <Loading /> : bank.error ? <ErrorBox message={bank.error} onRetry={bank.reload} /> : bank.data ? (
               <>
                 <Text style={{ color: colors.text }}>
-                  <Text style={{ fontWeight: '700', fontSize: 18 }}>{bank.data.total}</Text> câu đã duyệt trong các phiên đã chốt
+                  <Text style={{ fontWeight: '700', fontSize: font.lg }}>{bank.data.total}</Text> câu đã duyệt trong các phiên đã chốt
                 </Text>
                 <Muted>
                   Dễ {bank.data.statistic.easy} · Trung bình {bank.data.statistic.medium} · Khó {bank.data.statistic.hard} · Chưa phân loại {bank.data.statistic.unclassified}
@@ -111,7 +112,7 @@ export default function GenerateExam() {
               <Row>{topics.data.map((t) => <Chip key={t.id} label={t.name} active={topicIds.includes(t.id)} onPress={() => toggleTopic(t.id)} />)}</Row>
             </Card>
           ) : null}
-          <Segmented value={byDifficulty ? 'mix' : 'random'} onChange={(v) => setByDifficulty(v === 'mix')} options={[{ value: 'random', label: '🎲 Ngẫu nhiên' }, { value: 'mix', label: '🎯 Theo độ khó' }]} />
+          <Segmented value={byDifficulty ? 'mix' : 'random'} onChange={(v) => setByDifficulty(v === 'mix')} options={[{ value: 'random', label: 'Ngẫu nhiên' }, { value: 'mix', label: 'Theo độ khó' }]} />
           {byDifficulty ? (
             <Card>
               <H2>Phân bố độ khó</H2>
@@ -119,7 +120,7 @@ export default function GenerateExam() {
               <View style={{ flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden' }}>
                 <View style={{ flex: mix.easy, backgroundColor: colors.success }} /><View style={{ flex: mix.medium, backgroundColor: colors.accent }} /><View style={{ flex: mix.hard, backgroundColor: colors.danger }} />
               </View>
-              <Text style={{ color: colors.muted, fontSize: 13 }}>Dễ {pct(mix.easy)}% · Trung bình {pct(mix.medium)}% · Khó {pct(mix.hard)}%</Text>
+              <Text style={{ color: colors.muted, fontSize: font.sm }}>Dễ {pct(mix.easy)}% · Trung bình {pct(mix.medium)}% · Khó {pct(mix.hard)}%</Text>
             </Card>
           ) : <Muted>Bốc ngẫu nhiên từ các câu đã duyệt của môn, không theo độ khó.</Muted>}
           <Card>

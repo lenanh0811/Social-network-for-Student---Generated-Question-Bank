@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { hideConversation } from "@/modules/messaging-notification/api/extra";
 import type { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
 import { Dialog } from "@/modules/messaging-notification/components/dialog";
-import { colors } from "@/theme";
+import { colors, font } from '@/theme';
 
 /** Tuỳ chọn của cuộc trò chuyện 1-1: ẩn vào kho bí mật. */
 export function ConversationInfoModal({ conversation, visible, onClose, onHidden }: {
@@ -38,6 +39,6 @@ export function ConversationInfoModal({ conversation, visible, onClose, onHidden
 }
 
 const s = StyleSheet.create({
-  name: { fontSize: 20, fontWeight: "700", color: colors.text, textAlign: "center" },
+  name: { fontSize: font.xl, fontWeight: "700", color: colors.text, textAlign: "center" },
   divider: { height: 1, backgroundColor: colors.hoverOnBg },
 });

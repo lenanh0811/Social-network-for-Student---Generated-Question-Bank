@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/text';
 import { getGame6Round, submitGame6 } from '@/modules/exam-bank/api/client';
 import { listMyErrorReports, type MyErrorReport } from '@/modules/exam-bank/api/extra';
 import { go } from '@/utils/navigation';
@@ -8,7 +9,7 @@ import { LETTERS } from '@/modules/exam-bank/components/question-card';
 import { GameShell } from './game-shell';
 import { GAME_META } from './meta';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ErrorBox } from '@/components/error-box';
@@ -57,7 +58,7 @@ function MyErrorReports() {
   }, [page]);
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ fontWeight: '700', fontSize: 16, color: colors.text }}>Báo lỗi của tôi</Text>
+      <Text style={{ fontWeight: '700', fontSize: font.lg, color: colors.text }}>Báo lỗi của tôi</Text>
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
       {loading && !items.length ? <Loading /> : null}
       {!loading && !error && !items.length ? <Muted>Bạn chưa gửi báo lỗi nào.</Muted> : null}
@@ -68,7 +69,7 @@ function MyErrorReports() {
             {r.reviewed ? <Note>Đã xử lý</Note> : <Text style={{ color: colors.warning, fontWeight: '600' }}>Đang chờ</Text>}
           </Row>
           <Text style={{ color: colors.text }} numberOfLines={2}>{r.content}</Text>
-          {r.description ? <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={2}>Lỗi bạn báo: {r.description}</Text> : null}
+          {r.description ? <Text style={{ color: colors.muted, fontSize: font.sm }} numberOfLines={2}>Lỗi bạn báo: {r.description}</Text> : null}
         </Card>
       ))}
       {data?.hasMore ? <Button small variant="outline" title="Xem thêm" loading={loading} onPress={() => setPage((p) => p + 1)} /> : null}
@@ -102,7 +103,7 @@ export function Mg6({ onClose }: { onClose?: () => void }) {
             const on = pick.includes(q.id);
             return (
               <Pressable key={q.id} disabled={done} onPress={() => toggle(q.id)}>
-                <View style={{ gap: 4, padding: 10, borderRadius: 14, backgroundColor: on ? colors.primarySoft : colors.card, borderWidth: 1, borderColor: on ? colors.primary : colors.border }}>
+                <View style={{ gap: 4, padding: 10, borderRadius: radius.md, backgroundColor: on ? colors.primarySoft : colors.card, borderWidth: 1, borderColor: on ? colors.primary : colors.border }}>
                   <Row style={{ flexWrap: 'nowrap' }}>
                     <Ionicons name={on ? 'hardware-chip' : 'hardware-chip-outline'} size={22} color={on ? colors.primary : colors.muted} />
                     <Text style={{ flex: 1, color: colors.text, fontWeight: '600' }}>{i + 1}. {q.content}</Text>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
+import { Text } from '@/components/text';
 import { getPushSettings, updatePushSettings, type PushSettings } from '@/modules/auth-user/api/extra';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import { Button } from '@/components/button';
@@ -11,9 +12,9 @@ import { Header } from '@/components/header';
 import { hoverBg, smooth } from '@/components/interaction';
 import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
-import { Screen } from '@/components/screen';
+import { FooterAction, Screen } from '@/components/screen';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 type BoolKey = 'pushEnabled' | 'comments' | 'replies' | 'invitations' | 'acceptances' | 'soundEnabled' | 'vibrationEnabled';
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -21,17 +22,20 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 function Toggle({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
     <Pressable onPress={() => !disabled && onChange(!value)} disabled={disabled} accessibilityRole="switch" accessibilityState={{ checked: value, disabled }}
-      style={(st) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 12, opacity: disabled ? 0.5 : 1 }, smooth, hoverBg(st)]}>
+      style={(st) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: radius.lg, opacity: disabled ? 0.5 : 1 }, smooth, hoverBg(st)]}>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{label}</Text>
+        <Text style={{ fontSize: font.md, fontWeight: '600', color: colors.text }}>{label}</Text>
         {hint ? <Muted>{hint}</Muted> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: colors.primary, false: colors.border }} />
+      <Switch value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: colors.primary, false: colors.border }} thumbColor={colors.card} {...WEB_THUMB} />
     </Pressable>
   );
 }
 
 /** Cài đặt thông báo đẩy (GET / PUT /settings/push): bật / tắt từng loại, âm thanh, rung, khung giờ yên tĩnh. */
+/** react-native-web tô nút tròn màu xanh ngọc khi bật, nên phải đặt riêng. */
+const WEB_THUMB = { activeThumbColor: colors.card } as object;
+
 export default function PushSettingsScreen() {
   const { data, loading, error, reload } = useLoad(getPushSettings);
   const [draft, setDraft] = useState<PushSettings>();
@@ -48,7 +52,7 @@ export default function PushSettingsScreen() {
     catch (e) { setMsg({ tone: 'danger', text: (e as Error).message }); } finally { setSaving(false); }
   };
   return (
-    <Screen footer={s ? <Button title="Lưu cài đặt" icon="save-outline" loading={saving} disabled={!draft || !valid} onPress={save} /> : undefined}>
+    <Screen footer={s ? <FooterAction><Button title="Lưu cài đặt" icon="save-outline" loading={saving} disabled={!draft || !valid} onPress={save} /></FooterAction> : undefined}>
       <Header title="Cài đặt thông báo" />
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
       {loading && !s ? <Loading /> : null}

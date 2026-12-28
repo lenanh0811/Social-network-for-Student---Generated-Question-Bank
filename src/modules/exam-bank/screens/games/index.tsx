@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { doCheckIn, getCheckIn, getLeaderboard, listMyPredictions, listSubjects } from '@/modules/exam-bank/api/client';
 import { searchLeaderboard } from '@/modules/exam-bank/api/extra';
 import { Field } from '@/components/field';
@@ -9,7 +10,7 @@ import { Mg1, Mg2, Mg4 } from './number-games';
 import { Mg3, Mg5, Mg6 } from './other-games';
 import { GAME_META, describeData } from './meta';
 import { useLoad } from '@/hooks/use-load';
-import { colors, glass, huePalette, medalColors } from '@/theme';
+import { colors, font, glass, huePalette, medalColors, radius } from '@/theme';
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
@@ -92,12 +93,12 @@ export default function Games() {
 function StatsBox({ me, pending, ci, busy, checkIn }: ReturnType<typeof useGameStats>) {
   const stat = (label: string, value: string) => (
     <View style={{ width: '50%', paddingVertical: 6 }}>
-      <Text style={{ fontSize: 22, fontWeight: '700', color: colors.primary }}>{value}</Text>
-      <Text style={{ fontSize: 13, color: colors.muted }}>{label}</Text>
+      <Text style={{ fontSize: font.xl, fontWeight: '700', color: colors.primary }}>{value}</Text>
+      <Text style={{ fontSize: font.sm, color: colors.muted }}>{label}</Text>
     </View>
   );
   return (
-    <View style={{ backgroundColor: colors.primarySoft, borderRadius: 12, padding: 12, gap: 8 }}>
+    <View style={{ backgroundColor: colors.primarySoft, borderRadius: radius.lg, padding: 12, gap: 8 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {stat('Điểm', me ? String(me.points) : '–')}
         {stat('Hạng học kỳ', me ? `#${me.rank}` : '–')}
@@ -216,9 +217,9 @@ function Board() {
           <Card style={{ padding: 0, overflow: 'hidden' }}>
             {!list.length ? <Empty icon="trophy-outline" text={term.length >= 2 ? `Không tìm thấy ai khớp “${term}”.` : 'Chưa có ai trên bảng xếp hạng.'} /> : list.map((e) => (
               <Row key={e.userId} style={{ padding: 14, borderBottomWidth: 1, borderBottomColor: glass.edge, backgroundColor: e.isMe ? colors.primarySoft : 'transparent', flexWrap: 'nowrap' }}>
-                <Text style={{ width: 34, fontSize: 16, textAlign: 'center', fontWeight: '600', color: medalColor[e.rank - 1] ?? colors.muted }}>{e.rank}</Text>
+                <Text style={{ width: 34, fontSize: font.md, textAlign: 'center', fontWeight: '600', color: medalColor[e.rank - 1] ?? colors.muted }}>{e.rank}</Text>
                 <View style={{ flex: 1 }}><Text style={{ fontWeight: '600', color: colors.text }}>{e.name}{e.isMe ? ' (bạn)' : ''}</Text>{e.userCode ? <Muted>{e.userCode}</Muted> : null}</View>
-                <Text style={{ fontWeight: '600', color: colors.primary, fontSize: 16 }}>{e.points} đ</Text>
+                <Text style={{ fontWeight: '600', color: colors.primary, fontSize: font.md }}>{e.points} đ</Text>
               </Row>
             ))}
           </Card>

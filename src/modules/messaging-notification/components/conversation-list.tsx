@@ -1,15 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  FlatList,
-  Pressable,
-  ActivityIndicator,
-  StyleSheet,
-} from "react-native";
+import { View, TextInput, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { Text } from '@/components/text';
 import { Ionicons } from "@expo/vector-icons";
-import { colors, radius, glass } from "@/theme";
+import { colors, font, glass, radius } from '@/theme';
 import { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
 import { ConversationItem } from "@/modules/messaging-notification/components/conversation-item";
 import { Avatar } from "@/components/avatar";
@@ -146,8 +139,8 @@ export function ConversationList({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   title: {
-    fontSize: 22,
-    fontWeight: "800",
+    fontSize: font.xl,
+    fontWeight: '700',
     color: colors.text,
     marginBottom: 12,
   },
@@ -166,15 +159,15 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     color: colors.text,
-    fontSize: 15,
+    fontSize: font.md,
     outlineStyle: "none" as any,
   },
   state: { alignItems: "center", marginTop: 40, gap: 10 },
-  stateText: { color: colors.muted, fontSize: 15, textAlign: "center" },
-  errorLine: { color: colors.danger, fontSize: 13, paddingHorizontal: 8, marginBottom: 4 },
-  stateHint: { color: colors.muted, fontSize: 13, textAlign: "center", paddingHorizontal: 16 },
-  section: { fontSize: 15, fontWeight: "700", color: colors.text, marginTop: 12, marginBottom: 4, paddingHorizontal: 8 },
-  person: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8, borderRadius: 999 },
-  personName: { fontSize: 15, fontWeight: "600", color: colors.text },
-  personHint: { fontSize: 13, color: colors.muted },
+  stateText: { color: colors.muted, fontSize: font.md, textAlign: "center" },
+  errorLine: { color: colors.danger, fontSize: font.sm, paddingHorizontal: 8, marginBottom: 4 },
+  stateHint: { color: colors.muted, fontSize: font.sm, textAlign: "center", paddingHorizontal: 16 },
+  section: { fontSize: font.md, fontWeight: "700", color: colors.text, marginTop: 12, marginBottom: 4, paddingHorizontal: 8 },
+  person: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8, borderRadius: radius.md },
+  personName: { fontSize: font.md, fontWeight: "600", color: colors.text },
+  personHint: { fontSize: font.sm, color: colors.muted },
 });

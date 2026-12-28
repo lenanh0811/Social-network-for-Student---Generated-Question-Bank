@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/text';
 import { hoverBg, smooth } from '@/components/interaction';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 /** Nút "Thích": bấm để thích, bấm lại để bỏ thích. Đề chỉ cho một cảm xúc duy nhất. */
 export function ReactionButton({ liked, onPress, disabled }: { liked: boolean; onPress: () => void; disabled?: boolean }) {
@@ -18,6 +19,6 @@ export function ReactionButton({ liked, onPress, disabled }: { liked: boolean; o
 }
 
 const styles = StyleSheet.create({
-  action: { flex: 1, minHeight: 36, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  text: { fontSize: 15, fontWeight: '600' },
+  action: { flex: 1, minHeight: 36, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  text: { fontSize: font.md, fontWeight: '600' },
 });

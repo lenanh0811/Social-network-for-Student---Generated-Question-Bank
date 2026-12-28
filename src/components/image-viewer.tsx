@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
-import { Image, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import type { IconName } from '@/types';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 
 /** Xem ảnh toàn màn hình: ảnh nằm giữa, chuyển ảnh bằng nút hoặc phím mũi tên, đóng bằng nút ✕ hoặc Esc. */
 export function ImageViewer({ urls, index, onIndex, onClose }: {
@@ -56,5 +57,5 @@ const s = StyleSheet.create({
   close: { top: 16, right: 16 },
   prev: { left: 16, top: '50%', marginTop: -22 },
   next: { right: 16, top: '50%', marginTop: -22 },
-  counter: { position: 'absolute', bottom: 16, color: colors.onPrimary, fontSize: 14, fontWeight: '600' },
+  counter: { position: 'absolute', bottom: 16, color: colors.onPrimary, fontSize: font.md, fontWeight: '600' },
 });

@@ -2,11 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import { report, uploadReportEvidence } from '@/modules/relationship-privacy/api/client';
 import type { ReportResult, ReportTarget, ViolationType } from '@/modules/relationship-privacy/api/types';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Field } from '@/components/field';
@@ -118,7 +119,7 @@ export default function ReportScreen() {
           );
         })}
       </Card>
-      {errors.type ? <Text style={{ color: colors.danger, fontSize: 12 }}>{errors.type}</Text> : null}
+      {errors.type ? <Text style={{ color: colors.danger, fontSize: font.xs }}>{errors.type}</Text> : null}
 
       <Card>
         <Field
@@ -133,7 +134,7 @@ export default function ReportScreen() {
         <Text style={s.hint}>Tối đa 1 ảnh PNG, JPEG, GIF hoặc WebP, dưới 5 MB. Ảnh chỉ quản trị viên xem được.</Text>
         {evidence ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Image source={{ uri: evidence.uri }} style={{ width: 96, height: 96, borderRadius: 12, backgroundColor: colors.secondary }} />
+            <Image source={{ uri: evidence.uri }} style={{ width: 96, height: 96, borderRadius: radius.lg, backgroundColor: colors.secondary }} />
             <Button small variant="outline" icon="trash-outline" title="Bỏ ảnh" onPress={() => setEvidence(undefined)} />
           </View>
         ) : (
@@ -150,6 +151,6 @@ export default function ReportScreen() {
 const s = StyleSheet.create({
   option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  label: { fontSize: 15, fontWeight: '600', color: colors.text },
-  hint: { fontSize: 12, color: colors.muted },
+  label: { fontSize: font.md, fontWeight: '600', color: colors.text },
+  hint: { fontSize: font.xs, color: colors.muted },
 });

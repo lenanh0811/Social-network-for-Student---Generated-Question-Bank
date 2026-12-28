@@ -1,6 +1,7 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { smooth, type Interaction } from '@/components/interaction';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 /**
  * Thanh tab ngang kiểu Facebook (trang cá nhân, bạn bè…): tab đang chọn chữ xanh + gạch chân xanh,
@@ -41,8 +42,8 @@ const styles = StyleSheet.create({
   // Gạch chân nằm ở khung ngoài, nền hover ở khung trong để gạch chân luôn thẳng, không bị bo góc.
   tab: { paddingVertical: 4, borderBottomWidth: 3, borderBottomColor: 'transparent' },
   tabOn: { borderBottomColor: colors.primary },
-  inner: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 48, borderRadius: 999 },
-  label: { fontWeight: '600', fontSize: 15 },
+  inner: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 48, borderRadius: radius.md },
+  label: { fontWeight: '600', fontSize: font.md },
   count: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.secondary },
-  countText: { fontSize: 12, fontWeight: '700', color: colors.text },
+  countText: { fontSize: font.xs, fontWeight: '700', color: colors.text },
 });

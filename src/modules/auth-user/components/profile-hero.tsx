@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Avatar } from '@/components/avatar';
 import { hoverBg, smooth } from '@/components/interaction';
 import type { PhotoKind } from '@/modules/auth-user/components/use-profile-photo';
 import { TabBar } from '@/components/tab-bar';
-import { colors, coverGradient, glass, radius } from '@/theme';
+import { colors, coverGradient, font, glass, radius } from '@/theme';
 
 /** Bề rộng nội dung trang cá nhân (đầu trang và phần thân bên dưới thẳng mép nhau). */
 export const PROFILE_W = 1100;
@@ -66,7 +67,7 @@ export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, frame
             ) : null}
           </View>
           <View style={[s.info, narrow ? { alignItems: 'center' } : { paddingTop: 20 }]}>
-            <Text style={[s.name, narrow && { textAlign: 'center', fontSize: 26 }]}>{name}</Text>
+            <Text style={[s.name, narrow && { textAlign: 'center', fontSize: font.xxl }]}>{name}</Text>
             {meta}
             {subtitle ? <Text style={[s.sub, narrow && { textAlign: 'center' }]}>{subtitle}</Text> : null}
             {bio ? <Text style={[s.bio, narrow && { textAlign: 'center' }]}>{bio}</Text> : null}
@@ -89,15 +90,15 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 16, paddingHorizontal: 24, paddingBottom: 16, zIndex: 1 }, // menu "…" phải nằm trên hàng tab
   headNarrow: { flexDirection: 'column', alignItems: 'center', gap: 8 },
   info: { flex: 1, minWidth: 280, gap: 4, paddingBottom: 4 },
-  name: { fontSize: 32, fontWeight: '700', color: colors.text, letterSpacing: -0.5 },
-  sub: { fontSize: 15, color: colors.muted },
-  bio: { fontSize: 15, color: colors.text, lineHeight: 20 },
+  name: { fontSize: font.display, fontWeight: '700', color: colors.text, letterSpacing: -0.5 },
+  sub: { fontSize: font.md, color: colors.muted },
+  bio: { fontSize: font.md, color: colors.text, lineHeight: 20 },
   action: { alignSelf: 'flex-end', marginLeft: 'auto', paddingBottom: 4, zIndex: 3 },
   coverBtn: {
-    position: 'absolute', right: 16, bottom: 16, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 36, borderRadius: 999,
+    position: 'absolute', right: 16, bottom: 16, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 36, borderRadius: radius.pill,
     shadowColor: colors.shadow, shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
   },
-  coverBtnText: { fontSize: 15, fontWeight: '600', color: colors.text },
+  coverBtnText: { fontSize: font.md, fontWeight: '600', color: colors.text },
   avatarBtn: { position: 'absolute', right: 6, bottom: 10, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.card },
   avatarBusy: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.scrimDark, alignItems: 'center', justifyContent: 'center' },
   divider: { height: 1, backgroundColor: colors.hoverOnBg, marginHorizontal: 8 },

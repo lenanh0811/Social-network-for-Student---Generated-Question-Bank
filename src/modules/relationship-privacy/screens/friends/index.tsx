@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import {
   acceptFriendRequest, cancelFriendRequest, declineFriendRequest, follow, listFollowers, listFollowing, listFriends,
@@ -11,7 +12,7 @@ import { describe } from '@/modules/relationship-privacy/components/person-row';
 import { FriendsNav, NAV, type FriendsView } from '@/modules/relationship-privacy/screens/friends/friends-nav';
 import { CardGrid, PersonCard } from '@/modules/relationship-privacy/screens/friends/person-card';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Empty } from '@/components/empty';
@@ -19,7 +20,8 @@ import { ErrorBox } from '@/components/error-box';
 import { type Interaction } from '@/components/interaction';
 import { Loading } from '@/components/loading';
 import { TabBar } from '@/components/tab-bar';
-import { useTopBarHeight, WIDE_BREAKPOINT } from '@/components/top-bar';
+import { WIDE_BREAKPOINT } from '@/components/sections';
+import { useTopBarHeight } from '@/components/top-bar';
 
 type Key = 'received' | 'sent' | 'friends' | 'followers' | 'following';
 type Data = Record<Key, PersonList>;
@@ -142,7 +144,7 @@ export default function FriendsScreen() {
   return (
     // Nền phải đặc: các tab khác vẫn được giữ bên dưới, nền trong suốt sẽ lộ Bảng tin.
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bg }}>
-      {wide ? <FriendsNav value={view} onChange={change} requests={data?.received.total} top={top} /> : null}
+      {wide ? <FriendsNav value={view} onChange={change} requests={data?.received.total} /> : null}
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={[st.main, { paddingTop: top + (wide ? 24 : 12) }, wide && { paddingHorizontal: 32 }]}
@@ -172,10 +174,10 @@ function SeeAll({ onPress }: { onPress: () => void }) {
 
 const st = StyleSheet.create({
   main: { padding: 16, paddingBottom: 48, gap: 24 },
-  narrowTitle: { fontSize: 24, fontWeight: '700', color: colors.text, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
+  narrowTitle: { fontSize: font.xxl, fontWeight: '700', color: colors.text, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
   section: { gap: 12 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
-  count: { fontSize: 17, fontWeight: '400', color: colors.muted },
-  seeAll: { fontSize: 17, color: colors.primary },
+  sectionTitle: { fontSize: font.xl, fontWeight: '700', color: colors.text },
+  count: { fontSize: font.lg, fontWeight: '400', color: colors.muted },
+  seeAll: { fontSize: font.lg, color: colors.primary },
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { listLecturerClasses } from '@/modules/exam-bank/api/client';
 import { createTopic, listManagedTopics, updateTopic, type Topic } from '@/modules/exam-bank/api/extra';
 import { Badge } from '@/components/badge';
@@ -16,7 +17,7 @@ import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 
 /**
  * Quản lý chủ đề của môn học (giảng viên):
@@ -89,7 +90,7 @@ function TopicRow({ t, subjectId, onChange }: { t: Topic; subjectId: string; onC
       ) : (
         <Row style={{ justifyContent: 'space-between' }}>
           <Row>
-            <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{t.name}</Text>
+            <Text style={{ fontSize: font.lg, fontWeight: '600', color: colors.text }}>{t.name}</Text>
             {t.active ? null : <Badge label="Đã ngừng sử dụng" fg={colors.muted} bg={colors.secondary} />}
           </Row>
           <Row>

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import {
   acceptFriendRequest, block, cancelFriendRequest, declineFriendRequest, follow, getRelationship, sendFriendRequest, unblock, unfollow, unfriend,
@@ -8,7 +9,7 @@ import {
 import type { Relationship } from '@/modules/relationship-privacy/api/types';
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
-import { colors, glass, hoverOf } from '@/theme';
+import { colors, font, glass, hoverOf, radius } from '@/theme';
 import type { Role } from '@/types';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -172,7 +173,7 @@ export function useRelationship({ userId, name, role, onUnblocked }: {
       ) : rel?.friend === 'incoming' ? (
         <Notice tone="info">{name} đã gửi cho bạn lời mời kết bạn.</Notice>
       ) : rel && !sameRole ? (
-        <Muted style={{ fontSize: 13, paddingHorizontal: 4 }}>Chỉ kết bạn được với người cùng vai trò (sinh viên – sinh viên, giảng viên – giảng viên). Bạn vẫn có thể theo dõi.</Muted>
+        <Muted style={{ fontSize: font.sm, paddingHorizontal: 4 }}>Chỉ kết bạn được với người cùng vai trò (sinh viên – sinh viên, giảng viên – giảng viên). Bạn vẫn có thể theo dõi.</Muted>
       ) : null}
     </>
   );
@@ -184,19 +185,19 @@ function MenuItem({ icon, label, onPress }: { icon: 'ban-outline' | 'flag-outlin
   return (
     <Pressable onPress={onPress} accessibilityRole="menuitem" style={(st) => [s.menuItem, smooth, hoverBg(st)]}>
       <Ionicons name={icon} size={20} color={colors.text} />
-      <Text style={{ fontSize: 15, fontWeight: '500', color: colors.text }} numberOfLines={1}>{label}</Text>
+      <Text style={{ fontSize: font.md, fontWeight: '500', color: colors.text }} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
-  meta: { fontSize: 15, fontWeight: '600', color: colors.muted },
+  meta: { fontSize: font.md, fontWeight: '600', color: colors.muted },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   more: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   menu: {
-    position: 'absolute', top: 46, right: 0, zIndex: 40, width: 260, backgroundColor: colors.card, borderRadius: 8, padding: 8,
+    position: 'absolute', top: 46, right: 0, zIndex: 40, width: 260, backgroundColor: colors.card, borderRadius: radius.md, padding: 8,
     ...glass.shadow, shadowOpacity: 0.2, shadowRadius: 12, elevation: 8,
   },
-  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 999 },
-  title: { fontSize: 16, fontWeight: '600', color: colors.text },
+  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: radius.md },
+  title: { fontSize: font.md, fontWeight: '600', color: colors.text },
 });

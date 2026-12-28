@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/text';
 import { router } from 'expo-router';
 import { useAuth } from '@/context/auth';
 import { Chip } from '@/components/chip';
@@ -13,7 +14,7 @@ import type { media_asset, post, post_type } from '@/modules/social-score/api/ty
 import { MediaUpload } from '@/modules/social-score/components/media-upload';
 import { notify } from '@/modules/social-score/utils/dialog';
 import { wordCount } from '@/modules/social-score/utils/text';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 const MAX_POST_WORDS = 500;
 const POST_TYPES: { value: post_type; label: string }[] = [
@@ -73,9 +74,9 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
   return (
     <View style={{ flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 12 }}>
       <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onPress={close} accessibilityLabel="Đóng" />
-      <View style={{ width: '100%', maxWidth: 560, maxHeight: height - 24, backgroundColor: colors.card, borderRadius: 12, shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12, overflow: 'hidden' }}>
+      <View style={{ width: '100%', maxWidth: 560, maxHeight: height - 24, backgroundColor: colors.card, borderRadius: radius.lg, shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12, overflow: 'hidden' }}>
         <View style={{ height: 60, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.hoverOnBg }}>
-          <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>Tạo bài viết</Text>
+          <Text style={{ fontSize: font.xl, fontWeight: '700', color: colors.text }}>Tạo bài viết</Text>
           <Pressable onPress={close} accessibilityLabel="Đóng" style={{ position: 'absolute', right: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="close" size={22} color={colors.muted} />
           </Pressable>
@@ -84,7 +85,7 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <UserAvatar size={44} />
-            <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{user.name}</Text>
+            <Text style={{ fontSize: font.md, fontWeight: '600', color: colors.text }}>{user.name}</Text>
           </View>
 
           <TextInput
@@ -92,10 +93,10 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
             placeholder={`${firstName} ơi, bạn đang nghĩ gì thế?`}
             placeholderTextColor={colors.muted}
             value={content} onChangeText={setContent}
-            style={[{ minHeight: 140, fontSize: content.length > 80 ? 16 : 24, color: colors.text, textAlignVertical: 'top', padding: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+            style={[{ minHeight: 140, fontSize: content.length > 80 ? font.md : font.xl, color: colors.text, textAlignVertical: 'top', padding: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
           />
           {words > MAX_POST_WORDS * 0.8 ? (
-            <Text style={{ textAlign: 'right', fontSize: 12, color: words > MAX_POST_WORDS ? colors.danger : colors.muted }}>{words}/{MAX_POST_WORDS} từ</Text>
+            <Text style={{ textAlign: 'right', fontSize: font.xs, color: words > MAX_POST_WORDS ? colors.danger : colors.muted }}>{words}/{MAX_POST_WORDS} từ</Text>
           ) : null}
 
           {canPostLearningVideo ? (
@@ -118,8 +119,8 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
             renderTrigger={(open, uploading, previews) => (
               <View style={{ gap: 12 }}>
                 {previews}
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{uploading ? 'Đang tải lên…' : 'Thêm vào bài viết của bạn'}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: 8, paddingLeft: 16, paddingRight: 8 }}>
+                  <Text style={{ fontSize: font.md, fontWeight: '600', color: colors.text }}>{uploading ? 'Đang tải lên…' : 'Thêm vào bài viết của bạn'}</Text>
                   <Pressable onPress={open} disabled={uploading} accessibilityLabel="Ảnh / video" style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.bg : 'transparent' })}>
                     <Ionicons name="images" size={26} color={colors.photo} />
                   </Pressable>
@@ -128,8 +129,8 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
             )}
           />
 
-          <Pressable onPress={submit} disabled={!canPost} style={{ height: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: canPost ? colors.primary : colors.secondary }}>
-            <Text style={{ fontSize: 15, fontWeight: '600', color: canPost ? colors.onPrimary : colors.disabled }}>{saving ? 'Đang đăng…' : 'Đăng'}</Text>
+          <Pressable onPress={submit} disabled={!canPost} style={{ height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: canPost ? colors.primary : colors.secondary }}>
+            <Text style={{ fontSize: font.md, fontWeight: '600', color: canPost ? colors.onPrimary : colors.disabled }}>{saving ? 'Đang đăng…' : 'Đăng'}</Text>
           </Pressable>
         </ScrollView>
       </View>

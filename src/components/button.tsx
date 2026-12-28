@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/text';
 import { smooth, type Interaction } from '@/components/interaction';
-import { colors, hoverOf, radius } from '@/theme';
+import { colors, font, hoverOf, radius } from '@/theme';
 import type { IconName } from '@/types';
 
 type Variant = 'primary' | 'outline' | 'danger' | 'soft' | 'success';
@@ -38,7 +39,7 @@ export function Button({ title, onPress, icon, variant = 'primary', loading, dis
       {loading ? <ActivityIndicator color={fg} /> : (
         <>
           {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={fg} /> : null}
-          <Text style={[styles.text, { color: fg }, small && { fontSize: 14 }, large && { fontSize: 18, fontWeight: '700' }]} numberOfLines={1}>{title}</Text>
+          <Text style={[styles.text, { color: fg }, small && { fontSize: font.md }, large && { fontSize: font.lg, fontWeight: '700' }]} numberOfLines={1}>{title}</Text>
         </>
       )}
     </Pressable>
@@ -50,5 +51,5 @@ const styles = StyleSheet.create({
   small: { minHeight: 36, paddingHorizontal: 12 },
   large: { minHeight: 48 },
   block: { flexGrow: 1, flexBasis: 0 },
-  text: { fontWeight: '600', fontSize: 15 },
+  text: { fontWeight: '600', fontSize: font.md },
 });

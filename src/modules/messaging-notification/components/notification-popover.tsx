@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/components/text';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNotifications } from "@/modules/messaging-notification/hooks/notifications-context";
-import { colors, hoverOf } from "@/theme";
+import { colors, font, hoverOf, radius } from '@/theme';
 import { Glass } from "@/components/glass";
 import { smooth, type Interaction } from "@/components/interaction";
 import type { NotificationItem } from "@/modules/messaging-notification/api/notifications";
@@ -36,16 +37,16 @@ export function NotificationPopover() {
   return <View style={StyleSheet.absoluteFill}>
     <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessibilityLabel="Đóng thông báo" />
     <View style={{ position: "absolute", top, right: 10, width: Math.min(380, width - 20), maxHeight: height - top - 20 }}>
-      <Glass strong style={{ borderRadius: 24, padding: 12, gap: 12, flexShrink: 1 }}>
+      <Glass strong style={{ borderRadius: radius.lg, padding: 12, gap: 12, flexShrink: 1 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text }}>Thông báo{unread ? ` (${unread})` : ""}</Text>
+          <Text style={{ fontSize: font.lg, fontWeight: '700', color: colors.text }}>Thông báo{unread ? ` (${unread})` : ""}</Text>
           <Pressable onPress={() => void reload()} disabled={loading} accessibilityRole="button" accessibilityLabel="Làm mới thông báo" hitSlop={8}>
             <Ionicons name="refresh" size={22} color={colors.primary} />
           </Pressable>
         </View>
         {unread > 0 ? (
           <Pressable onPress={() => void markAllRead()} accessibilityRole="button" style={{ alignSelf: "flex-end", marginTop: -6 }}>
-            {(st) => <Text style={{ color: colors.primary, fontSize: 14, fontWeight: "600", textDecorationLine: (st as Interaction).hovered ? "underline" : "none" }}>Đánh dấu tất cả là đã đọc</Text>}
+            {(st) => <Text style={{ color: colors.primary, fontSize: font.md, fontWeight: "600", textDecorationLine: (st as Interaction).hovered ? "underline" : "none" }}>Đánh dấu tất cả là đã đọc</Text>}
           </Pressable>
         ) : null}
         <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>
@@ -54,7 +55,7 @@ export function NotificationPopover() {
             style={(st) => {
               const { hovered, pressed } = st as Interaction;
               const base = item.readAt ? "transparent" : colors.primarySoft;
-              return [{ flexDirection: "row", gap: 10, padding: 10, borderRadius: 16 }, smooth,
+              return [{ flexDirection: "row", gap: 10, padding: 10, borderRadius: radius.md }, smooth,
                 { backgroundColor: pressed ? colors.pressed : hovered ? (item.readAt ? colors.hover : hoverOf[colors.primarySoft]) : base }];
             }}>
             {item.iconUrl ? <Image source={{ uri: item.iconUrl }} style={{ width: 40, height: 40, borderRadius: 20 }} /> :
@@ -62,11 +63,11 @@ export function NotificationPopover() {
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ color: colors.text, fontWeight: item.readAt ? "500" : "700" }}>{item.title}</Text>
               <Text style={{ color: colors.text }}>{item.body}</Text>
-              {!!item.actor && <Text style={{ color: colors.muted, fontSize: 12 }}>{item.actor.fullName}</Text>}
-              {item.metadata?.confirmedQuestions?.map((question) => <Text key={question.questionId} style={{ color: colors.muted, fontSize: 12 }}>
+              {!!item.actor && <Text style={{ color: colors.muted, fontSize: font.xs }}>{item.actor.fullName}</Text>}
+              {item.metadata?.confirmedQuestions?.map((question) => <Text key={question.questionId} style={{ color: colors.muted, fontSize: font.xs }}>
                 {question.subjectName}: {question.questionSnippet} (+{question.points} điểm)
               </Text>)}
-              <Text style={{ color: colors.muted, fontSize: 12 }}>{new Date(item.createdAt).toLocaleString("vi-VN")}</Text>
+              <Text style={{ color: colors.muted, fontSize: font.xs }}>{new Date(item.createdAt).toLocaleString("vi-VN")}</Text>
             </View>
             {!item.readAt && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary, alignSelf: "center" }} />}
           </Pressable>)}

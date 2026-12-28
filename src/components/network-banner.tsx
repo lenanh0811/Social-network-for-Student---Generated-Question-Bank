@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import { useOnline } from '@/api/network';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 /** Thanh báo mất mạng, nổi ở đáy mọi màn hình; tự ẩn khi có mạng lại. */
 export function NetworkBanner() {
@@ -18,6 +19,6 @@ export function NetworkBanner() {
 
 const s = StyleSheet.create({
   wrap: { position: 'absolute', left: 12, right: 12, bottom: 72, alignItems: 'center', zIndex: 100 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.text, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12 },
-  text: { color: colors.onPrimary, fontSize: 14, fontWeight: '600', flexShrink: 1 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.text, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12 },
+  text: { color: colors.onPrimary, fontSize: font.md, fontWeight: '600', flexShrink: 1 },
 });

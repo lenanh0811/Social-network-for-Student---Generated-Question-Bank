@@ -12,6 +12,7 @@ import { Chip } from '@/components/chip';
 import { Field } from '@/components/field';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
+import { font } from '@/theme';
 
 export default function LoginScreen() {
   const params = useLocalSearchParams<{ email?: string; verified?: string }>();
@@ -46,7 +47,7 @@ export default function LoginScreen() {
       title="Đăng nhập"
       footer={canSelfRegister
         ? <Button title="Tạo tài khoản mới" variant="success" onPress={() => router.push('/register')} />
-        : <Muted style={{ fontSize: 14, textAlign: 'center' }}>Tài khoản do nhà trường cấp. Liên hệ phòng đào tạo nếu bạn chưa có tài khoản.</Muted>}
+        : <Muted style={{ fontSize: font.md, textAlign: 'center' }}>Tài khoản do nhà trường cấp. Liên hệ phòng đào tạo nếu bạn chưa có tài khoản.</Muted>}
     >
       {params.verified ? <Notice tone="success">Xác thực email thành công. Hãy đăng nhập để bắt đầu.</Notice> : null}
       {formError ? (

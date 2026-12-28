@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Linking, Pressable, StyleSheet, Text } from 'react-native';
+import { Linking, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/text';
 import { colors } from '@/theme';
 
 /** Điện thoại: mở video bằng trình phát của máy. Bản web (video-player.web.tsx) phát ngay trong trang. */

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/text';
 import * as ImagePicker from 'expo-image-picker';
 import { notify } from '@/modules/social-score/utils/dialog';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { media_asset } from '@/modules/social-score/api/types';
 import { useAuth } from '@/context/auth';
@@ -134,16 +135,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radius.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     backgroundColor: colors.card,
   },
-  chooseLabel: { color: colors.text, fontSize: 14, fontWeight: '600' },
+  chooseLabel: { color: colors.text, fontSize: font.md, fontWeight: '600' },
   previews: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   preview: { width: '48%', position: 'relative' },
-  previewImage: { width: '100%', height: 145, borderRadius: 10, backgroundColor: colors.bg },
+  previewImage: { width: '100%', height: 145, borderRadius: radius.md, backgroundColor: colors.bg },
   videoPreview: { alignItems: 'center', justifyContent: 'center' },
   videoText: { color: colors.text, fontWeight: '600' },
   remove: { position: 'absolute', top: 8, right: 8, height: 30, width: 30, borderRadius: 15, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' },

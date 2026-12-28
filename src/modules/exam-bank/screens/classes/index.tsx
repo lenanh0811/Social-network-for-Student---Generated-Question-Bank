@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { listLecturerClasses } from '@/modules/exam-bank/api/client';
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
@@ -11,7 +12,7 @@ import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { useLoad } from '@/hooks/use-load';
-import { colors } from '@/theme';
+import { colors, font } from '@/theme';
 import { go } from '@/utils/navigation';
 
 /** Lớp học phần tôi phụ trách (GET /lecturer/course-classes/my-classes); bấm để xem chi tiết và sinh viên. */
@@ -27,7 +28,7 @@ export default function LecturerClasses() {
         <Card key={c.id} onPress={() => go(`/exam-bank/class/${c.id}`)}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{c.classCode} · {c.subjectName}</Text>
+              <Text style={{ fontSize: font.lg, fontWeight: '700', color: colors.text }}>{c.classCode} · {c.subjectName}</Text>
               <Row>
                 <Muted>{c.semesterName}</Muted>
                 {c.activeSemester ? <Badge label="Học kỳ hiện tại" fg={colors.success} bg={colors.successSoft} /> : null}

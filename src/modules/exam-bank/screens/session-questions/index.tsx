@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, Text, View, type ScrollView } from 'react-native';
+import { Pressable, View, type ScrollView } from 'react-native';
+import { Text } from '@/components/text';
 import { ApiError } from '@/api/backend';
 import { answerQuestion, getPracticeSession } from '@/modules/exam-bank/api/client';
 import type { AnswerResult, Question, Session } from '@/modules/exam-bank/api/types';
@@ -26,7 +27,7 @@ import { Segmented } from '@/components/segmented';
 import { Stars } from '@/components/stars';
 import { useLoad } from '@/hooks/use-load';
 import { go } from '@/utils/navigation';
-import { colors, radius } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 /**
  * Luyện tập một phiên (GET /sessions/{id}/questions): làm cả bài ngay trên một trang.
@@ -239,7 +240,7 @@ function Navigator({ qs, picks, results, onJump }: {
               width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center',
               backgroundColor: bg ?? ((st as Interaction).hovered ? colors.hover : colors.card), borderWidth: 1, borderColor: bg ?? colors.border,
             }]}>
-            <Text style={{ fontWeight: '600', fontSize: 13, color: bg ? colors.onPrimary : colors.text }}>{i + 1}</Text>
+            <Text style={{ fontWeight: '600', fontSize: font.sm, color: bg ? colors.onPrimary : colors.text }}>{i + 1}</Text>
           </Pressable>
         );
       })}
@@ -255,9 +256,9 @@ function Summary({ total, correct, wrong, skipped }: { total: number; correct: n
       <Row style={{ justifyContent: 'space-between' }}>
         <View>
           <Muted>Kết quả</Muted>
-          <Text style={{ fontSize: 32, fontWeight: '700', color: tone }}>{correct}/{total}</Text>
+          <Text style={{ fontSize: font.display, fontWeight: '700', color: tone }}>{correct}/{total}</Text>
         </View>
-        <Text style={{ fontSize: 22, fontWeight: '700', color: tone }}>{pct}%</Text>
+        <Text style={{ fontSize: font.xl, fontWeight: '700', color: tone }}>{pct}%</Text>
       </Row>
       <Bar ratio={pct / 100} color={tone} />
       <Row style={{ gap: 16 }}>
@@ -265,7 +266,7 @@ function Summary({ total, correct, wrong, skipped }: { total: number; correct: n
         <Stat icon="close-circle" color={colors.danger} label={`${wrong} sai`} />
         {skipped ? <Stat icon="remove-circle" color={colors.muted} label={`${skipped} bỏ qua`} /> : null}
       </Row>
-      <Muted>{pct >= 80 ? 'Rất tốt! 🎉' : pct >= 50 ? 'Khá ổn, xem lại các câu sai bên dưới nhé.' : 'Cần ôn thêm, xem giải thích từng câu bên dưới.'}</Muted>
+      <Muted>{pct >= 80 ? 'Rất tốt!' : pct >= 50 ? 'Khá ổn, xem lại các câu sai bên dưới nhé.' : 'Cần ôn thêm, xem giải thích từng câu bên dưới.'}</Muted>
     </Card>
   );
 }
@@ -290,7 +291,7 @@ function QuestionBlock({ q, index, pick, result, error, pending, locked, skipped
         </Row>
         {pending ? <Muted>Đang chấm…</Muted> : null}
       </Row>
-      <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{q.content}</Text>
+      <Text style={{ fontSize: font.lg, fontWeight: '600', color: colors.text }}>{q.content}</Text>
       <ImageGrid urls={q.imageUrls ?? []} height={280} />
       <View style={{ gap: 8 }}>
         {q.options.map((o, i) => (
@@ -319,11 +320,11 @@ function QuestionBlock({ q, index, pick, result, error, pending, locked, skipped
           <Pressable onPress={() => setReporting((v) => !v)} accessibilityRole="button">
             <Row style={{ gap: 4 }}>
               <Ionicons name={q.myReport !== undefined ? 'flag' : 'flag-outline'} size={14} color={colors.danger} />
-              <Text style={{ color: colors.danger, fontWeight: '600', fontSize: 13 }}>{q.myReport !== undefined ? 'Đã báo lỗi' : 'Báo lỗi'}</Text>
+              <Text style={{ color: colors.danger, fontWeight: '600', fontSize: font.sm }}>{q.myReport !== undefined ? 'Đã báo lỗi' : 'Báo lỗi'}</Text>
             </Row>
           </Pressable>
           <Pressable onPress={() => go(`/exam-bank/question/${q.id}`)} accessibilityRole="link">
-            <Text style={{ color: colors.primary, fontWeight: '600', fontSize: 13 }}>Thống kê · Đánh giá ›</Text>
+            <Text style={{ color: colors.primary, fontWeight: '600', fontSize: font.sm }}>Thống kê · Đánh giá ›</Text>
           </Pressable>
         </Row>
       </Row>

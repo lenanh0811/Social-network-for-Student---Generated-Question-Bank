@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/text';
 import { listDuplicateMatches, resolveDuplicateMatch, retryDuplicateCheck, type DuplicateMatch } from '@/modules/exam-bank/api/extra';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
