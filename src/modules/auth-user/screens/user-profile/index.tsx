@@ -5,6 +5,7 @@ import { getUser } from '@/modules/auth-user/api/client';
 import type { PublicProfile } from '@/modules/auth-user/api/types';
 import { InfoRow } from '@/modules/auth-user/components/auth-ui';
 import { PROFILE_W, ProfileHero } from '@/modules/auth-user/components/profile-hero';
+import { BadgesCard } from '@/modules/auth-user/components/badges-card';
 import { useRelationship } from '@/modules/relationship-privacy/components/relationship-panel';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
@@ -72,7 +73,7 @@ function Loaded({ u }: { u: PublicProfile }) {
       wide
       hero={(
         <ProfileHero
-          name={u.name} avatarUrl={u.avatarUrl} coverUrl={u.coverUrl} meta={rel.meta}
+          name={u.name} avatarUrl={u.avatarUrl} coverUrl={u.coverUrl} frameUrl={u.frameUrl} meta={rel.meta}
           subtitle={[ROLE[u.role], u.faculty, u.role === 'student' ? u.major : undefined].filter(Boolean).join(' · ')}
           bio={u.bio} action={rel.actions}
           tabs={[['posts', 'Bài viết'], ['about', 'Giới thiệu']] as const}
@@ -84,10 +85,10 @@ function Loaded({ u }: { u: PublicProfile }) {
         {rel.notices}
         {wide && tab === 'posts' ? (
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-            <View style={{ flex: 4, gap: 12, minWidth: 0 }}>{about}{questions}</View>
+            <View style={{ flex: 4, gap: 12, minWidth: 0 }}>{about}<BadgesCard userId={u.id} />{questions}</View>
             <View style={{ flex: 6, gap: 12, minWidth: 0 }}><UserPosts userId={u.id} /></View>
           </View>
-        ) : tab === 'posts' ? <UserPosts userId={u.id} /> : <>{about}{questions}</>}
+        ) : tab === 'posts' ? <UserPosts userId={u.id} /> : <>{about}<BadgesCard userId={u.id} />{questions}</>}
       </View>
     </Screen>
   );

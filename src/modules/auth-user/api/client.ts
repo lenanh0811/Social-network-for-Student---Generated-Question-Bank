@@ -228,6 +228,10 @@ export function toUser(u: Raw): UserProfile {
     dateOfBirth: str(u.date_of_birth),
     bio: str(u.bio),
     createdAt: str(u.created_at),
+    frameUrl: str(u.frame_url),
+    hiddenChatPinConfigured: u.hidden_chat_pin_configured === undefined ? undefined : Boolean(u.hidden_chat_pin_configured),
+    points: typeof u.gamification_points === 'number' ? u.gamification_points : undefined,
+    badgesCount: typeof u.badges_count === 'number' ? u.badges_count : undefined,
   };
 }
 const toDevice = (d: Raw): Device => ({
