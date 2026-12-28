@@ -30,7 +30,7 @@ Cập nhật: 28/12/2026. Lấy từ slide đề bài, đối chiếu với code
 | I. Test script và hồ sơ nộp | 0 | 2 | 0 | 1 | 3 |
 | **Tổng** | **82** | **6** | **1** | **4** | **93** |
 
-Đã kiểm chứng với backend thật: **40/93**. Các chức năng của giảng viên chưa kiểm chứng được vì chưa có tài khoản giảng viên (việc 0.3).
+Đã kiểm chứng với backend thật: **41/93**. Các chức năng của giảng viên chưa kiểm chứng được vì chưa có tài khoản giảng viên (việc 0.3).
 
 Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời: F6, G3 (mục 10 của plan.md).
 
@@ -76,7 +76,7 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | B10 | Xem ảnh toàn màn hình như Facebook | 27 | ✅ | [xem ảnh lớn](src/components/image-viewer.tsx#L8) | – | 3.2 | – | ✅ 28/12 |
 | B11 | Ảnh hiển thị căn giữa | 28 | ✅ | [cắt ảnh quanh tâm](src/components/image-grid.tsx#L21) | – | – | – | ☐ |
 | B12 | Giảng viên đăng video bài giảng | 27, 56 | ✅ | [chọn loại bài video](src/modules/social-score/screens/create-post/index.tsx#L21)<br>[tải video theo phần](src/modules/social-score/components/media-upload.tsx#L69) | – | – | – | ☐ |
-| B13 | Xem video trong bài | 27 | ✅ | [trình phát video](src/components/video-player.web.tsx#L5)<br>[trong bài viết](src/modules/social-score/components/post-card.tsx#L81) | File video tải được, là H.264. Cần bấm phát thử một lần bằng Chrome | 3.1 | – | ☐ |
+| B13 | Xem video trong bài | 27 | ✅ | [trình phát video](src/components/video-player.web.tsx#L5)<br>[trong bài viết](src/modules/social-score/components/post-card.tsx#L81) | Đã phát thử cả 5 video bằng Google Chrome | 3.1 | – | ✅ 28/12 |
 | B14 | Trang danh sách video bài giảng | 56 | ✅ | [màn video](src/modules/social-score/screens/videos/index.tsx#L19) | Lọc được theo môn học | 3.9 | – | ✅ 28/12 |
 | B15 | Ghi chú của giảng viên trên bài viết | 56 | ✅ | [hiện và sửa ghi chú](src/modules/social-score/components/lecturer-note.tsx#L11)<br>[gọi API](src/modules/social-score/api/social-api.ts#L243) | Mới thử với phản hồi giả lập, chưa có tài khoản giảng viên | 3.10 | – | ☐ |
 | B16 | Bảng tin ưu tiên bạn bè, rồi người khác, theo thời gian | 25 | ⚠️ | [getFeed](src/modules/social-score/api/social-api.ts#L131)<br>[test](tests/reports/requirements-report.live.md#L138) | Backend chưa đạt: không trả bài của người chưa kết bạn; bài bạn bè cũ nằm sau tin của người khác | Chưa có | FE-01 | ☐ |

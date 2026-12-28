@@ -150,7 +150,7 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
 Đã thử trên trình duyệt với backend thật ngày 28/12, trừ các mục có ghi "Chưa thử".
 
 - [x] **3.1 Phát video.** Dùng thẻ `<video>` có sẵn của trình duyệt nên không cần thêm thư viện. Bản điện thoại thì mở link.
-  *Chưa thử:* nghe, nhìn video chạy thật. Trình duyệt dùng để kiểm tra không có bộ giải mã H.264, nên cần mở `/videos` bằng Chrome và bấm phát một lần.
+  Đã phát thử cả 5 video trên backend bằng Google Chrome ngày 28/12: có hình, có tiếng, toàn màn hình được.
 - [x] **3.2 Xem ảnh toàn màn hình.** Bấm vào ảnh để phóng to; chuyển ảnh bằng nút hoặc phím mũi tên, đóng bằng Esc.
 - [x] **3.3 "Xem thêm" cho bài dài** (trên 400 ký tự hoặc 5 dòng). Mở ra rồi thì không thu lại được, đúng theo đề.
 - [x] **3.4 Báo cáo bài ở trang chi tiết.** Có mục báo cáo với bài của người khác.
