@@ -56,14 +56,25 @@ Giai đoạn 2 có thể làm song song với giai đoạn 1 và 3.
 
 ## 4. Giai đoạn 2: Test script
 
-Các báo cáo 39/39 và 44/44 hiện có chạy với **server giả lập**, nên chưa nói lên điều gì về backend thật. Với backend thật (21/12), phần tài khoản đạt 11 và bỏ qua 28; phần quan hệ đạt 5 và bỏ qua 39.
+Kết quả chạy với backend thật ngày 28/12:
+
+| Bộ test | Đạt | Không đạt | Bỏ qua | Báo cáo |
+|---|---|---|---|---|
+| Theo yêu cầu của đề (bảng 4.2) | 12 | 11 | 9 | [requirements-report.live.md](tests/reports/requirements-report.live.md) |
+| Tài khoản | 28 | 1 | 10 | [auth-api-report.live.md](tests/reports/auth-api-report.live.md) |
+| Quan hệ | 42 | 0 | 2 | [relationship-api-report.live.md](tests/reports/relationship-api-report.live.md) |
+
+- `npm run test:live`: chạy cả ba bộ với backend thật. Lệnh báo lỗi khi backend khác đề, đó là kết quả đúng.
+- `npm run test:mock`: chạy với server giả lập (90/90 đạt).
+
+Còn lại: test của giảng viên (chờ tài khoản, việc 0.3) và minigame.
 
 ### 4.1 Hạ tầng
 
-- [ ] **2.1** Tạo `tests/helpers.mjs` dùng chung: đọc `.env`, đăng nhập, gọi API, ghi báo cáo. Các bộ test hiện chưa đọc `SV_1_USER`, `SV_1_PASS`, `SV_2_USER`, `SV_2_PASS`.
-- [ ] **2.2** Thêm `GV_USER`, `GV_PASS`. Chưa có thì các test giảng viên ghi "Bỏ qua", không tính là đạt.
-- [ ] **2.3** Thêm lệnh `npm run test:live` chạy tất cả với backend thật và `npm run test:mock` chạy với server giả lập.
-- [ ] **2.4** Báo cáo gồm: mã, yêu cầu trong đề, các bước, mong đợi, thực tế, kết quả. Không ghi mật khẩu, token hay email vào báo cáo.
+- [x] **2.1** Tạo `tests/helpers.mjs` dùng chung: đọc `.env`, đăng nhập, gọi API, ghi báo cáo.
+- [x] **2.2** Thêm `GV_USER`, `GV_PASS`. Chưa có thì các test giảng viên ghi "Bỏ qua", không tính là đạt.
+- [x] **2.3** Thêm lệnh `npm run test:live` chạy tất cả với backend thật và `npm run test:mock` chạy với server giả lập.
+- [x] **2.4** Báo cáo gồm: mã, yêu cầu trong đề, các bước, mong đợi, thực tế, kết quả. Không ghi mật khẩu, token hay email vào báo cáo.
 
 Quy tắc an toàn khi chạy với backend thật:
 
@@ -80,6 +91,7 @@ SV1, SV2: hai sinh viên. GV: giảng viên.
 |---|---|---|
 | AU-01 | Đăng nhập đúng nhận token; sai mật khẩu, thiếu trường thì bị từ chối | SV1 |
 | AU-02 | Không có token hoặc token giả thì trả 401 | Không cần |
+| AC-01 | Người dùng không tự xoá được tài khoản (chỉ xem Swagger) | Không cần |
 | PO-01 | Đăng, sửa, xoá bài của mình; không sửa hay xoá được bài người khác | SV1, SV2 |
 | PO-02 | Bài 500 từ được nhận, 501 từ bị từ chối | SV1 |
 | PO-03 | Bài 4 ảnh được nhận, 5 ảnh bị từ chối; từ chối ảnh trên 4 MB và ảnh động | SV1 |
@@ -95,6 +107,7 @@ SV1, SV2: hai sinh viên. GV: giảng viên.
 | BL-03 | Người chặn không thấy bình luận cũ của người bị chặn; bỏ chặn thì thấy lại | SV1, SV2 |
 | BL-04 | Bảng tin không có bài của người bị chặn; bỏ chặn rồi chặn lại được ngay | SV1, SV2 |
 | CH-01 | Tin nhắn 1-1 đến người nhận theo thời gian thực, có báo đang nhập và đã đọc | SV1, SV2 |
+| CH-02 | Không có chat nhóm (chỉ xem Swagger) | Không cần |
 | SE-01 | Tìm "đội bóng Nam Việt đá" ra bài "đội bóng Việt Nam đá" | SV1 |
 | FE-01 | Bảng tin ưu tiên bạn bè, rồi đến người khác, theo thời gian | SV1, SV2 |
 | QB-01 | Sinh viên đề xuất, sửa, xoá phiên khi chưa được duyệt | SV2 |
@@ -111,14 +124,23 @@ SV1, SV2: hai sinh viên. GV: giảng viên.
 
 Luật tính điểm chỉ có kết quả sau này (±5% của MG1, +0,25 của MG3, top 3 của MG4) khó kiểm tra tự động. Ghi là "kiểm tra thủ công" trong báo cáo.
 
-### 4.3 Các điểm backend có thể khác đề
+### 4.3 Các điểm backend khác đề
 
-Swagger cho thấy các test sau **có thể không đạt**. Giữ nguyên kết quả đó và ghi vào báo cáo, không sửa test cho đạt:
+Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho đạt.
 
-- PO-04: backend nhận cả `FRIENDS` và `ONLY_ME`.
-- RE-01: backend nhận cả `LOVE` và `WOW`.
-- CM-03: backend có `PUT /comments/{commentId}`. Bản thân đề cũng liệt kê API này ở mục 5, nên ghi rõ mâu thuẫn.
-- Backend có API tự xoá tài khoản và chat nhóm. Chỉ ghi nhận từ Swagger, không gọi thử API xoá.
+| Test | Đề yêu cầu | Backend thật |
+|---|---|---|
+| BL-02 | Chặn thì không xem được trang cá nhân của nhau | Vẫn trả hồ sơ cho cả hai bên. Bài viết thì đã ẩn |
+| BL-03 | Người chặn không thấy bình luận cũ của người bị chặn | Vẫn thấy |
+| FE-01 | Bạn bè trước, rồi đến người khác | Không trả bài của người chưa kết bạn; bài bạn bè cũ nằm sau tin của người khác |
+| PO-02, CM-01 | Tối đa 500 từ | Nhận 501 từ |
+| PO-03 | Tối đa 4 ảnh, 4 MB, không ảnh động | Nhận 5 ảnh, ảnh 4,5 MB và GIF |
+| PO-04 | Chỉ có chế độ công khai | Nhận `FRIENDS` và `ONLY_ME` |
+| RE-01 | Chỉ có "Thích" | Nhận `LOVE` và `WOW` |
+| CM-03 | Không sửa được bình luận | Sửa được. Đề cũng liệt kê API này ở mục 5, nên đề tự mâu thuẫn |
+| AC-01 | Không tự xoá tài khoản | Swagger có `DELETE /users/me` (không gọi thử) |
+| CH-02 | Không có chat nhóm | Swagger có `POST /conversations/group` (không gọi thử) |
+| TC23 | Không có trong đề | Gửi họ tên toàn khoảng trắng thì báo thành công, dù tên không đổi |
 
 *Xong khi:* mọi dòng trong bảng 4.2 có kết quả Đạt, Không đạt, hoặc Bỏ qua kèm lý do.
 
