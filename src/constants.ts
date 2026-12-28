@@ -12,6 +12,8 @@ export interface MenuItem {
   href: string;
   /** Chỉ hiện với các vai trò này (bỏ trống = tất cả). */
   roles?: Role[];
+  /** Trang phụ: có trong sidebar / menu nhưng không chen vào thanh điều hướng dưới cùng (màn hẹp). */
+  secondary?: boolean;
 }
 
 /**
@@ -45,5 +47,9 @@ export const MENU_ITEMS: MenuItem[] = [
     href: "/exams",
     roles: ["lecturer"],
   },
+  { label: "Kho luyện tập", icon: "library-outline", href: "/practice", secondary: true },
+  { label: "Lớp học phần", icon: "school-outline", href: "/exam-bank/classes", roles: ["lecturer"], secondary: true },
+  { label: "Chủ đề môn học", icon: "pricetags-outline", href: "/exam-bank/topics", roles: ["lecturer"], secondary: true },
+  { label: "Phiếu báo lỗi", icon: "bug-outline", href: "/exam-bank/error-reports", roles: ["lecturer"], secondary: true },
   { label: "Cá nhân", icon: "person-outline", href: "/profile" },
 ];

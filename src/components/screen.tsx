@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { usePathname } from 'expo-router';
 import { contentMaxWidth, FULL_PAGE_MAX_W, hasLeftSidebar } from '@/components/side-menu';
 import { Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -9,16 +9,19 @@ import { colors, space } from '@/theme';
 const HEADER_H = Platform.OS === 'web' ? 56 : 100;
 
 /** Khung một màn hình: nền kính, cuộn, kéo để làm mới, thanh hành động cố định ở đáy (`footer`). */
-export function Screen({ children, onRefresh, refreshing, footer, noHeader, wide, hero }: {
+export function Screen({ children, onRefresh, refreshing, footer, noHeader, wide, hero, scrollRef }: {
   children: ReactNode; onRefresh?: () => void; refreshing?: boolean; footer?: ReactNode; noHeader?: boolean; wide?: boolean;
   /** Khối trải hết chiều ngang, sát dưới navbar (đầu trang cá nhân). Nội dung chính nằm bên dưới như thường. */
   hero?: ReactNode;
+  /** Tham chiếu tới vùng cuộn, để màn hình tự cuộn tới một vị trí (VD: nhảy tới câu hỏi). */
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
   const path = usePathname();
   const maxW = contentMaxWidth(path);
   return (
     <GlassBackdrop>
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[styles.screen, wide && { paddingHorizontal: 24 }, { paddingTop: (noHeader ? (Platform.OS === 'web' ? 14 : 54) + 56 : HEADER_H) + space.md }]} keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} progressViewOffset={HEADER_H} /> : undefined}
       >

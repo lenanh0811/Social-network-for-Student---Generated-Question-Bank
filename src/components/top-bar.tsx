@@ -172,6 +172,9 @@ export function AccountMenu({ menu, onClose, top }: { menu: MenuKind; onClose: (
         <View style={{ height: 1, backgroundColor: '#E4E6EB', marginVertical: 4 }} />
         <MenuRow icon="person" label="Xem trang cá nhân" onPress={() => go('/profile')} />
         <MenuRow icon="create" label="Chỉnh sửa hồ sơ" onPress={() => go('/account/edit')} />
+        <MenuRow icon="storefront" label="Cửa hàng vật phẩm" onPress={() => go('/account/shop')} />
+        <MenuRow icon="medal" label="Huy hiệu" onPress={() => go('/account/badges')} />
+        <MenuRow icon="notifications" label="Cài đặt thông báo" onPress={() => go('/account/notifications')} />
         <MenuRow icon="key" label="Đổi mật khẩu" onPress={() => go('/account/password')} />
         <MenuRow icon="ban" label="Người dùng đã chặn" onPress={() => go('/account/blocked')} />
         <MenuRow icon="phone-portrait" label="Thiết bị đăng nhập" onPress={() => go('/account/devices')} />
