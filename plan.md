@@ -1,6 +1,6 @@
 # Kế hoạch hoàn thiện project
 
-Cập nhật: 28/12/2026. Đọc cùng [QUY_UOC.md](QUY_UOC.md).
+Cập nhật: 28/12/2026. Đọc cùng [QUY_UOC.md](QUY_UOC.md). Xong mỗi giai đoạn thì cập nhật checklist yêu cầu trong [features.md](features.md).
 
 ## 1. Phạm vi
 
@@ -133,6 +133,10 @@ Swagger cho thấy các test sau **có thể không đạt**. Giữ nguyên kế
 - [ ] **3.6 Báo mất mạng.** Hiện thanh thông báo ngay khi mất mạng và ẩn khi có lại. Trong `src/api/http.ts`, thay lỗi gốc ("Failed to fetch") bằng câu tiếng Việt đang dùng ở phần đăng nhập.
 - [ ] **3.7 Lưu tạm bảng tin.** Hiện dữ liệu lần trước ngay khi mở, rồi tải bản mới ở nền. Xoá khi đăng xuất.
 - [ ] **3.8 Mật khẩu không có ký tự đặc biệt.** Bổ sung vào `checkPassword` trong `validate.ts` khi đổi mật khẩu. Thử trước xem backend có chấp nhận không.
+- [ ] **3.9 Trang video bài giảng.** Thêm màn danh sách, lọc theo môn học, dùng hàm `getVideoPosts` đã có trong `social-api.ts`. Làm sau 3.1.
+- [ ] **3.10 Ghi chú của giảng viên trên bài viết.** Thêm chỗ nhập cho giảng viên và chỗ hiện ghi chú, dùng hàm `updateLecturerNote` đã có. Cần tài khoản giảng viên (0.3) để thử.
+- [ ] **3.11 Làm mới và tải thêm ở bảng tin.** Cuộn gần cuối trang thì tự tải thêm, không phải bấm nút. Trên web `RefreshControl` không hoạt động nên cần cách làm mới khác, ví dụ nút làm mới.
+- [ ] **3.12 Báo có bài mới.** Kiểm tra định kỳ bằng hàm `getNewFeedCount` đã có, hiện nút "Có bài viết mới" ở đầu bảng tin.
 
 ## 6. Giai đoạn 4: Thống nhất giao diện và dọn code
 
@@ -171,7 +175,7 @@ Backend sẽ bỏ cách đăng nhập mà app đang dùng sau đợt bảo vệ.
 |---|---|---|
 | Phần dùng chung | 0.1, 1.7, 3.6, 4.2, 4.3 | |
 | Tài khoản | 1.6, 3.8, 4.6, 5.2, 5.3 | |
-| Mạng xã hội, quan hệ | 1.2, 1.3, 1.5, 3.1–3.4, 3.7, 4.1, 4.4 | |
+| Mạng xã hội, quan hệ | 1.2, 1.3, 1.5, 3.1–3.4, 3.7, 3.9–3.12, 4.1, 4.4 | |
 | Nhắn tin, thông báo | 1.4, 5.1 | |
 | Ngân hàng câu hỏi | 1.1, 3.5 | |
 | Test script | 2.1–2.4 và bảng 4.2 | |
@@ -183,3 +187,5 @@ Mỗi người đưa màu (4.3) và chữ (4.5) về chuẩn chung trong module 
 1. Xin tài khoản giảng viên cho nhóm (0.3).
 2. Test script nộp dạng code là đủ, hay cần thêm bảng test case (Excel/Word)?
 3. Nhóm có cần làm thông báo đẩy không? Nếu có thì xin cấu hình Firebase.
+4. Slide 48 có nhắc tải lên file câu hỏi `.zip`. Nhóm có phải làm không, và API nào nhận file này?
+5. Minigame 3: đề yêu cầu đoán mức độ yêu thích của bạn học với 10 câu hỏi, còn app đang dùng mức tự tin lúc đề xuất. Nhóm làm theo cách nào?
