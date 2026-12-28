@@ -23,6 +23,8 @@ npm run dev            # mở http://localhost:3000, gọi backend thật
 | Lệnh | Việc |
 |---|---|
 | `npm run test:live` | Kiểm tra backend thật theo yêu cầu của đề. Cần `SV_1_*`, `SV_2_*` trong `.env` |
+| `npm run test:core` | Test chi tiết từng chức năng chính, mỗi chức năng một file trong [test-scripts/](test-scripts/) |
+| `node --test test-scripts/login.test.mjs` | Chạy riêng một chức năng (đổi `login` thành `register`, `post`, `comment`, `propose-question`, `game1` … `game6`) |
 | `npm run test:mock` | Chạy test với server giả lập, không cần mạng |
 | `npx tsc --noEmit` và `npm run lint` | Kiểm tra code |
 
@@ -30,6 +32,7 @@ Kết quả với backend thật, ngày 28/12/2026:
 
 | Bộ test | Đạt | Không đạt | Bỏ qua | Báo cáo |
 |---|---|---|---|---|
+| Chức năng chính (chi tiết) | 121 | 7 | 8 | [test-scripts/reports/](test-scripts/reports/) |
 | Theo yêu cầu của đề | 12 | 11 | 9 | [requirements-report.live.md](tests/reports/requirements-report.live.md) |
 | Tài khoản | 28 | 1 | 10 | [auth-api-report.live.md](tests/reports/auth-api-report.live.md) |
 | Quan hệ | 42 | 0 | 2 | [relationship-api-report.live.md](tests/reports/relationship-api-report.live.md) |

@@ -37,6 +37,7 @@
     "test:auth": "node --test tests/auth-api.test.mjs",
     "test:relationship": "node --test tests/relationship-api.test.mjs",
     "test:requirements": "node --test tests/requirements.live.test.mjs",
+    "test:core": "node --test --test-concurrency=1 test-scripts/*.test.mjs",
     "test:live": "node tests/run-live.mjs",
     "test:mock": "AUTH_API_URL= REL_API_URL= node --experimental-transform-types --no-warnings --test --test-concurrency=1 tests/auth-api.test.mjs tests/relationship-api.test.mjs tests/exam-bank-api.test.mjs tests/lecturer-cases.mock.test.mjs",
     "dev": "expo start --web --port 3000",

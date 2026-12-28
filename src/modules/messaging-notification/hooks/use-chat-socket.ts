@@ -17,12 +17,20 @@ import {
   type SendWsMessageRequest,
   type WsNewMessageEvent,
 } from "@/modules/messaging-notification/api/realtime/stomp.types";
+import type { Conversation } from "@/modules/messaging-notification/api/interfaces/messages.interface";
 import { useChatStore, type ChatMessage } from "@/modules/messaging-notification/store/chat-store";
 
 const toMessage = (event: WsNewMessageEvent): ChatMessage => ({
   ...event,
   pending: false,
 });
+
+/**
+ * Backend có lúc nhận kết nối chat nhưng không đẩy sự kiện nào về (khoảng một nửa số kết nối, xem plan.md 4.3).
+ * Vì vậy cứ vài giây hỏi lại qua REST để tin nhắn vẫn hiện, kể cả khi kênh tức thì im lặng.
+ */
+const SYNC_MS = 4000;
+const lastIdOf = (conversation?: Conversation) => conversation?.lastMessage?.messageId ?? conversation?.lastMessage?.id;
 
 export function useChatSocket(activeConversationId: Id | null) {
   const { status, user } = useAuth();
@@ -35,6 +43,9 @@ export function useChatSocket(activeConversationId: Id | null) {
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingState = useRef(new Map<Id, boolean>());
   const lastRead = useRef(new Map<Id, Id>());
+  /** Đã tải danh sách lần đầu: từ đó trở đi có tin lạ mới tính là tin mới. */
+  const listLoaded = useRef(false);
+  const lastSnapshot = useRef("");
   const activeConversationRef = useRef(activeConversationId);
   const appState = useRef<AppStateStatus>(
     (AppState.currentState as AppStateStatus | null) ?? "active",
@@ -71,6 +82,7 @@ export function useChatSocket(activeConversationId: Id | null) {
       const result = await getConversations();
       if (generation !== requestGeneration.current) return;
       setConversations(result.items);
+      listLoaded.current = true;
     } catch (error) {
       if (generation === requestGeneration.current) setError(error instanceof Error ? error.message : 'Không tải được danh sách cuộc trò chuyện.');
       console.error("[Chat] Không tải được danh sách cuộc trò chuyện", error);
@@ -79,13 +91,17 @@ export function useChatSocket(activeConversationId: Id | null) {
     }
   }, [setConversations]);
 
-  const loadMessages = useCallback(async (conversationId: Id) => {
+  const loadMessages = useCallback(async (conversationId: Id, silent = false) => {
     const generation = requestGeneration.current;
-    const showLoading = !(useChatStore.getState().messages[conversationId]?.length);
+    const showLoading = !silent && !(useChatStore.getState().messages[conversationId]?.length);
     if (showLoading) setLoadingMessages(true);
     try {
       const result = await getConversationMessages(conversationId);
       if (generation !== requestGeneration.current) return;
+      // Hỏi lại định kỳ mà không có gì đổi thì thôi, khỏi vẽ lại khung chat.
+      const snapshot = conversationId + JSON.stringify(result.messages);
+      if (silent && snapshot === lastSnapshot.current) return;
+      lastSnapshot.current = snapshot;
       const messages: ChatMessage[] = result.messages
         .filter((message) => !message.hidden)
         .sort((left, right) => left.messageId - right.messageId)
@@ -118,12 +134,45 @@ export function useChatSocket(activeConversationId: Id | null) {
         sendRead(conversationId, last.messageId);
       }
     } catch (error) {
+      if (silent) return;
       if (generation === requestGeneration.current) setError(error instanceof Error ? error.message : 'Không tải được tin nhắn.');
       console.error("[Chat] Không tải được tin nhắn", error);
     } finally {
       if (generation === requestGeneration.current && activeConversationRef.current === conversationId) setLoadingMessages(false);
     }
   }, [markRead, sendRead, setMessages]);
+
+  /** Hỏi lại danh sách và cuộc trò chuyện đang xem; có tin mới thì báo như khi nhận qua kênh tức thì. */
+  const sync = useCallback(async () => {
+    if (!listLoaded.current) return;
+    const generation = requestGeneration.current;
+    const activeId = activeConversationRef.current;
+    if (activeId !== null) void loadMessages(activeId, true);
+    const result = await getConversations().catch(() => null);
+    if (!result || generation !== requestGeneration.current) return;
+    const before = useChatStore.getState().conversations;
+    const items = result.items.map((item) => {
+      const viewing = item.conversationId === activeConversationRef.current && appState.current === "active";
+      return viewing || lastRead.current.get(item.conversationId) === lastIdOf(item) ? { ...item, unreadCount: 0 } : item;
+    });
+    if (JSON.stringify(items) === JSON.stringify(before)) return;
+    setConversations(items);
+    const fresh = items.find((item) => {
+      const old = before.find((c) => c.conversationId === item.conversationId);
+      return !item.muted && item.lastMessage && item.unreadCount > (old?.unreadCount ?? 0) && lastIdOf(item) !== lastIdOf(old);
+    });
+    if (fresh?.lastMessage) setIncoming({
+      eventType: "new-message", messageId: lastIdOf(fresh)!, conversationId: fresh.conversationId, conversationType: "direct",
+      sender: { userId: 0, fullName: fresh.displayName }, content: fresh.lastMessage.content, messageType: fresh.lastMessage.messageType ?? "text",
+      mediaUrls: [], replyToMessageId: null, createdAt: fresh.lastMessage.createdAt ?? new Date().toISOString(), isEdited: false, reactions: [], readBy: [],
+    });
+  }, [loadMessages, setConversations, setIncoming]);
+
+  useEffect(() => {
+    if (status !== "signedIn") return undefined;
+    const timer = setInterval(() => void sync(), SYNC_MS);
+    return () => { clearInterval(timer); listLoaded.current = false; };
+  }, [status, user.id, sync]);
 
   const handleUserMessage = useCallback((frame: { body: string }) => {
     const payload = parseWsPayload(frame.body);
@@ -138,7 +187,8 @@ export function useChatSocket(activeConversationId: Id | null) {
       if (event.conversationType === "group") return; // không hỗ trợ chat nhóm
       const state = useChatStore.getState();
       const knownConversation = state.conversations.some(item => item.conversationId === event.conversationId);
-      const alreadyReceived = state.messages[event.conversationId]?.some(item => item.messageId === event.messageId && !item.pending);
+      const alreadyReceived = state.messages[event.conversationId]?.some(item => item.messageId === event.messageId && !item.pending)
+        || state.conversations.some(item => item.conversationId === event.conversationId && lastIdOf(item) === event.messageId);
       addMessage(toMessage(event));
       // Đang mở cuộc trò chuyện này và đang nhìn vào thẻ trình duyệt thì mới tính là đã đọc.
       const isNew = !alreadyReceived && event.sender.userId !== Number(user.id);

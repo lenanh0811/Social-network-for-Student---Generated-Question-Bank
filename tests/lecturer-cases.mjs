@@ -101,10 +101,14 @@ export function createLecturerCases(ctx) {
         accepted(r);
         return r.data;
       };
+      const start = await ctx.GV.api('POST', `/questions/${s.q[0]}/ai-refine`, { prompt: 'Viết lại câu hỏi cho rõ ràng hơn, giữ nguyên đáp án đúng' });
+      // Hết lượt gọi AI là do hạn mức của server lúc chạy, không nói lên backend đúng hay sai đề. Lỗi khác vẫn tính là không đạt.
+      if (start.status === 503 && start.code === '2101') throw new Skip(`Dịch vụ AI của backend hết lượt, cần chạy lại sau: ${show(start)}`);
       let first;
       let second;
       await step('GV nhờ AI viết lại câu hỏi', 'Có bản đề xuất đủ nội dung và một đáp án đúng', async () => {
-        first = await ask('Viết lại câu hỏi cho rõ ràng hơn, giữ nguyên đáp án đúng');
+        accepted(start);
+        first = start.data;
         const q = first.suggested_question;
         assert.ok(q?.content, `Không có nội dung: ${q?.refusal_reason ?? ''}`);
         assert.equal(q.options?.filter((o) => o.is_correct).length, 1, 'Không có đúng một đáp án đúng');

@@ -9,6 +9,7 @@ import type { media_asset, post } from '@/modules/social-score/api/types';
 import { MediaUpload } from '@/modules/social-score/components/media-upload';
 import { PostCard } from '@/modules/social-score/components/post-card';
 import { notify } from '@/components/feedback';
+import { useChangedPosts } from '@/modules/social-score/hooks/changed-posts';
 import { wordCount } from '@/modules/social-score/utils/text';
 import { colors, font } from '@/theme';
 import { CommentContext } from '@/modules/social-score/components/comment-context';
@@ -48,7 +49,9 @@ export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing =
     }
     setSaving(true);
     try {
-      onUpdate(await socialApi.updatePost(post.id, { content: trimmed, media: media.filter((asset) => asset.url) }));
+      const saved = await socialApi.updatePost(post.id, { content: trimmed, media: media.filter((asset) => asset.url) });
+      useChangedPosts.getState().markEdited(saved);
+      onUpdate(saved);
       setEditing(false);
     } catch (error) {
       notify('Không thể sửa bài viết', error instanceof Error ? error.message : 'Vui lòng thử lại.');
