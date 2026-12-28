@@ -27,6 +27,7 @@ const toTime = (value?: string) => value
 export const toConversationItem = (item: Conversation): ConversationItemData => ({
   id: String(item.conversationId), name: item.displayName, avatarUrl: item.displayAvatarUrl,
   lastMessage: item.lastMessage?.content, time: toTime(item.lastMessage?.createdAt), unreadCount: item.unreadCount,
+  type: item.type, memberCount: item.memberCount,
 });
 export const toMessageItem = (message: ChatMessage, userId: string): MessageItemData => ({
   id: String(message.messageId), content: message.content, mine: String(message.sender.userId) === userId,

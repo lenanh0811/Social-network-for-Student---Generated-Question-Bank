@@ -26,6 +26,8 @@ type Props = {
   typingText?: string;
   onBack?: () => void;
   onDelete?: (id: string, scope: DeleteMessageScope) => Promise<void>;
+  /** Mở hộp thoại thông tin cuộc trò chuyện (thành viên nhóm, ẩn…). */
+  onOpenInfo?: () => void;
 };
 
 export function ChatWindow({
@@ -37,6 +39,7 @@ export function ChatWindow({
   typingText,
   onBack,
   onDelete,
+  onOpenInfo,
 }: Props) {
   const [actionMessage, setActionMessage] = useState<MessageItemData | null>(null);
   const [deleteScope, setDeleteScope] = useState<DeleteMessageScope | null>(null);
@@ -82,10 +85,23 @@ export function ChatWindow({
           name={conversation.name}
           uri={conversation.avatarUrl}
           size={40}
+          online={conversation.online}
         />
-        <Text style={styles.headerName} numberOfLines={1}>
-          {conversation.name}
-        </Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.headerName} numberOfLines={1}>
+            {conversation.name}
+          </Text>
+          {conversation.type === "group" ? (
+            <Text style={styles.headerSub}>{conversation.memberCount ? `${conversation.memberCount} thành viên` : "Nhóm"}</Text>
+          ) : conversation.online !== undefined ? (
+            <Text style={[styles.headerSub, conversation.online && { color: "#31A24C" }]}>{conversation.online ? "Đang hoạt động" : "Không hoạt động"}</Text>
+          ) : null}
+        </View>
+        {onOpenInfo ? (
+          <Pressable onPress={onOpenInfo} hitSlop={8} accessibilityRole="button" accessibilityLabel="Thông tin cuộc trò chuyện">
+            <Ionicons name="information-circle" size={28} color={colors.primary} />
+          </Pressable>
+        ) : null}
       </View>
 
       {loading ? (
@@ -137,8 +153,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: glass.edge,
   },
+  headerSub: { fontSize: 12, color: colors.muted },
   headerName: {
-    flex: 1,
     fontSize: 17,
     fontWeight: "700",
     color: colors.text,

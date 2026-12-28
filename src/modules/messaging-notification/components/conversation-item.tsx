@@ -16,10 +16,10 @@ export function ConversationItem({ data, active, onPress }: Props) {
       style={[styles.item, active && styles.active]}
       onPress={() => onPress(data)}
     >
-      <Avatar name={data.name} uri={data.avatarUrl} />
+      <Avatar name={data.name} uri={data.avatarUrl} online={data.online} />
       <View style={styles.body}>
         <Text style={styles.name} numberOfLines={1}>
-          {data.name}
+          {data.type === "group" ? "👥 " : ""}{data.name}
         </Text>
         <Text
           style={[styles.preview, unread && styles.previewUnread]}

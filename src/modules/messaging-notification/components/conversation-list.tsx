@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   View,
   Text,
@@ -32,6 +32,10 @@ type Props = {
   onStartChat?: (person: Person) => void;
   /** ID người đang được mở cuộc trò chuyện (hiện vòng xoay). */
   startingId?: string | null;
+  /** Nút cạnh tiêu đề "Tin nhắn" (tạo nhóm, kho ẩn). */
+  headerRight?: ReactNode;
+  /** Nội dung phía trên danh sách (lời mời vào nhóm). */
+  top?: ReactNode;
 };
 
 export function ConversationList({
@@ -43,6 +47,8 @@ export function ConversationList({
   onRetry,
   onStartChat,
   startingId,
+  headerRight,
+  top,
 }: Props) {
   const [query, setQuery] = useState("");
   const q = fold(query);
@@ -61,7 +67,10 @@ export function ConversationList({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Tin nhắn</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+        <Text style={[styles.title, { marginBottom: 0 }]}>Tin nhắn</Text>
+        {headerRight}
+      </View>
 
       <View style={styles.search}>
         <Ionicons name="search" size={18} color={colors.muted} />
@@ -88,6 +97,7 @@ export function ConversationList({
       ) : (
         <>
         {error ? <Text style={styles.errorLine} numberOfLines={2}>{error}</Text> : null}
+        {q ? null : top}
         <FlatList
           data={filtered}
           ListFooterComponent={
