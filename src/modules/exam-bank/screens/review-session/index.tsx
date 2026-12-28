@@ -6,6 +6,7 @@ import { approveQuestions, completeReview, getCachedSession, getReviewDetail, re
 import type { RejectionCode } from '@/modules/exam-bank/api/types';
 import { QuestionCard, REJECTION } from '@/modules/exam-bank/components/question-card';
 import { StatusBadge } from '@/modules/exam-bank/components/badges';
+import { DuplicatePanel } from './duplicate-panel';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
@@ -114,6 +115,7 @@ export default function ReviewSession() {
                 ⚠️ Có thể trùng câu #{w.similarQuestionId} trong ngân hàng ({Math.round(w.score * 100)}%){w.snippet ? `: “${w.snippet}”` : ''}
               </Text>
             ))}
+            <DuplicatePanel sessionId={id} questionId={q.id} hasWarning={dups.length > 0} pending={!locked} />
           </View>
         );
       })}

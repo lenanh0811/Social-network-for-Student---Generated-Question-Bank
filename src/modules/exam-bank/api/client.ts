@@ -63,11 +63,18 @@ export const getPracticeSession = (sessionId: string) =>
     .then(A.toPracticeSession)
     .then((s) => { remember(s.questions); return s; });
 
-/** 17 – POST /questions/{id}/answer */
-export const answerQuestion = (qid: string, choice: number) =>
-  api<{ is_correct: boolean; correct_answer?: string; explanation?: string }>('POST', `/questions/${qid}/answer`, {
-    body: { selected_options: [A.optionKey(choice)] },
-  }).then(A.toAnswerResult);
+/** 17 – POST /questions/{id}/answer. Mỗi câu chỉ trả lời được một lần (lần sau backend báo 409). */
+export const answerQuestion = (qid: string, choice: number) => {
+  const keys = cache.get(qid)?.optionKeys;
+  return api<{ is_correct: boolean; correct_answer?: string; explanation?: string }>('POST', `/questions/${qid}/answer`, {
+    body: { selected_options: [A.optionKey(choice, keys)] },
+  }).then((r) => {
+    const res = A.toAnswerResult(r, keys);
+    const q = cache.get(qid);
+    if (q) cache.set(qid, { ...q, myAnswer: { selectedIndex: choice, correct: res.correct }, correctIndex: res.correctIndex, explanation: res.explanation ?? q.explanation });
+    return res;
+  });
+};
 
 /** 18 – GET /questions/{id}/statistics */
 export const getQuestionStatistics = (qid: string, optionCount: number) =>
@@ -85,7 +92,10 @@ export const listRatings = (qid: string) =>
 
 /** Game 5 – PUT /questions/{id}/report: báo câu hỏi sai đề / sai đáp án (gửi lại sẽ cập nhật nội dung). */
 export const reportQuestion = (qid: string, description: string) =>
-  api<unknown>('PUT', `/questions/${qid}/report`, { body: { description: description.trim() } }).then(() => undefined);
+  api<unknown>('PUT', `/questions/${qid}/report`, { body: { description: description.trim() } }).then(() => {
+    const q = cache.get(qid);
+    if (q) cache.set(qid, { ...q, myReport: description.trim() });
+  });
 
 // ───────── 5.2.2 Giảng viên duyệt câu hỏi ─────────
 /** 21 – GET /lecturer/sessions/reviewable: phiên chờ duyệt thuộc các lớp tôi phụ trách. */
@@ -194,18 +204,18 @@ type RawExport = Parameters<typeof A.toExportFile>[0];
 export const exportQuestionBank = (subjectId: string, format: T.ExportFormat, includeAnswer = true) =>
   api<RawExport>('GET', '/lecturer/questions/export', { query: { subject_id: subjectId, format, include_answer: includeAnswer } }).then(A.toExportFile);
 
-/** 34 – POST /exams/generate: sinh đề từ ngân hàng câu hỏi đã duyệt, theo môn, số câu, tỉ lệ độ khó và lớp áp dụng. */
+/** 34 – POST /lecturer/exams/generate: sinh đề từ ngân hàng câu hỏi đã duyệt, theo môn, số câu, tỉ lệ độ khó và lớp áp dụng. */
 export const generateExam = (p: T.ExamParams) =>
-  api<A.RawExam>('POST', '/exams/generate', { body: A.generateExamBody(p) }).then(A.toExam).then((e) => { remember(e.questions); return e; });
+  api<A.RawExam>('POST', '/lecturer/exams/generate', { body: A.generateExamBody(p) }).then(A.toExam).then((e) => { remember(e.questions); return e; });
 
-/** 35 – GET /exams/{id} */
+/** 35 – GET /lecturer/exams/{id} */
 export const getExam = (id: string) =>
-  api<A.RawExam>('GET', `/exams/${id}`).then(A.toExam).then((e) => { remember(e.questions); return e; });
+  api<A.RawExam>('GET', `/lecturer/exams/${id}`).then(A.toExam).then((e) => { remember(e.questions); return e; });
 
-/** 36 – GET /exams/my-exams (cursor: trang đầu, tối đa 20; danh sách không kèm câu hỏi) */
+/** 36 – GET /lecturer/exams/my-exams (cursor: trang đầu, tối đa 20; danh sách không kèm câu hỏi) */
 export const listMyExams = () =>
-  api<{ items: A.RawExam[] }>('GET', '/exams/my-exams', { query: { limit: 20 } }).then((r) => r.items.map(A.toExam));
+  api<{ items: A.RawExam[] }>('GET', '/lecturer/exams/my-exams', { query: { limit: 20 } }).then((r) => r.items.map(A.toExam));
 
-/** 37 – GET /exams/{id}/export: xuất đề thi ra PDF / Excel, trả về đường dẫn tải file. */
+/** 37 – GET /lecturer/exams/{id}/export: xuất đề thi ra PDF / Excel, trả về đường dẫn tải file. */
 export const exportExam = (id: string, format: T.ExportFormat, includeAnswerKey = true) =>
-  api<RawExport>('GET', `/exams/${id}/export`, { query: { format, include_answer_key: includeAnswerKey } }).then(A.toExportFile);
+  api<RawExport>('GET', `/lecturer/exams/${id}/export`, { query: { format, include_answer_key: includeAnswerKey } }).then(A.toExportFile);
