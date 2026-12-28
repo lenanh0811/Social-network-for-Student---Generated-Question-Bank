@@ -146,19 +146,26 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
 
 ## 5. Giai đoạn 3: Bổ sung chức năng còn thiếu
 
-- [ ] **3.1 Phát video.** `post-card.tsx` mới chỉ hiện biểu tượng ▶. Dùng `expo-video` (thư viện mới, cần báo cả nhóm).
-  *Xong khi:* xem được video bài giảng trên web, có nút phát, dừng, toàn màn hình.
-- [ ] **3.2 Xem ảnh toàn màn hình.** Bấm vào ảnh để phóng to, chuyển ảnh trước và sau, ảnh nằm giữa màn hình.
-- [ ] **3.3 "Xem thêm" cho bài dài.** Mở ra rồi thì không thu lại được, đúng theo đề.
-- [ ] **3.4 Báo cáo bài ở trang chi tiết.** `screens/post/index.tsx` đang tắt menu "…"; cần có mục báo cáo với bài của người khác.
-- [ ] **3.5 Ảnh trong câu hỏi.** Thêm chọn ảnh ở `question-editor.tsx`, gửi `media_urls` trong `adapters.ts`, và hiện ảnh ở màn duyệt, luyện tập, đề thi.
-- [ ] **3.6 Báo mất mạng.** Hiện thanh thông báo ngay khi mất mạng và ẩn khi có lại. Trong `src/api/http.ts`, thay lỗi gốc ("Failed to fetch") bằng câu tiếng Việt đang dùng ở phần đăng nhập.
-- [ ] **3.7 Lưu tạm bảng tin.** Hiện dữ liệu lần trước ngay khi mở, rồi tải bản mới ở nền. Xoá khi đăng xuất.
-- [ ] **3.8 Mật khẩu không có ký tự đặc biệt.** Bổ sung vào `checkPassword` trong `validate.ts` khi đổi mật khẩu. Thử trước xem backend có chấp nhận không.
-- [ ] **3.9 Trang video bài giảng.** Thêm màn danh sách, lọc theo môn học, dùng hàm `getVideoPosts` đã có trong `social-api.ts`. Làm sau 3.1.
-- [ ] **3.10 Ghi chú của giảng viên trên bài viết.** Thêm chỗ nhập cho giảng viên và chỗ hiện ghi chú, dùng hàm `updateLecturerNote` đã có. Cần tài khoản giảng viên (0.3) để thử.
-- [ ] **3.11 Làm mới và tải thêm ở bảng tin.** Cuộn gần cuối trang thì tự tải thêm, không phải bấm nút. Trên web `RefreshControl` không hoạt động nên cần cách làm mới khác, ví dụ nút làm mới.
-- [ ] **3.12 Báo có bài mới.** Kiểm tra định kỳ bằng hàm `getNewFeedCount` đã có, hiện nút "Có bài viết mới" ở đầu bảng tin.
+Đã thử trên trình duyệt với backend thật ngày 28/12, trừ các mục có ghi "Chưa thử".
+
+- [x] **3.1 Phát video.** Dùng thẻ `<video>` có sẵn của trình duyệt nên không cần thêm thư viện. Bản điện thoại thì mở link.
+  *Chưa thử:* nghe, nhìn video chạy thật. Trình duyệt dùng để kiểm tra không có bộ giải mã H.264, nên cần mở `/videos` bằng Chrome và bấm phát một lần.
+- [x] **3.2 Xem ảnh toàn màn hình.** Bấm vào ảnh để phóng to; chuyển ảnh bằng nút hoặc phím mũi tên, đóng bằng Esc.
+- [x] **3.3 "Xem thêm" cho bài dài** (trên 400 ký tự hoặc 5 dòng). Mở ra rồi thì không thu lại được, đúng theo đề.
+- [x] **3.4 Báo cáo bài ở trang chi tiết.** Có mục báo cáo với bài của người khác.
+- [x] **3.5 Ảnh trong câu hỏi.** Sinh viên chọn tối đa 4 ảnh khi đề xuất; ảnh hiện ở màn chi tiết, luyện tập, duyệt, MG6. Giảng viên chỉ xem được ảnh khi sửa câu hỏi, vì API sửa không có trường ảnh.
+  *Chưa thử:* các màn của giảng viên (0.3).
+- [x] **3.6 Báo mất mạng.** Có thanh thông báo khi mất mạng, tự ẩn khi có lại. Lỗi kết nối dùng chung một câu tiếng Việt trong `src/api/http.ts`.
+- [x] **3.7 Lưu tạm bảng tin.** Hiện dữ liệu lần trước ngay khi mở, rồi tải bản mới ở nền. Xoá khi đăng xuất.
+- [x] **3.8 Mật khẩu không có ký tự đặc biệt.** App chỉ nhận chữ không dấu và số, từ 8 ký tự.
+  *Chưa thử:* backend có nhận mật khẩu dạng này không, vì phải đổi mật khẩu thật.
+- [x] **3.9 Trang video bài giảng.** Màn `/videos`, lọc theo môn học.
+- [x] **3.10 Ghi chú của giảng viên trên bài viết.** Có chỗ hiện ghi chú và chỗ nhập cho giảng viên phụ trách.
+  *Chưa thử:* lưu thật bằng tài khoản giảng viên (0.3). Mới thử với phản hồi giả lập.
+- [x] **3.11 Làm mới và tải thêm ở bảng tin.** Cuộn gần cuối thì tự tải thêm. Trên web dùng nút "Làm mới".
+- [x] **3.12 Báo có bài mới.** Kiểm tra mỗi 60 giây, hiện nút "Có N bài viết mới" ở đầu bảng tin.
+- [x] **3.13 Ẩn trang cá nhân khi đã chặn nhau.** Backend vẫn trả hồ sơ (BL-02) nên app tự ẩn ở cả hai phía. Chỉ người chặn thấy nút "Bỏ chặn".
+- [x] **3.14 Ẩn bình luận của người mình đã chặn.** Backend vẫn trả về (BL-03) nên app tự ẩn; bỏ chặn thì hiện lại. Số đếm bình luận vẫn là số của backend.
 
 ## 6. Giai đoạn 4: Thống nhất giao diện và dọn code
 
@@ -197,7 +204,7 @@ Backend sẽ bỏ cách đăng nhập mà app đang dùng sau đợt bảo vệ.
 |---|---|---|
 | Phần dùng chung | 0.1, 1.7, 3.6, 4.2, 4.3 | |
 | Tài khoản | 1.6, 3.8, 4.6, 5.2, 5.3 | |
-| Mạng xã hội, quan hệ | 1.2, 1.3, 1.5, 3.1–3.4, 3.7, 3.9–3.12, 4.1, 4.4 | |
+| Mạng xã hội, quan hệ | 1.2, 1.3, 1.5, 3.1–3.4, 3.7, 3.9–3.14, 4.1, 4.4 | |
 | Nhắn tin, thông báo | 1.4, 5.1 | |
 | Ngân hàng câu hỏi | 1.1, 3.5 | |
 | Test script | 2.1–2.4 và bảng 4.2 | |

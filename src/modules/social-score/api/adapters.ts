@@ -95,6 +95,9 @@ export function toPost(value: raw_post | unknown, actor?: unknown): post {
       : asNumber(rawPost.react_count ?? rawPost.like_count),
     commentCount: asNumber(rawPost.comment_count),
     myReaction: reaction === 'LIKE' || reaction === 'LOVE' || reaction === 'WOW' ? reaction : 'NONE',
+    lecturerNote: typeof rawPost.lecturer_note === 'string' && rawPost.lecturer_note.trim() ? rawPost.lecturer_note : undefined,
+    lecturerNoteAuthor: rawPost.noted_lecturer ? toUser(rawPost.noted_lecturer, 'giảng viên').name : undefined,
+    canEditLecturerNote: asBoolean(rawPost.can_edit_lecturer_note),
   };
 }
 

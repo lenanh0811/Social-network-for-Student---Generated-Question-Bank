@@ -16,6 +16,8 @@ export interface QuestionDraft {
   /** Mức tự tin của tác giả, 0–4 (backend: confidence). */
   confidence: number;
   content: string;
+  /** URL ảnh minh hoạ đề bài. */
+  imageUrls?: string[];
   options: string[];
   correctIndex: number;
   explanation?: string;

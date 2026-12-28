@@ -18,7 +18,7 @@ export default function EditQuestion() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = getCachedQuestion(id);
   const [d, setD] = useState<QuestionDraft | undefined>(q && {
-    source: 'self', confidence: q.confidence ?? 2, content: q.content, options: q.options,
+    source: 'self', confidence: q.confidence ?? 2, content: q.content, imageUrls: q.imageUrls, options: q.options,
     correctIndex: Math.max(0, q.correctIndex), explanation: q.explanation,
   });
   const [autoApprove, setAutoApprove] = useState(false);

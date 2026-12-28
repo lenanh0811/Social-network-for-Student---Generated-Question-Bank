@@ -12,6 +12,7 @@ import { colors } from '@/theme';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ErrorBox } from '@/components/error-box';
+import { ImageGrid } from '@/components/image-grid';
 import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
@@ -106,6 +107,7 @@ export function Mg6({ onClose }: { onClose?: () => void }) {
                     <Ionicons name={on ? 'hardware-chip' : 'hardware-chip-outline'} size={22} color={on ? colors.primary : colors.muted} />
                     <Text style={{ flex: 1, color: colors.text, fontWeight: '600' }}>{i + 1}. {q.content}</Text>
                   </Row>
+                  <ImageGrid urls={q.imageUrls ?? []} height={200} />
                   {q.options.map((o, k) => <Text key={k} style={{ color: colors.muted, marginLeft: 30 }}>{LETTERS[k]}. {o}</Text>)}
                 </View>
               </Pressable>

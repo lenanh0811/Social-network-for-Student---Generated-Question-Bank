@@ -28,7 +28,7 @@ export default function PostRoute() {
     confirmAction('Xóa bài viết?', 'Bài viết sẽ bị xóa vĩnh viễn.', 'Xóa', async () => {
       try {
         await socialApi.deletePost(id);
-        router.back();
+        if (router.canGoBack()) router.back(); else router.replace('/social'); // mở thẳng bằng link thì không có trang trước
       } catch (cause) {
         notify('Không thể xóa bài viết', cause instanceof Error ? cause.message : 'Vui lòng thử lại.');
       }

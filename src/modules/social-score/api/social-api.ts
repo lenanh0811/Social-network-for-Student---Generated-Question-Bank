@@ -60,6 +60,7 @@ function asNumber(value: unknown): number {
 
 function pageFromActivity(value: unknown): feed_page {
   const record = asRecord(value);
+  const times = asList(record.items).map((item) => Date.parse(String(asRecord(item).created_at))).filter(Number.isFinite);
   const posts = asList(record.items).flatMap((rawItem) => {
     const item = asRecord(rawItem);
     if (item.target_type !== 'POST') return [];
@@ -74,7 +75,7 @@ function pageFromActivity(value: unknown): feed_page {
       comment_count: content.comment_count ?? item.comment_count,
     }, item.actor)];
   });
-  return { posts, ...A.toPage(value) };
+  return { posts, newestAt: times.length ? Math.max(...times) : undefined, ...A.toPage(value) };
 }
 
 function normalizeSavedSearches(value: unknown): saved_searches {
@@ -135,9 +136,10 @@ export async function getFeed(after?: string, limit = 20): Promise<feed_page> {
   return isMock ? result as feed_page : pageFromActivity(result);
 }
 
-/** GET /activity-feeds/new-count — số hoạt động mới. */
-export async function getNewFeedCount(): Promise<feed_count> {
+/** GET /activity-feeds/new-count — số hoạt động mới kể từ `since` (epoch ms, tính cả đúng thời điểm đó). */
+export async function getNewFeedCount(since: number): Promise<feed_count> {
   const result = await api<unknown>('GET', '/activity-feeds/new-count', {
+    query: { since },
     mock: () => ({ count: 0 }),
   });
   if (isMock) return result as feed_count;
@@ -163,13 +165,13 @@ export async function getUserPosts(userId: string, after?: string, limit = 10): 
   return isMock ? result as feed_page : A.toFeedPage(result as raw_cursor_page<raw_post>);
 }
 
-/** GET /video-posts — video bài giảng, có thể lọc theo môn học. */
-export async function getVideoPosts(subjectId?: string, after?: string, limit = 10): Promise<feed_page> {
+/** GET /video-posts — video bài giảng, có thể lọc theo môn học. Backend trả tối đa 3 video mỗi trang. */
+export async function getVideoPosts(subjectId?: string, after?: string, limit = 3): Promise<feed_page> {
   const result = await api<raw_cursor_page<raw_post> | feed_page>('GET', '/video-posts', {
     query: {
       subject_id: subjectId ? toId(subjectId) : undefined,
       after: after ? toId(after) : undefined,
-      limit: pageSize(limit),
+      limit: pageSize(limit, 3),
     },
     mock: () => M.mockVideoPosts(subjectId, after, pageSize(limit)),
   });
@@ -239,7 +241,7 @@ export async function deletePost(id: string): Promise<void> {
 /** PUT /posts/{id}/lecturer-notes. */
 export async function updateLecturerNote(id: string, note: string): Promise<unknown> {
   return api<unknown>('PUT', `/posts/${encodeURIComponent(id)}/lecturer-notes`, {
-    body: { lecturer_note: note },
+    body: { content: note },
     mock: () => ({ post_id: id, lecturer_note: note }),
   });
 }
@@ -394,8 +396,8 @@ export async function getPresignedUrls(input: media_presign_request): Promise<me
   });
 }
 
-/** POST /medias/upload — direct multipart upload through the backend. */
-export async function uploadMedia(asset: media_asset): Promise<media_asset> {
+/** POST /medias/upload — tải ảnh/video qua backend. `purpose` quyết định thư mục lưu trên máy chủ. */
+export async function uploadMedia(asset: media_asset, purpose: 'POST' | 'QUESTION' = 'POST'): Promise<media_asset> {
   if (asset.mediaType === 'image' && (asset.size ?? 0) > maxImageBytes) {
     throw new Error('Ảnh tải lên vượt quá giới hạn 4 MB.');
   }
@@ -423,8 +425,8 @@ export async function uploadMedia(asset: media_asset): Promise<media_asset> {
   }
   const formData = new FormData();
   formData.append('file', file, asset.name);
-  formData.append('purpose', 'POST');
   const result = await api<raw_uploaded_media>('POST', '/medias/upload', {
+    query: { purpose },
     body: formData,
     mock: () => ({
       object_key: `mock/${asset.name}`,

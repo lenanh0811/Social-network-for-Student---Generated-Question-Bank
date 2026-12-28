@@ -47,6 +47,7 @@ export const MENU_ITEMS: MenuItem[] = [
     href: "/exams",
     roles: ["lecturer"],
   },
+  { label: "Video bài giảng", icon: "videocam-outline", href: "/videos", secondary: true },
   { label: "Kho luyện tập", icon: "library-outline", href: "/practice", secondary: true },
   { label: "Lớp học phần", icon: "school-outline", href: "/exam-bank/classes", roles: ["lecturer"], secondary: true },
   { label: "Chủ đề môn học", icon: "pricetags-outline", href: "/exam-bank/topics", roles: ["lecturer"], secondary: true },

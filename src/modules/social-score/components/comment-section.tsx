@@ -7,6 +7,7 @@ import { colors } from '@/theme';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { comment } from '@/modules/social-score/api/types';
 import { Avatar } from '@/modules/social-score/components/avatar';
+import { useBlockedIds } from '@/modules/relationship-privacy/hooks/use-blocked-ids';
 import { wordCount } from '@/modules/social-score/utils/text';
 
 const MAX_COMMENT_WORDS = 500;
@@ -19,7 +20,9 @@ export function CommentSection({
   onCountChange?: (change: number) => void;
 }) {
   const { user } = useAuth();
-  const [comments, setComments] = useState<comment[]>([]);
+  const [all, setComments] = useState<comment[]>([]);
+  const blocked = useBlockedIds();
+  const comments = all.filter((c) => !blocked.has(c.author.id));
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);

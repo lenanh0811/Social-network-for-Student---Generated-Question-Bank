@@ -9,6 +9,7 @@ import { ReportQuestion } from '@/modules/exam-bank/components/report-question';
 import { ApiError } from '@/api/backend';
 import { Bar } from '@/components/bar';
 import { Button } from '@/components/button';
+import { ImageGrid } from '@/components/image-grid';
 import { Card } from '@/components/card';
 import { ErrorBox } from '@/components/error-box';
 import { Field } from '@/components/field';
@@ -44,6 +45,7 @@ export default function QuestionDetail() {
       <Card>
         <Row>{q.difficulty ? <DifficultyBadge d={q.difficulty} /> : null}<Muted>{[q.topic, q.subject].filter(Boolean).join(' · ')}</Muted></Row>
         <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>{q.content}</Text>
+        <ImageGrid urls={q.imageUrls ?? []} height={280} />
         {q.authorName ? <Muted>Đóng góp bởi {q.authorName}</Muted> : null}
         {role === 'lecturer' ? (
           <Row>

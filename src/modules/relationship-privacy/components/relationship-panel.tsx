@@ -24,15 +24,19 @@ type Confirm = 'unfriend' | 'block' | null;
  * Kết bạn chỉ có với người cùng vai trò (luật của server).
  * Trả về các phần để trang tự đặt đúng chỗ kiểu Facebook: `meta` dưới tên, `actions` cạnh tên, `notices` dưới đầu trang.
  */
-export function useRelationship({ userId, name, role }: { userId: string; name: string; role: Role }) {
+export function useRelationship({ userId, name, role, onUnblocked }: {
+  userId: string; name: string; role: Role;
+  /** Để trang tải lại những phần đã ẩn vì chặn. */
+  onUnblocked?: () => void;
+}) {
   const { user } = useAuth();
-  const { data: rel, error, reload, setData } = useLoad(() => getRelationship(userId), [userId]);
+  const { data: rel, error, loading, reload, setData } = useLoad(() => getRelationship(userId), [userId]);
   const [busy, setBusy] = useState<string>();
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [menu, setMenu] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string }>();
 
-  if (userId === user.id) return { meta: null, actions: null, notices: null };
+  if (userId === user.id) return { meta: null, actions: null, notices: null, blocked: false, loading: false };
   const sameRole = role === user.role;
   const patch = (p: Partial<Relationship> | ((r: Relationship) => Partial<Relationship>)) =>
     setData((r) => (r ? { ...r, ...(typeof p === 'function' ? p(r) : p) } : r));
@@ -86,6 +90,7 @@ export function useRelationship({ userId, name, role }: { userId: string; name: 
     unblock: () => run('block', async () => {
       await unblock(userId);
       patch({ blocked: false });
+      onUnblocked?.();
     }, `Đã bỏ chặn ${name}.`),
   };
 
@@ -146,7 +151,7 @@ export function useRelationship({ userId, name, role }: { userId: string; name: 
       {rel?.blocked ? (
         <Card>
           <Text style={s.title}>Bạn đã chặn {name}</Text>
-          <Muted>Hai người không thể kết bạn hay theo dõi nhau cho tới khi bạn bỏ chặn.</Muted>
+          <Muted>Hai người không xem được trang cá nhân, không nhắn tin và không kết bạn được với nhau cho tới khi bạn bỏ chặn.</Muted>
         </Card>
       ) : confirm ? (
         <Card>
@@ -172,7 +177,7 @@ export function useRelationship({ userId, name, role }: { userId: string; name: 
     </>
   );
 
-  return { meta, actions, notices };
+  return { meta, actions, notices, blocked: !!rel?.blocked, loading };
 }
 
 function MenuItem({ icon, label, onPress }: { icon: 'ban-outline' | 'flag-outline'; label: string; onPress: () => void }) {

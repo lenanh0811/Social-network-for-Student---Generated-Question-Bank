@@ -11,6 +11,7 @@ import { OptionButton } from '@/modules/exam-bank/components/option-button';
 import { ReportQuestion } from '@/modules/exam-bank/components/report-question';
 import { Bar } from '@/components/bar';
 import { Button } from '@/components/button';
+import { ImageGrid } from '@/components/image-grid';
 import { Card } from '@/components/card';
 import { Empty } from '@/components/empty';
 import { ErrorBox } from '@/components/error-box';
@@ -290,6 +291,7 @@ function QuestionBlock({ q, index, pick, result, error, pending, locked, skipped
         {pending ? <Muted>Đang chấm…</Muted> : null}
       </Row>
       <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{q.content}</Text>
+      <ImageGrid urls={q.imageUrls ?? []} height={280} />
       <View style={{ gap: 8 }}>
         {q.options.map((o, i) => (
           <OptionButton

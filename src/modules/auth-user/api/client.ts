@@ -9,7 +9,7 @@
  */
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { configureApiAuth, configureApiRefresh, getApiBaseUrl, isMock } from '@/api/http';
+import { configureApiAuth, configureApiRefresh, getApiBaseUrl, isMock, NETWORK_ERROR } from '@/api/http';
 import type { Role } from '@/types';
 import { mock } from './mock-db';
 import { storage } from './storage';
@@ -108,7 +108,7 @@ async function send<R>(method: string, path: string, body?: unknown, token?: str
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new AuthError('Không kết nối được máy chủ. Kiểm tra mạng và thử lại.', 0, 'NETWORK_ERROR');
+    throw new AuthError(NETWORK_ERROR, 0, 'NETWORK_ERROR');
   }
   const text = res.status === 204 ? '' : await res.text();
   let json: { code?: unknown; message?: string; data?: unknown } | null = null;

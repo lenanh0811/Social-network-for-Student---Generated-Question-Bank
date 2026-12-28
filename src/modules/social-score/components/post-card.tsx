@@ -1,11 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
+import { ImageGrid } from '@/components/image-grid';
+import { VideoPlayer } from '@/components/video-player';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
 import { Avatar } from '@/modules/social-score/components/avatar';
+import { ExpandableText } from '@/modules/social-score/components/expandable-text';
+import { LecturerNote } from '@/modules/social-score/components/lecturer-note';
 import { notify } from '@/modules/social-score/utils/dialog';
 import { go } from '@/utils/navigation';
 import { hoverBg, smooth, type Interaction } from '@/components/interaction';
@@ -21,7 +25,7 @@ export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = t
   onUpdate: (post: post) => void;
   /** Gỡ bài khỏi danh sách sau khi xoá. Không truyền thì menu "…" không có mục Xoá. */
   onDeleted?: (id: string) => void;
-  /** Nút "…" ở góc phải. Tắt ở trang chi tiết bài viết vì trang đó đã có nút Sửa / Xoá riêng. */
+  /** Nút "…" ở góc phải. Tắt ở trang chi tiết bài của mình vì trang đó đã có nút Sửa / Xoá riêng. */
   menu?: boolean;
   /** Bình luận ngay dưới bài (Bảng tin, trang cá nhân). Tắt ở trang chi tiết bài viết vì trang đó đã có khu bình luận đầy đủ. */
   inlineComments?: boolean;
@@ -30,7 +34,6 @@ export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = t
   const openComments = () => (inlineComments ? comments.current?.open() : onOpen());
   const focusComment = () => (inlineComments ? comments.current?.focus() : onOpen());
   const [reacting, setReacting] = useState(false);
-  const [width, setWidth] = useState(0);
 
   /** Đổi giao diện ngay (lạc quan), rồi đồng bộ với kết quả server; lỗi thì trả lại như cũ. */
   const liked = post.myReaction !== 'NONE';
@@ -72,27 +75,11 @@ export function PostCard({ post, onOpen, onUpdate, onDeleted, inlineComments = t
         {menu ? <PostMenu post={post} onDeleted={onDeleted} /> : null}
       </View>
 
-      <Pressable onPress={onOpen}><Text style={styles.content}>{post.content}</Text></Pressable>
+      <ExpandableText text={post.content} onPress={onOpen} full={!inlineComments} />
 
-      {post.mediaUrls.length > 0 ? (
-        <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-          {width > 0 ? (
-            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-              {post.mediaUrls.map((url) =>
-                isVideo(url) ? (
-                  <View key={url} style={[styles.video, { width }]}>
-                    <Ionicons name="play-circle" size={56} color="#fff" />
-                    <Text style={{ color: '#fff', marginTop: 4 }}>Video</Text>
-                  </View>
-                ) : (
-                  <Image key={url} source={{ uri: url }} style={{ width, height: 300, backgroundColor: colors.border }} resizeMode="cover" />
-                ),
-              )}
-            </ScrollView>
-          ) : null}
-          {post.mediaUrls.length > 1 ? <View style={styles.counter}><Text style={styles.counterText}>{post.mediaUrls.length} ảnh · vuốt để xem</Text></View> : null}
-        </View>
-      ) : null}
+      <ImageGrid urls={post.mediaUrls.filter((url) => !isVideo(url))} />
+      {post.mediaUrls.filter(isVideo).map((url) => <VideoPlayer key={url} uri={url} />)}
+      <LecturerNote post={post} onUpdate={onUpdate} />
 
       <Summary post={post} onOpenComments={openComments} />
 
@@ -145,10 +132,6 @@ const styles = StyleSheet.create({
   authorName: { color: colors.text, fontSize: 15, fontWeight: '600' },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
   timestamp: { color: colors.muted, fontSize: 12 },
-  content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 14, color: colors.text, fontSize: 15, lineHeight: 22 },
-  video: { height: 220, backgroundColor: '#111827', alignItems: 'center', justifyContent: 'center' },
-  counter: { position: 'absolute', right: 10, bottom: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  counterText: { color: '#fff', fontSize: 12 },
   actionRow: { marginHorizontal: 12, paddingVertical: 4, borderTopWidth: 1, borderTopColor: colors.hoverOnBg, flexDirection: 'row', gap: 4 },
   action: { flex: 1, minHeight: 36, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   actionText: { color: colors.muted, fontSize: 15, fontWeight: '600' },

@@ -71,6 +71,7 @@ export default function TabsLayout() {
             {/* Trang con của mạng xã hội: nằm trong (tabs) để giữ navbar + sidebar như Facebook (URL không đổi).
                 KHÔNG đặt href: null cho các route này: expo-router sẽ không tạo được tab và đẩy người dùng về /social. */}
             <Tabs.Screen name="friends" options={page("Bạn bè")} />
+            <Tabs.Screen name="videos" options={page("Video bài giảng")} />
             <Tabs.Screen name="practice" options={page("Kho luyện tập")} />
             <Tabs.Screen name="users/[userId]" options={page("Trang cá nhân")} />
             <Tabs.Screen name="posts/[id]" options={page("Bài viết")} />

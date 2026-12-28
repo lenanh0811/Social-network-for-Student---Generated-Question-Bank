@@ -12,7 +12,7 @@ type RawOption = { key?: string; text?: string; is_correct?: boolean | null };
 /** Lựa chọn đã nộp: Swagger ghi là { key, text }, nhưng chấp nhận cả dạng chuỗi "C". */
 type RawPicked = string | { key?: string; text?: string } | null;
 export type RawQuestion = {
-  question_id: number; content: string; options?: RawOption[]; explanation?: string;
+  question_id: number; content: string; image_urls?: string[] | null; options?: RawOption[]; explanation?: string;
   source?: 'LLM' | 'HOMO_SAPIENS'; confidence_score?: number; status?: string;
   rejection_code?: string; rejection_reason?: string; rating_count?: number;
   /** Có ở câu hỏi trong phiên duyệt (khoá đáp án đúng). */
@@ -67,7 +67,7 @@ export function toQuestion(r: RawQuestion, session: { id: string; subject: strin
     optionKeys, myAnswer: myAnswerOf(r, opts, optionKeys, correctIndex),
     myReport: r.my_interaction?.reported ? (r.my_interaction.report_description ?? '') : undefined,
     id: String(r.question_id), sessionId: session.id, authorId: '', authorName: session.authorName ?? '', subject: session.subject,
-    content: r.content, options: opts.map((o) => o.text ?? ''), correctIndex,
+    content: r.content, imageUrls: r.image_urls ?? [], options: opts.map((o) => o.text ?? ''), correctIndex,
     explanation: r.explanation ?? r.hidden_fields?.explanation ?? undefined, source: r.source === 'LLM' ? 'ai' : 'self', confidence: r.confidence_score ?? 0,
     status: questionStatus(r.status), rejectionCode: r.rejection_code, rejectionReason: r.rejection_reason,
     avgRating: 0, ratingCount: r.rating_count ?? 0, answerCount: 0,
@@ -98,7 +98,7 @@ const nullable = (s?: string) => (s && s.trim() ? s.trim() : undefined);
 export const proposeBody = (p: { title: string; content?: string; sourceUrl?: string; courseClassId: string; questions: QuestionDraft[] }) => ({
   title: p.title.trim(), content: nullable(p.content), source_url: nullable(p.sourceUrl), course_class_id: Number(p.courseClassId),
   questions: p.questions.map((d) => ({
-    content: d.content.trim(), options: toOptions(d), explanation: nullable(d.explanation),
+    content: d.content.trim(), media_urls: d.imageUrls ?? [], options: toOptions(d), explanation: nullable(d.explanation),
     llm_generated: d.source === 'ai', confidence: d.confidence,
   })),
 });
@@ -108,7 +108,7 @@ export const updateBody = (p: { title: string; content?: string; sourceUrl?: str
   title: p.title.trim(), content: nullable(p.content), source_url: nullable(p.sourceUrl),
   questions: p.questions.map((d) => ({
     question_id: d.id && /^\d+$/.test(d.id) ? Number(d.id) : undefined,
-    content: d.content.trim(), options: toOptions(d), explanation: nullable(d.explanation),
+    content: d.content.trim(), media_urls: d.imageUrls ?? [], options: toOptions(d), explanation: nullable(d.explanation),
     source: d.source === 'ai' ? 'LLM' : 'HOMO_SAPIENS', confidence: d.confidence,
   })),
 });
@@ -244,7 +244,7 @@ export function toAiSuggestion(r: RawAiRefine): AiSuggestion {
 }
 
 // ───────── Đề thi ─────────
-export type RawExamQuestion = { order?: number; question_id: number; content: string; options?: RawOption[]; difficulty?: string; topic?: string };
+export type RawExamQuestion = { order?: number; question_id: number; content: string; image_urls?: string[] | null; options?: RawOption[]; difficulty?: string; topic?: string };
 export type RawExam = {
   exam_id: number; title: string; subject_name?: string; question_count?: number; created_at: string;
   questions?: RawExamQuestion[]; statistic?: { easy_count?: number; medium_count?: number; hard_count?: number; unclassified_count?: number };
@@ -254,7 +254,7 @@ export function toExam(r: RawExam): Exam {
   const id = String(r.exam_id);
   const subject = r.subject_name ?? '';
   const questions = [...(r.questions ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((q): Question => ({
-    ...toQuestion({ question_id: q.question_id, content: q.content, options: q.options, status: 'APPROVED' }, { id, subject }),
+    ...toQuestion({ question_id: q.question_id, content: q.content, image_urls: q.image_urls, options: q.options, status: 'APPROVED' }, { id, subject }),
     difficulty: difficultyOf(q.difficulty), topic: q.topic || undefined,
   }));
   const s = r.statistic;

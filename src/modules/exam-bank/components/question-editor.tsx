@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import type { QuestionDraft } from '@/modules/exam-bank/api/types';
 import { colors, radius } from '@/theme';
+import { ImageGrid } from '@/components/image-grid';
+import { QuestionImagesField } from './question-images';
 import { LETTERS } from './question-card';
 import { Chip } from '@/components/chip';
 import { Field } from '@/components/field';
@@ -35,6 +37,8 @@ export function QuestionEditor({ value, onChange, showErrors, showSource }: { va
       ) : null}
       <Field label="Nội dung câu hỏi" multiline value={value.content} onChangeText={(t) => set('content', t)} placeholder="Nhập câu hỏi..."
         error={showErrors && !value.content.trim() ? 'Bắt buộc' : undefined} />
+      {/* API sửa câu hỏi của giảng viên không có trường ảnh, nên ở đó chỉ xem được. */}
+      {showSource ? <QuestionImagesField urls={value.imageUrls ?? []} onChange={(urls) => set('imageUrls', urls)} /> : <ImageGrid urls={value.imageUrls ?? []} height={240} />}
       <View style={{ gap: 6 }}>
         <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>Các đáp án (chạm vòng tròn để chọn đáp án đúng)</Text>
         {value.options.map((o, i) => (

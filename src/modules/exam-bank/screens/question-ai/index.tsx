@@ -8,6 +8,7 @@ import type { AiSuggestion, ChatMessage } from '@/modules/exam-bank/api/types';
 import { LETTERS } from '@/modules/exam-bank/components/question-card';
 import { colors, glass } from '@/theme';
 import { Button } from '@/components/button';
+import { ImageGrid } from '@/components/image-grid';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { ErrorBox } from '@/components/error-box';
@@ -84,6 +85,7 @@ export default function QuestionAi() {
             <Card>
               <Muted>Câu hỏi hiện tại</Muted>
               <Text style={{ fontWeight: '600', fontSize: 15, color: colors.text }}>{q.content}</Text>
+              <ImageGrid urls={q.imageUrls ?? []} height={280} />
               {q.options.map((o, i) => <Text key={i} style={{ color: i === q.correctIndex ? colors.success : colors.text }}>{LETTERS[i]}. {o}{i === q.correctIndex ? '  ✓' : ''}</Text>)}
               {q.explanation ? <Muted>Giải thích: {q.explanation}</Muted> : null}
             </Card>

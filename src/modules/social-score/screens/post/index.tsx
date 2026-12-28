@@ -79,7 +79,7 @@ export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing =
           <Button title="Lưu thay đổi" onPress={saveEdit} loading={saving} />
         </Card>
       ) : (
-        <PostCard post={post} onOpen={() => undefined} onUpdate={onUpdate} inlineComments={false} menu={false} />
+        <PostCard post={post} onOpen={() => undefined} onUpdate={onUpdate} inlineComments={false} menu={!canManage} />
       )}
       {focusCommentId ? <CommentContext commentId={focusCommentId} /> : null}
       <Card style={{ padding: 0, gap: 0 }}>

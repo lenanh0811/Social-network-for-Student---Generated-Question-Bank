@@ -44,7 +44,7 @@ export default function SubmissionForm() {
           setTitle(s.title); setContent(s.content ?? ''); setClassId(s.courseClassId);
           setClassLabel([s.subject, s.className].filter(Boolean).join(' · '));
           setQs(s.questions.map((q) => ({
-            id: q.id, source: q.source, confidence: q.confidence ?? 2, content: q.content, options: q.options,
+            id: q.id, source: q.source, confidence: q.confidence ?? 2, content: q.content, imageUrls: q.imageUrls, options: q.options,
             correctIndex: q.correctIndex, explanation: q.explanation ?? '',
           })));
         } else {

@@ -109,7 +109,7 @@ Quy tắc:
 | Người | Phạm vi route |
 |---|---|
 | Tài khoản | `/login`, `/profile`, `/account/*`, `/users/[userId]` |
-| Mạng xã hội | `/social`, `/create`, `/posts/[postId]`, `/search` |
+| Mạng xã hội | `/social`, `/create`, `/posts/[postId]`, `/videos`, `/search` |
 | Quan hệ | `/friends`, `/account/blocked`, `/report` |
 | Nhắn tin & thông báo | `/messages`, `/messages/[conversationId]` |
 | Ngân hàng câu hỏi | `/contribute`, `/review`, `/games`, `/exams`, `/exam-bank/*` |

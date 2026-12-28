@@ -68,12 +68,12 @@ export function PasswordField(p: TextInputProps & { label: string; error?: strin
 /** Thanh đo độ mạnh mật khẩu. */
 export function PasswordStrength({ value }: { value: string }) {
   if (!value) return null;
-  const score = [value.length >= 8, /[a-z]/.test(value) && /[A-Z]/.test(value), /\d/.test(value), /[^A-Za-z0-9]/.test(value), value.length >= 12]
+  const score = [value.length >= 8, /[a-z]/.test(value) && /[A-Z]/.test(value), /\d/.test(value), value.length >= 12]
     .filter(Boolean).length;
-  const level = score <= 2 ? { label: 'Yếu', color: colors.danger } : score <= 3 ? { label: 'Trung bình', color: colors.accent } : { label: 'Mạnh', color: colors.success };
+  const level = score <= 1 ? { label: 'Yếu', color: colors.danger } : score <= 2 ? { label: 'Trung bình', color: colors.accent } : { label: 'Mạnh', color: colors.success };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -4 }}>
-      {[0, 1, 2, 3, 4].map((i) => (
+      {[0, 1, 2, 3].map((i) => (
         <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < score ? level.color : 'rgba(0,0,0,0.08)' }} />
       ))}
       <Text style={{ fontSize: 12, fontWeight: '600', color: level.color, width: 72, textAlign: 'right' }}>{level.label}</Text>

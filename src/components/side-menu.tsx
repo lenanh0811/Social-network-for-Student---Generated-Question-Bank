@@ -21,7 +21,7 @@ export const hasLeftSidebar = (path: string) => !NO_LEFT_SIDEBAR.some((p) => pat
 /** Trang `wide` không có sidebar: giới hạn bề rộng để nội dung không kéo dài hết màn hình lớn. */
 export const FULL_PAGE_MAX_W = 1280;
 /** Bề rộng tối đa của cột nội dung: hẹp ở bảng tin, rộng hơn ở các trang chức năng. */
-export const contentMaxWidth = (path: string) => (hasRightSidebar(path) || path.startsWith('/posts') ? 720 : 960);
+export const contentMaxWidth = (path: string) => (hasRightSidebar(path) || path.startsWith('/posts') || path.startsWith('/videos') ? 720 : 960);
 const useItems = () => {
   const { role } = useAuth();
   return MENU_ITEMS.filter((i) => i.href !== '/profile' && (!i.roles || i.roles.includes(role)));

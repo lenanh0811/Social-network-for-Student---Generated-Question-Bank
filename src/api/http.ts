@@ -1,3 +1,5 @@
+import { reportRequest } from './network';
+
 /**
  * Lớp HTTP dùng chung cho mọi module.
  * Đặt EXPO_PUBLIC_API_URL (vd: http://192.168.1.5:8080/api) để gọi backend thật.
@@ -26,6 +28,7 @@ export function getApiBaseUrl(prefix = '', fallback = '') {
   return normalizedPrefix && !base.endsWith(normalizedPrefix) ? `${base}${normalizedPrefix}` : base;
 }
 
+export const NETWORK_ERROR = 'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.';
 const sleep = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type CallOptions<R> = {
@@ -42,10 +45,15 @@ async function fetchApi(url: string, init: RequestInit = {}) {
   if (!headers.has('Accept')) headers.set('Accept', 'application/json');
   if (!isMultipart && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (authToken && !headers.has('Authorization')) headers.set('Authorization', `Bearer ${authToken}`);
-  return fetch(url, {
-    ...init,
-    headers,
-  });
+  try {
+    const res = await fetch(url, { ...init, headers });
+    reportRequest(true);
+    return res;
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e; // người dùng tự huỷ, không phải lỗi mạng
+    reportRequest(false);
+    throw new Error(NETWORK_ERROR, { cause: e }); // thay lỗi gốc của trình duyệt ("Failed to fetch")
+  }
 }
 
 /** `mock` chạy khi chưa cấu hình backend. */

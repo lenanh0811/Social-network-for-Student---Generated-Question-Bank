@@ -10,6 +10,8 @@ import { useRelationship } from '@/modules/relationship-privacy/components/relat
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
 import { PostCard } from '@/modules/social-score/components/post-card';
+import { ApiError } from '@/api/backend';
+import { Empty } from '@/components/empty';
 import { useLoad } from '@/hooks/use-load';
 import { colors } from '@/theme';
 import { Button } from '@/components/button';
@@ -22,6 +24,11 @@ import { Muted } from '@/components/muted';
 import { Screen } from '@/components/screen';
 
 const ROLE = { student: 'Sinh viên', lecturer: 'Giảng viên', admin: 'Quản trị viên' } as const;
+
+/** Backend vẫn trả hồ sơ khi hai người đã chặn nhau, nhưng từ chối danh sách bài viết với mã này (đúng cho cả hai chiều chặn). */
+const BLOCKED_CODE = '2305';
+const isBlockedPair = (userId: string) => socialApi.getUserPosts(userId, undefined, 1)
+  .then(() => false, (e: unknown) => e instanceof ApiError && e.code === BLOCKED_CODE);
 
 function UserPosts({ userId }: { userId: string }) {
   const [posts, setPosts] = useState<post[]>([]);
@@ -41,8 +48,11 @@ function UserPosts({ userId }: { userId: string }) {
 /** GET /users/{userId} — hồ sơ công khai của người khác, trình bày giống trang cá nhân của tôi. */
 export default function UserProfileScreen() {
   const { userId } = useLocalSearchParams<{ userId: string }>();
-  const { data: u, error, loading, reload } = useLoad(() => getUser(userId), [userId]);
-  if (u) return <Loaded u={u} />;
+  const { data: page, error, loading, reload } = useLoad(async () => {
+    const [profile, hidden] = await Promise.all([getUser(userId), isBlockedPair(userId)]);
+    return { profile, hidden };
+  }, [userId]);
+  if (page) return <Loaded key={page.profile.id} u={page.profile} hidden={page.hidden} reload={reload} />;
   return (
     <Screen wide>
       {loading ? <Loading /> : null}
@@ -52,10 +62,19 @@ export default function UserProfileScreen() {
 }
 
 /** Trang khi đã có hồ sơ: hook quan hệ cần `u`, và nút kết bạn/theo dõi nằm trong đầu trang. */
-function Loaded({ u }: { u: PublicProfile }) {
+function Loaded({ u, hidden, reload }: { u: PublicProfile; hidden: boolean; reload: () => void }) {
   const [tab, setTab] = useState<'posts' | 'about'>('posts');
   const wide = useWindowDimensions().width >= 960;
-  const rel = useRelationship({ userId: u.id, name: u.name, role: u.role });
+  const rel = useRelationship({ userId: u.id, name: u.name, role: u.role, onUnblocked: reload });
+
+  // Đề: chặn thì hai bên không xem được trang cá nhân của nhau. Người chặn vẫn cần nút bỏ chặn.
+  if (rel.blocked) {
+    return <Screen>{rel.notices}<View style={{ alignItems: 'flex-start' }}>{rel.actions}</View></Screen>;
+  }
+  if (hidden && rel.loading) return <Screen><Loading /></Screen>;
+  if (hidden) {
+    return <Screen><Card><Empty icon="lock-closed-outline" text="Bạn không xem được trang cá nhân này." /></Card></Screen>;
+  }
 
   const about = (
     <Card>

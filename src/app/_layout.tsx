@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/context/auth';
 import { GlassBackdrop } from '@/components/glass-backdrop';
 import { Loading } from '@/components/loading';
+import { NetworkBanner } from '@/components/network-banner';
 import { screenOptions } from '@/components/header';
 
 /** Các route cần đăng nhập. Route mới cần bảo vệ thì thêm tên vào đây. */
@@ -40,6 +41,7 @@ export default function RootLayout() {
     <AuthProvider>
       <StatusBar style="light" />
       <RootStack />
+      <NetworkBanner />
     </AuthProvider>
   );
 }

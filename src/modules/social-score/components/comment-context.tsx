@@ -1,6 +1,7 @@
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Card } from '@/components/card';
 import { useLoad } from '@/hooks/use-load';
+import { useBlockedIds } from '@/modules/relationship-privacy/hooks/use-blocked-ids';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { comment } from '@/modules/social-score/api/types';
 import { Avatar } from '@/modules/social-score/components/avatar';
@@ -12,7 +13,8 @@ export function CommentContext({ commentId }: { commentId: string }) {
   const { data, loading, error } = useLoad(() => socialApi.getCommentContext(commentId), [commentId]);
   // Trải phẳng bình luận gốc + các trả lời để hiển thị theo thứ tự.
   const flat: { c: comment; depth: number }[] = [];
-  const walk = (list: comment[], depth: number) => list.forEach((c) => { flat.push({ c, depth }); walk(c.replies ?? [], depth + 1); });
+  const blocked = useBlockedIds();
+  const walk = (list: comment[], depth: number) => list.filter((c) => !blocked.has(c.author.id)).forEach((c) => { flat.push({ c, depth }); walk(c.replies ?? [], depth + 1); });
   walk(data ?? [], 0);
   return (
     <Card style={{ gap: 8, borderColor: colors.primary }}>

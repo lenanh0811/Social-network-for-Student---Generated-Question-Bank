@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { listDuplicateMatches, resolveDuplicateMatch, retryDuplicateCheck, type DuplicateMatch } from '@/modules/exam-bank/api/extra';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
+import { ImageGrid } from '@/components/image-grid';
 import { Card } from '@/components/card';
 import { Field } from '@/components/field';
 import { Loading } from '@/components/loading';
@@ -75,6 +76,7 @@ function MatchCard({ m, resolve, onResolved }: {
         {m.withdrawn ? <Badge label="Đã thu hồi" fg={colors.danger} bg={colors.dangerSoft} /> : m.reviewRequested ? <Badge label="Đã đề nghị xem xét" fg={colors.primary} bg={colors.primarySoft} /> : null}
       </Row>
       <Text style={{ color: colors.text }}>{m.content}</Text>
+      <ImageGrid urls={m.imageUrls} height={240} />
       {m.options.map((o) => (
         <Text key={o.key} style={{ color: o.correct ? colors.success : colors.text, fontWeight: o.correct ? '700' : '400' }}>
           {o.key}. {o.text}{o.correct ? '  ✓ đáp án đúng' : ''}
