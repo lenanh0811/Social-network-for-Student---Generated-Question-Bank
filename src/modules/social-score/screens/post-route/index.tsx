@@ -6,7 +6,7 @@ import { Screen } from '@/components/screen';
 import { useAuth } from '@/context/auth';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { post } from '@/modules/social-score/api/types';
-import { useDeletedPosts } from '@/modules/social-score/hooks/deleted-posts';
+import { useChangedPosts } from '@/modules/social-score/hooks/changed-posts';
 import { PostScreen } from '@/modules/social-score/screens/post';
 import { confirmAction, notify } from '@/components/feedback';
 
@@ -29,7 +29,7 @@ export default function PostRoute() {
     confirmAction('Xoá bài viết?', 'Bài viết sẽ bị xoá vĩnh viễn.', 'Xoá', async () => {
       try {
         await socialApi.deletePost(id);
-        useDeletedPosts.getState().add(id);
+        useChangedPosts.getState().markDeleted(id);
         if (router.canGoBack()) router.back(); else router.replace('/social'); // mở thẳng bằng link thì không có trang trước
       } catch (cause) {
         notify('Không thể xoá bài viết', cause instanceof Error ? cause.message : 'Vui lòng thử lại.');
