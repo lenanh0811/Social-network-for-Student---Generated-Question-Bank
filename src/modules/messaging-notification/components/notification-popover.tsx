@@ -13,7 +13,8 @@ const targetHref = (item: NotificationItem) => {
   const t = item.target;
   if (!t) return null;
   const type = t.type.toLowerCase();
-  if (type === "post") return `/posts/${t.targetId}`;
+  // Thông báo bình luận: mở bài viết và hiện đúng bình luận (GET /comments/{id}/context).
+  if (type === "post") return `/posts/${t.targetId}${item.metadata?.source ? `?comment=${item.metadata.source}` : ""}`;
   if (type === "user") return `/users/${t.targetId}`;
   if (type === "conversation") return "/messages";
   return null;

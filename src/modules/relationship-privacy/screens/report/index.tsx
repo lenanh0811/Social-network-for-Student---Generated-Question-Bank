@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
-import { report } from '@/modules/relationship-privacy/api/client';
+import { report, uploadReportEvidence } from '@/modules/relationship-privacy/api/client';
 import type { ReportResult, ReportTarget, ViolationType } from '@/modules/relationship-privacy/api/types';
 import { colors } from '@/theme';
 import { Button } from '@/components/button';
@@ -33,6 +34,21 @@ export default function ReportScreen() {
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ReportResult>();
+  // Ảnh bằng chứng: tải lên ngay khi chọn (POST /report/evidence), giữ lại key để gửi kèm báo cáo.
+  const [evidence, setEvidence] = useState<{ key: string; uri: string }>();
+  const [uploading, setUploading] = useState(false);
+  const pickEvidence = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) { setFormError('Cần quyền truy cập thư viện ảnh để đính kèm bằng chứng.'); return; }
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
+    if (r.canceled || !r.assets[0]) return;
+    const a = r.assets[0];
+    setUploading(true); setFormError('');
+    try {
+      const { key } = await uploadReportEvidence({ uri: a.uri, name: a.fileName ?? 'evidence.jpg', mimeType: a.mimeType ?? 'image/jpeg', size: a.fileSize });
+      setEvidence({ key, uri: a.uri });
+    } catch (e) { setFormError((e as Error).message); } finally { setUploading(false); }
+  };
 
   const submit = async () => {
     const e = {
@@ -47,7 +63,7 @@ export default function ReportScreen() {
     }
     setBusy(true);
     try {
-      setResult(await report({ targetType, targetId: params.targetId, violationType: type, description }));
+      setResult(await report({ targetType, targetId: params.targetId, violationType: type, description, evidenceKeys: evidence ? [evidence.key] : undefined }));
     } catch (err) {
       setFormError((err as Error).message);
     } finally {
@@ -112,7 +128,20 @@ export default function ReportScreen() {
         />
       </Card>
 
-      <Button title="Gửi báo cáo" icon="flag" variant="danger" loading={busy} onPress={submit} />
+      <Card>
+        <Text style={s.label}>Ảnh bằng chứng (không bắt buộc)</Text>
+        <Text style={s.hint}>Tối đa 1 ảnh PNG, JPEG, GIF hoặc WebP, dưới 5 MB. Ảnh chỉ quản trị viên xem được.</Text>
+        {evidence ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Image source={{ uri: evidence.uri }} style={{ width: 96, height: 96, borderRadius: 12, backgroundColor: colors.secondary }} />
+            <Button small variant="outline" icon="trash-outline" title="Bỏ ảnh" onPress={() => setEvidence(undefined)} />
+          </View>
+        ) : (
+          <Button variant="outline" icon="image-outline" title={uploading ? 'Đang tải ảnh…' : 'Chọn ảnh'} loading={uploading} onPress={pickEvidence} />
+        )}
+      </Card>
+
+      <Button title="Gửi báo cáo" icon="flag" variant="danger" loading={busy} disabled={uploading} onPress={submit} />
       <View style={{ height: 32 }} />
     </Screen>
   );

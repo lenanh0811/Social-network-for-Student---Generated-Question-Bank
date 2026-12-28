@@ -6,6 +6,7 @@ import { notify } from '@/modules/social-score/utils/dialog';
 import { colors } from '@/theme';
 import { socialApi } from '@/modules/social-score/api/social-api';
 import type { media_asset } from '@/modules/social-score/api/types';
+import { useAuth } from '@/context/auth';
 
 export function MediaUpload({
   value,
@@ -18,6 +19,9 @@ export function MediaUpload({
   renderTrigger?: (open: () => void, uploading: boolean, previews: ReactNode) => ReactNode;
 }) {
   const [uploading, setUploading] = useState(false);
+  const { role } = useAuth();
+  /** Tiến độ tải video bài giảng theo phần (giảng viên). */
+  const [progress, setProgress] = useState('');
 
   const chooseMedia = async () => {
     try {
@@ -59,7 +63,12 @@ export function MediaUpload({
           mediaType: selected.type === 'video' ? 'video' : 'image',
           size: selected.fileSize,
         };
-        const uploaded = await socialApi.uploadMedia(asset);
+        // Giảng viên đăng video MP4/WebM: tải theo phần (lecture-uploads), video lớn không bị giới hạn như upload thường.
+        const lecture = asset.mediaType === 'video' && role !== 'student' && ['video/mp4', 'video/webm'].includes(mimeType.toLowerCase());
+        const uploaded = lecture
+          ? await socialApi.uploadLectureVideo(asset, { onProgress: (done, total) => setProgress(`Đang tải video: ${done}/${total} phần`) })
+          : await socialApi.uploadMedia(asset);
+        setProgress('');
         completed = [...completed, uploaded];
         onChange(completed);
       }
@@ -67,6 +76,7 @@ export function MediaUpload({
       notify('Tải media thất bại', error instanceof Error ? error.message : 'Vui lòng thử lại.');
     } finally {
       setUploading(false);
+      setProgress('');
     }
   };
 
@@ -81,7 +91,7 @@ export function MediaUpload({
         ))}
       </View>
     ) : null;
-    return <>{renderTrigger(chooseMedia, uploading, previews)}</>;
+    return <>{renderTrigger(chooseMedia, uploading, <>{previews}{progress ? <Text style={{ color: colors.primary, fontWeight: '600' }}>{progress}</Text> : null}</>)}</>;
   }
 
   return (

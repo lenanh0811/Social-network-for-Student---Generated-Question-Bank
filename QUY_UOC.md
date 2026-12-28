@@ -79,7 +79,7 @@ export const listMyPosts = () =>
 **Đặt tên dữ liệu**
 - Backend trả `snake_case` + chữ HOA cho kiểu liệt kê (`WEB`, `PENDING`). Trong module, chuyển sang `camelCase` + chữ thường bằng một file `api/adapters.ts` (xem `src/modules/exam-bank/api/adapters.ts` làm mẫu). Giao diện **không** đọc `snake_case`.
 - ID luôn là **chuỗi** trong giao diện (`String(id)`), gửi lên thì `Number(id)`.
-- **Backend là nguồn đúng, không phải slide.** Trước khi làm một API, đọc Swagger: <https://snsqb.duckdns.org/api/v1/docs>. Tên trường, giá trị hợp lệ, API nào có thật — đều ở đó.
+- **Backend là nguồn đúng, không phải slide.** Trước khi làm một API, đọc Swagger: <https://hieudv.id.vn/api/v1/docs>. Tên trường, giá trị hợp lệ, API nào có thật — đều ở đó.
 
 **Chế độ demo:** mỗi module phải có dữ liệu `mock` để chạy `npm run demo` (không cần backend/tài khoản). Dữ liệu mock **cùng hình dạng** với dữ liệu sau khi chuyển đổi.
 

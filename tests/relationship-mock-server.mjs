@@ -1,6 +1,6 @@
 /**
  * Mock server cho API Quan hệ & Báo cáo — CHỈ dùng để chạy bộ test khi chưa trỏ tới backend.
- * Mô phỏng hợp đồng Swagger https://snsqb.duckdns.org/api/v1/swagger-ui/index.html
+ * Mô phỏng hợp đồng Swagger https://hieudv.id.vn/api/v1/swagger-ui/index.html
  * (07 Friendships, 08 Follows, 09 Blocks, 26 Reports, GET /users/{id}/relationship-stats) + POST /auth/login, GET /users/me.
  *   envelope { code, message, data }, thành công "0000"; 401 "9998"; 400 "1002" + data [{field, message}].
  *   Lỗi nghiệp vụ trả mã chữ như Swagger mô tả (CANNOT_INTERACT_WITH_SELF, USER_IS_BLOCKED, ...).

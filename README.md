@@ -31,5 +31,5 @@ src/
 Thêm một màn hình mới: (1) viết nó trong `src/modules/<tên>/screens/<màn-hình>/index.tsx`, (2) thêm một file route ngắn trong `src/app/` render màn hình đó. Chi tiết và ví dụ ở [QUY_UOC.md](QUY_UOC.md).
 
 ## Gọi backend thật
-Tạo file `.env` với `EXPO_PUBLIC_API_URL=https://snsqb.duckdns.org/api/v1`. Không đặt thì app dùng dữ liệu mock.
+Tạo file `.env` với `EXPO_PUBLIC_API_URL=https://hieudv.id.vn/api/v1`. Không đặt thì app dùng dữ liệu mock.
 Web phải chạy ở **cổng 3000** (`npm run dev`) vì backend chỉ cho phép `localhost:3000` và `localhost:5173`.

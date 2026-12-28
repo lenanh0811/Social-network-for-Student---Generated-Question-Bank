@@ -1,0 +1,185 @@
+# Kế hoạch hoàn thiện project
+
+Cập nhật: 28/12/2026. Đọc cùng [QUY_UOC.md](QUY_UOC.md).
+
+## 1. Phạm vi
+
+Thầy yêu cầu nhóm làm hai phần, backend đã có sẵn:
+
+1. **Frontend** gọi vào backend.
+2. **Test script** kiểm tra backend có hợp lý, đúng đắn và thoả mãn yêu cầu hay không.
+
+**Không làm trang Admin.** Swagger ghi rõ cho nhóm sinh viên: "Không gọi các API dành cho admin".
+
+### Quyết định đã chốt
+
+- Đề (mục 3) và backend khác nhau thì **frontend làm theo đề**, còn test script ghi lại điểm khác nhau đó.
+- Không cho sửa bình luận và không cho người dùng tự xoá tài khoản, dù backend có API.
+- Màu sắc chỉ khai báo trong `src/theme.ts`.
+
+Nguyên tắc đầu tiên khác với câu "Backend là nguồn đúng, không phải slide" trong QUY_UOC.md, nên cần sửa câu đó (việc 1.7). Tên trường và định dạng dữ liệu vẫn theo Swagger.
+
+### Thứ tự
+
+| Giai đoạn | Nội dung | Ưu tiên |
+|---|---|---|
+| 0 | Chuẩn bị | Bắt buộc, làm trước |
+| 1 | Sửa lỗi và bỏ phần trái đề | Bắt buộc |
+| 2 | Test script | Bắt buộc |
+| 3 | Bổ sung chức năng còn thiếu | Bắt buộc |
+| 4 | Thống nhất giao diện và dọn code | Nên có |
+| 5 | Thông báo đẩy và phần nâng cao | Nếu còn thời gian |
+| 6 | Chuẩn bị bảo vệ | Bắt buộc |
+
+Giai đoạn 2 có thể làm song song với giai đoạn 1 và 3.
+
+## 2. Giai đoạn 0: Chuẩn bị
+
+- [x] **0.1** Commit các thay đổi đang dở trên nhánh `ui/facebook-consistency` và gộp vào `main`.
+- [x] **0.2** Hai tài khoản sinh viên trong `.env` đều đăng nhập được vào backend.
+- [ ] **0.3** Xin thầy một tài khoản **giảng viên**, có phụ trách lớp học phần của sinh viên test.
+- [x] **0.4** Dùng server `hieudv.id.vn` cho cả app, test, tài liệu và `vercel.json`.
+- [ ] **0.5** Điền người phụ trách vào bảng ở mục 9.
+
+## 3. Giai đoạn 1: Sửa lỗi và bỏ phần trái đề
+
+- [ ] **1.1 Cảnh báo trùng không hiện đoạn trích.** Đổi `matched_snipet` thành `matched_snippet` trong `src/modules/exam-bank/api/adapters.ts` và `tests/exam-bank-mock-server.mjs`.
+  *Xong khi:* `npm run test:exam-bank` đạt 7/7 (hiện 3/7). Nếu còn lỗi khác thì sửa tiếp.
+- [ ] **1.2 Chỉ giữ "Thích".** Bỏ Yêu thích, Wow và bảng chọn cảm xúc trong `reaction-button.tsx`, `reaction-icon.tsx`; chỉnh phần tổng kết trong `post-card.tsx`.
+  *Xong khi:* bấm để thích, bấm lại để bỏ; chỉ hiện tổng số lượt.
+- [ ] **1.3 Bài viết chỉ công khai.** Bỏ chọn đối tượng ở `create-post/index.tsx`, `post-menu.tsx`, `post-card.tsx`; xoá `audience-picker.tsx`. Luôn gửi `visibility: PUBLIC`.
+- [ ] **1.4 Bỏ chat nhóm.** Gỡ tạo nhóm, thành viên, lời mời trong `screens/message/index.tsx`, `group-dialogs.tsx`, `group-invitations.tsx`, `api/extra.ts`. `group-dialogs.tsx` có thể chứa cả phần dùng cho chat 1-1, cần kiểm tra trước khi xoá.
+  *Xong khi:* chat 1-1 và kho chat ẩn vẫn chạy; hội thoại nhóm cũ không hiện trong danh sách.
+- [ ] **1.5 Không cho sửa bình luận.** Bỏ nút sửa ở `comment-bubble.tsx`, `inline-comments.tsx`, `comment-section.tsx` và hàm `updateComment`. Giữ nút xoá bình luận của mình.
+- [ ] **1.6 Không cho tự xoá tài khoản.** Bỏ `DeleteAccount` trong `edit-profile/index.tsx` và hàm `deleteMe`. Giữ `deletion-notice.tsx` để ai đã lỡ yêu cầu xoá vẫn huỷ được.
+- [ ] **1.7** Sửa câu nguyên tắc trong QUY_UOC.md theo mục 1.
+
+## 4. Giai đoạn 2: Test script
+
+Các báo cáo 39/39 và 44/44 hiện có chạy với **server giả lập**, nên chưa nói lên điều gì về backend thật. Với backend thật (21/12), phần tài khoản đạt 11 và bỏ qua 28; phần quan hệ đạt 5 và bỏ qua 39.
+
+### 4.1 Hạ tầng
+
+- [ ] **2.1** Tạo `tests/helpers.mjs` dùng chung: đọc `.env`, đăng nhập, gọi API, ghi báo cáo. Các bộ test hiện chưa đọc `SV_1_USER`, `SV_1_PASS`, `SV_2_USER`, `SV_2_PASS`.
+- [ ] **2.2** Thêm `GV_USER`, `GV_PASS`. Chưa có thì các test giảng viên ghi "Bỏ qua", không tính là đạt.
+- [ ] **2.3** Thêm lệnh `npm run test:live` chạy tất cả với backend thật và `npm run test:mock` chạy với server giả lập.
+- [ ] **2.4** Báo cáo gồm: mã, yêu cầu trong đề, các bước, mong đợi, thực tế, kết quả. Không ghi mật khẩu, token hay email vào báo cáo.
+
+Quy tắc an toàn khi chạy với backend thật:
+
+- Không gọi `/admin/*`, `/auth/admin/*` hay `DELETE /users/me`.
+- Dữ liệu tạo ra có tiền tố `[TEST]` và được dọn sau khi chạy, nếu API cho phép.
+- Khôi phục trạng thái đã đổi (kết bạn, chặn, mật khẩu).
+- Dự đoán minigame thường chỉ gửi được một lần, nên chạy riêng và có chủ đích.
+
+### 4.2 Test case theo yêu cầu
+
+SV1, SV2: hai sinh viên. GV: giảng viên.
+
+| Mã | Yêu cầu cần kiểm tra | Tài khoản |
+|---|---|---|
+| AU-01 | Đăng nhập đúng nhận token; sai mật khẩu, thiếu trường thì bị từ chối | SV1 |
+| AU-02 | Không có token hoặc token giả thì trả 401 | Không cần |
+| PO-01 | Đăng, sửa, xoá bài của mình; không sửa hay xoá được bài người khác | SV1, SV2 |
+| PO-02 | Bài 500 từ được nhận, 501 từ bị từ chối | SV1 |
+| PO-03 | Bài 4 ảnh được nhận, 5 ảnh bị từ chối; từ chối ảnh trên 4 MB và ảnh động | SV1 |
+| PO-04 | Bài chỉ có chế độ công khai | SV1 |
+| CM-01 | Bình luận 500 từ được nhận, 501 từ bị từ chối | SV1 |
+| CM-02 | Chủ bài không xoá được bình luận của người khác | SV1, SV2 |
+| CM-03 | Không sửa được bình luận | SV1 |
+| RE-01 | Thích, bỏ thích, đếm đúng số lượt; chỉ nhận LIKE | SV1, SV2 |
+| RE-02 | Không thả cảm xúc vào bình luận | SV1 |
+| FR-01 | Gửi, rút, nhận, từ chối lời mời; huỷ kết bạn; không tự kết bạn với mình | SV1, SV2 |
+| BL-01 | Chặn thì tự huỷ kết bạn | SV1, SV2 |
+| BL-02 | Chặn thì hai bên không nhắn tin và không xem được trang cá nhân của nhau | SV1, SV2 |
+| BL-03 | Người chặn không thấy bình luận cũ của người bị chặn; bỏ chặn thì thấy lại | SV1, SV2 |
+| BL-04 | Bảng tin không có bài của người bị chặn; bỏ chặn rồi chặn lại được ngay | SV1, SV2 |
+| CH-01 | Tin nhắn 1-1 đến người nhận theo thời gian thực, có báo đang nhập và đã đọc | SV1, SV2 |
+| SE-01 | Tìm "đội bóng Nam Việt đá" ra bài "đội bóng Việt Nam đá" | SV1 |
+| FE-01 | Bảng tin ưu tiên bạn bè, rồi đến người khác, theo thời gian | SV1, SV2 |
+| QB-01 | Sinh viên đề xuất, sửa, xoá phiên khi chưa được duyệt | SV2 |
+| QB-02 | Sinh viên gọi API giảng viên thì trả 403 | SV2 |
+| QB-03 | Phản hồi cho giảng viên không chứa nguồn gốc câu hỏi (tự làm hay AI) | SV2, GV |
+| QB-04 | Giảng viên mở phiên thì sinh viên không sửa được nữa | SV2, GV |
+| QB-05 | Duyệt, từ chối, chốt phiên; sinh viên thấy đúng kết quả và điểm | SV2, GV |
+| QB-06 | Chat với AI để sửa câu hỏi, có kết quả kiểm định ảo giác | GV |
+| QB-07 | Tạo đề ngẫu nhiên và theo độ khó, chỉ lấy câu đã duyệt | GV |
+| GA-01 | MG1: đoán số sinh viên tham gia, mỗi lớp một lần | SV2 |
+| GA-02 | MG2, MG4: gửi dự đoán, không gửi trùng | SV2 |
+| GA-03 | MG5: báo câu lỗi; giảng viên xác nhận thì điểm hai bên thay đổi | SV1, SV2, GV |
+| GA-04 | MG6: mỗi phiên nộp một lần (chỉ mở thứ Bảy) | SV2 |
+
+Luật tính điểm chỉ có kết quả sau này (±5% của MG1, +0,25 của MG3, top 3 của MG4) khó kiểm tra tự động. Ghi là "kiểm tra thủ công" trong báo cáo.
+
+### 4.3 Các điểm backend có thể khác đề
+
+Swagger cho thấy các test sau **có thể không đạt**. Giữ nguyên kết quả đó và ghi vào báo cáo, không sửa test cho đạt:
+
+- PO-04: backend nhận cả `FRIENDS` và `ONLY_ME`.
+- RE-01: backend nhận cả `LOVE` và `WOW`.
+- CM-03: backend có `PUT /comments/{commentId}`. Bản thân đề cũng liệt kê API này ở mục 5, nên ghi rõ mâu thuẫn.
+- Backend có API tự xoá tài khoản và chat nhóm. Chỉ ghi nhận từ Swagger, không gọi thử API xoá.
+
+*Xong khi:* mọi dòng trong bảng 4.2 có kết quả Đạt, Không đạt, hoặc Bỏ qua kèm lý do.
+
+## 5. Giai đoạn 3: Bổ sung chức năng còn thiếu
+
+- [ ] **3.1 Phát video.** `post-card.tsx` mới chỉ hiện biểu tượng ▶. Dùng `expo-video` (thư viện mới, cần báo cả nhóm).
+  *Xong khi:* xem được video bài giảng trên web, có nút phát, dừng, toàn màn hình.
+- [ ] **3.2 Xem ảnh toàn màn hình.** Bấm vào ảnh để phóng to, chuyển ảnh trước và sau, ảnh nằm giữa màn hình.
+- [ ] **3.3 "Xem thêm" cho bài dài.** Mở ra rồi thì không thu lại được, đúng theo đề.
+- [ ] **3.4 Báo cáo bài ở trang chi tiết.** `screens/post/index.tsx` đang tắt menu "…"; cần có mục báo cáo với bài của người khác.
+- [ ] **3.5 Ảnh trong câu hỏi.** Thêm chọn ảnh ở `question-editor.tsx`, gửi `media_urls` trong `adapters.ts`, và hiện ảnh ở màn duyệt, luyện tập, đề thi.
+- [ ] **3.6 Báo mất mạng.** Hiện thanh thông báo ngay khi mất mạng và ẩn khi có lại. Trong `src/api/http.ts`, thay lỗi gốc ("Failed to fetch") bằng câu tiếng Việt đang dùng ở phần đăng nhập.
+- [ ] **3.7 Lưu tạm bảng tin.** Hiện dữ liệu lần trước ngay khi mở, rồi tải bản mới ở nền. Xoá khi đăng xuất.
+- [ ] **3.8 Mật khẩu không có ký tự đặc biệt.** Bổ sung vào `checkPassword` trong `validate.ts` khi đổi mật khẩu. Thử trước xem backend có chấp nhận không.
+
+## 6. Giai đoạn 4: Thống nhất giao diện và dọn code
+
+- [ ] **4.1 Xoá file cũ không còn dùng** trong `src/modules/social-score/`:
+  - `screens/`: `FeedScreen.tsx`, `CreatePostScreen.tsx`, `SearchScreen.tsx`, `PostScreen.tsx`, `PostRouteScreen.tsx`
+  - `components/`: `PostCard.tsx`, `CommentSection.tsx`, `MediaUpload.tsx`
+
+  Cẩn thận khi xoá: các file đang dùng có tên gần giống (`post-card.tsx`, `comment-section.tsx`, `media-upload.tsx`).
+- [ ] **4.2 Gỡ `axios`** khỏi `package.json`; không có file nào dùng.
+- [ ] **4.3 Đưa màu về `src/theme.ts`.** Ngoài các file ở 4.1, còn khoảng 180 chỗ ghi màu trực tiếp trong 53 file. Đặt tên theo công dụng (nền mờ, chữ trên nền màu…), rồi thay theo từng module. Bắt đầu từ các file nhiều nhất: `create-post/index.tsx`, `top-bar.tsx`, `hue.ts`, `profile-hero.tsx`.
+- [ ] **4.4 Thống nhất thành phần.** Ưu tiên `Button`, `Card`, `Field`, `Loading`, `ErrorBox`, `Empty` trong `src/components/`. Gộp hai kiểu bình luận (`inline-comments.tsx` và `comment-section.tsx`) thành một.
+- [ ] **4.5 Thống nhất chữ.** Chọn một cách viết ("Xoá" hay "Xóa", "Huỷ" hay "Hủy").
+- [ ] **4.6 Sửa lỗi lint** ở `verify-email/index.tsx` (hiện có 1 lỗi, 7 cảnh báo).
+
+*Xong khi:* `npx tsc --noEmit` và `npm run lint` không có lỗi; tìm mã màu trong `src/` chỉ còn `theme.ts`.
+
+## 7. Giai đoạn 5: Thông báo đẩy và phần nâng cao
+
+- [ ] **5.1 Thông báo đẩy.** Cần cấu hình Firebase khớp với backend, nên hỏi thầy trước. Backend nhận mã thiết bị ở `POST /devices/fid`; hàm `setPushToken` đã viết nhưng chưa được gọi.
+- [ ] **5.2 Báo đăng nhập từ thiết bị khác.** Swagger chưa mô tả loại thông báo này. Hỏi thầy, hoặc tạm so sánh danh sách `GET /devices`.
+- [ ] **5.3 Âm thanh thông báo:** tắt, mặc định, giọng nói. Swagger chỉ có bật/tắt nên lựa chọn giọng nói phải lưu trên máy.
+
+## 8. Giai đoạn 6: Chuẩn bị bảo vệ
+
+- [ ] **6.1** Chạy lại `npm run test:live` và lưu báo cáo mới nhất.
+- [ ] **6.2** Tập demo bằng 2 trình duyệt: SV1 và SV2 kết bạn, chat, chặn; SV2 đề xuất câu hỏi, GV duyệt và tạo đề.
+- [ ] **6.3** Chuẩn bị sẵn dữ liệu demo, gồm câu hỏi đã duyệt và một video bài giảng.
+- [ ] **6.4** Kiểm tra bản chạy trên đúng địa chỉ sẽ demo. Backend chỉ cho phép `localhost` ở một số cổng và các tên miền đã đăng ký.
+- [ ] **6.5** Cập nhật README: cách chạy, cách test, phân công công việc.
+
+Backend sẽ bỏ cách đăng nhập mà app đang dùng sau đợt bảo vệ. Không cần đổi bây giờ, nhưng nếu đăng nhập đột nhiên lỗi thì kiểm tra điểm này trước (banner đầu trang Swagger).
+
+## 9. Phân công
+
+| Phần | Việc | Người phụ trách |
+|---|---|---|
+| Phần dùng chung | 0.1, 1.7, 3.6, 4.2, 4.3 | |
+| Tài khoản | 1.6, 3.8, 4.6, 5.2, 5.3 | |
+| Mạng xã hội, quan hệ | 1.2, 1.3, 1.5, 3.1–3.4, 3.7, 4.1, 4.4 | |
+| Nhắn tin, thông báo | 1.4, 5.1 | |
+| Ngân hàng câu hỏi | 1.1, 3.5 | |
+| Test script | 2.1–2.4 và bảng 4.2 | |
+
+Mỗi người đưa màu (4.3) và chữ (4.5) về chuẩn chung trong module của mình.
+
+## 10. Câu cần hỏi thầy
+
+1. Xin tài khoản giảng viên cho nhóm (0.3).
+2. Test script nộp dạng code là đủ, hay cần thêm bảng test case (Excel/Word)?
+3. Nhóm có cần làm thông báo đẩy không? Nếu có thì xin cấu hình Firebase.

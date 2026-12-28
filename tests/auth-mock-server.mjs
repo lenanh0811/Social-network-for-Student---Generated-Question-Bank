@@ -1,6 +1,6 @@
 /**
  * Mock server cho API Authentication & User Management — CHỈ dùng để chạy thử bộ test khi chưa trỏ tới backend.
- * Mô phỏng đúng hợp đồng trong Swagger https://snsqb.duckdns.org/api/v1/swagger-ui/index.html
+ * Mô phỏng đúng hợp đồng trong Swagger https://hieudv.id.vn/api/v1/swagger-ui/index.html
  * (đã đối chiếu với phản hồi thật của server):
  *   envelope { code, message, data }, thành công code "0000"
  *   400 code "1002" + data [{field, message}] khi thiếu trường / sai định dạng

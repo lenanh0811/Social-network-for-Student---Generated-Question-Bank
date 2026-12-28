@@ -16,8 +16,10 @@ export const PROFILE_W = 1100;
  * bên trong là ảnh bìa bo góc dưới, ảnh đại diện lớn đè lên bìa, tên + số liệu, nút hành động bên phải và thanh tab.
  * Dùng cho cả hồ sơ của tôi lẫn của người khác để hai trang giống hệt nhau.
  */
-export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, subtitle, meta, bio, badge, action, tabs, tab, setTab, photo }: {
+export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, frameUrl, subtitle, meta, bio, badge, action, tabs, tab, setTab, photo }: {
   name: string; avatarUrl?: string; coverUrl?: string; subtitle?: string;
+  /** Khung trang trí avatar đang đeo (cửa hàng vật phẩm). */
+  frameUrl?: string;
   /** Dòng số liệu dưới tên, vd "12 bạn bè · 30 người theo dõi". */
   meta?: ReactNode;
   bio?: string; badge?: ReactNode; action?: ReactNode;
@@ -49,6 +51,10 @@ export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, subti
         <View style={[s.head, narrow && s.headNarrow]}>
           <View style={{ marginTop: narrow ? -size / 2 - 4 : -size / 2 + 8 }}>
             <Avatar name={name} uri={avatarUrl} size={size} ring={4} />
+            {frameUrl ? (
+              <Image source={{ uri: frameUrl }} pointerEvents="none" resizeMode="contain" accessibilityIgnoresInvertColors
+                style={{ position: 'absolute', left: -size * 0.1, top: -size * 0.1, width: size * 1.2 + 8, height: size * 1.2 + 8 }} />
+            ) : null}
             {photo?.busy === 'avatar' ? <View style={[s.avatarBusy, { borderRadius: size / 2 + 4 }]}><ActivityIndicator color="#fff" /></View> : null}
             {photo ? (
               <Pressable

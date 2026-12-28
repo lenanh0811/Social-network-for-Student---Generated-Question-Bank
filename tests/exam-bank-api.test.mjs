@@ -5,7 +5,7 @@
  *
  * KHÔNG cần tài khoản thật (kể cả giảng viên): test chạy chính client.ts và adapters.ts qua một backend giả
  * (tests/exam-bank-mock-server.mjs). Backend giả đối chiếu MỌI yêu cầu và phản hồi với Swagger thật
- * (https://snsqb.duckdns.org/api/v1/docs/openapi.json), nên gọi sai đường dẫn / thiếu trường / sai kiểu sẽ báo lỗi ngay.
+ * (https://hieudv.id.vn/api/v1/docs/openapi.json), nên gọi sai đường dẫn / thiếu trường / sai kiểu sẽ báo lỗi ngay.
  * Cần mạng để tải Swagger; không có mạng thì các test được bỏ qua.
  */
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { register } from 'node:module';
 import test, { after, before } from 'node:test';
 import { createExamBankMockServer, TOKENS } from './exam-bank-mock-server.mjs';
 
-const SWAGGER = process.env.SWAGGER_URL ?? 'https://snsqb.duckdns.org/api/v1/docs/openapi.json';
+const SWAGGER = process.env.SWAGGER_URL ?? 'https://hieudv.id.vn/api/v1/docs/openapi.json';
 let spec;
 try {
   const res = await fetch(SWAGGER);

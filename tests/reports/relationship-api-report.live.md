@@ -1,17 +1,17 @@
 # Kết quả test API Quan hệ & Báo cáo vi phạm
 
-- Thời điểm chạy: 00:49:14 6/11/2026
-- Môi trường: https://snsqb.duckdns.org/api/v1
+- Thời điểm chạy: 13:15:55 21/12/2026
+- Môi trường: https://hieudv.id.vn/api/v1
 - Tài khoản: A không có, B không có
 - Tổng: **44** · Đạt: **5** · Lỗi: **0** · Bỏ qua: **39**
 
 | Mã | Kịch bản | Endpoint | Kết quả mong đợi | Kết quả thực tế | Trạng thái | Thời gian |
 |---|---|---|---|---|---|---|
-| RL01 | Lấy danh sách bạn bè khi chưa đăng nhập | `GET /friendships` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 436 ms |
-| RL02 | Theo dõi khi chưa đăng nhập | `POST /follows/{id}` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 95 ms |
-| RL03 | Chặn khi chưa đăng nhập | `POST /blocks/{id}` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 36 ms |
-| RL04 | Báo cáo khi chưa đăng nhập | `POST /report` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 41 ms |
-| RL05 | Token giả mạo | `GET /blocks` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 42 ms |
+| RL01 | Lấy danh sách bạn bè khi chưa đăng nhập | `GET /friendships` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 381 ms |
+| RL02 | Theo dõi khi chưa đăng nhập | `POST /follows/{id}` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 952 ms |
+| RL03 | Chặn khi chưa đăng nhập | `POST /blocks/{id}` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 486 ms |
+| RL04 | Báo cáo khi chưa đăng nhập | `POST /report` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 159 ms |
+| RL05 | Token giả mạo | `GET /blocks` | 401 · 9998 | HTTP 401 · 9998 — Full authentication is required to access this resource | ✅ PASS | 142 ms |
 | RL06 | Danh sách bạn bè | `GET /friendships` | 200, items[] + total_friends | Chưa đăng nhập được tài khoản A (đặt REL_EMAIL_A/REL_PASSWORD_A hoặc AUTH_TEST_EMAIL/AUTH_TEST_PASSWORD) | ⏭️ SKIP | 0 ms |
 | RL07 | Lời mời kết bạn đã nhận | `GET /friendships/requests/received` | 200, items[] + total_pending | Chưa đăng nhập được tài khoản A (đặt REL_EMAIL_A/REL_PASSWORD_A hoặc AUTH_TEST_EMAIL/AUTH_TEST_PASSWORD) | ⏭️ SKIP | 0 ms |
 | RL08 | Lời mời kết bạn đã gửi | `GET /friendships/requests/sent` | 200, items[] + total_sent | Chưa đăng nhập được tài khoản A (đặt REL_EMAIL_A/REL_PASSWORD_A hoặc AUTH_TEST_EMAIL/AUTH_TEST_PASSWORD) | ⏭️ SKIP | 0 ms |

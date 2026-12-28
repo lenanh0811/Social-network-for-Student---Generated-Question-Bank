@@ -10,6 +10,8 @@ import { countApprovedQuestions, getCheckIn, getLeaderboard, listReviewableSessi
 import { isMock } from '@/modules/auth-user/api/client';
 import { PROFILE_W, ProfileHero } from '@/modules/auth-user/components/profile-hero';
 import { useProfilePhoto } from '@/modules/auth-user/components/use-profile-photo';
+import { BadgesCard } from '@/modules/auth-user/components/badges-card';
+import { DeletionNotice } from '@/modules/auth-user/components/deletion-notice';
 import { ActionRow, InfoRow, Notice } from '@/modules/auth-user/components/auth-ui';
 import { useAuth } from '@/context/auth';
 import { useLoad } from '@/hooks/use-load';
@@ -59,6 +61,9 @@ export default function ProfileScreen() {
       {role === 'lecturer' ? <LecturerStats /> : role === 'student' ? <StudentStats /> : null}
       <Shortcuts />
       <Card style={{ paddingVertical: 4 }}>
+        <ActionRow icon="storefront-outline" label="Cửa hàng vật phẩm" onPress={() => go('/account/shop')} />
+        <ActionRow icon="medal-outline" label="Huy hiệu" onPress={() => go('/account/badges')} />
+        <ActionRow icon="notifications-outline" label="Cài đặt thông báo" onPress={() => go('/account/notifications')} />
         <ActionRow icon="key-outline" label="Đổi mật khẩu" onPress={() => go('/account/password')} />
         <ActionRow icon="ban-outline" label="Người dùng đã chặn" onPress={() => go('/account/blocked')} />
         <ActionRow icon="phone-portrait-outline" label="Thiết bị đăng nhập" onPress={() => go('/account/devices')} />
@@ -77,6 +82,7 @@ export default function ProfileScreen() {
   return (
     <Screen wide onRefresh={onRefresh} refreshing={refreshing} hero={<Hero tab={tab} setTab={setTab} />}>
       <View style={{ width: '100%', maxWidth: PROFILE_W - 32, alignSelf: 'center', gap: 12 }}>
+        <DeletionNotice />
         {user.verified ? null : (
           <Notice tone="info" action={<Button small variant="outline" title="Xác thực ngay" onPress={() => go('/account/verify-email')} />}>
             Email của bạn chưa được xác thực. Hãy xác thực để dùng đầy đủ tính năng.
@@ -89,10 +95,10 @@ export default function ProfileScreen() {
         ) : null}
         {wide && tab === 'posts' ? (
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-            <View style={{ flex: 4, minWidth: 0, gap: 12 }}>{about}</View>
+            <View style={{ flex: 4, minWidth: 0, gap: 12 }}>{about}<BadgesCard /></View>
             <View style={{ flex: 6, gap: 12, minWidth: 0 }}><MyPosts /></View>
           </View>
-        ) : tab === 'posts' ? <MyPosts /> : tab === 'about' ? about : more}
+        ) : tab === 'posts' ? <MyPosts /> : tab === 'about' ? <>{about}<BadgesCard /></> : more}
       </View>
     </Screen>
   );
@@ -129,7 +135,7 @@ function Hero({ tab, setTab }: { tab: 'posts' | 'about' | 'more'; setTab: (t: 'p
   const photo = useProfilePhoto();
   return (
     <ProfileHero
-      name={user.name} avatarUrl={user.avatarUrl} coverUrl={user.coverUrl}
+      name={user.name} avatarUrl={user.avatarUrl} coverUrl={user.coverUrl} frameUrl={user.frameUrl}
       subtitle={[role === 'student' ? 'Sinh viên' : role === 'lecturer' ? 'Giảng viên' : 'Quản trị viên', user.faculty, role === 'student' ? user.major : undefined].filter(Boolean).join(' · ')}
       bio={user.bio}
       badge={user.verified ? null : <Badge label="Chưa xác thực" fg={colors.warning} bg={colors.warningSoft} />}

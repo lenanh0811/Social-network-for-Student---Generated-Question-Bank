@@ -1,6 +1,6 @@
 /**
  * Service gọi API Authentication & User Management — khớp Swagger
- * https://snsqb.duckdns.org/api/v1/swagger-ui/index.html (/auth/*, /users/*, /devices/*).
+ * https://hieudv.id.vn/api/v1/swagger-ui/index.html (/auth/*, /users/*, /devices/*).
  * - Envelope `{ code, message, data }`, thành công khi code = "0000" (chấp nhận thêm "1000", "SUCCESS").
  * - Lỗi validate: HTTP 400, code "1002", data = [{ field, message }]. Chưa đăng nhập/token hỏng: HTTP 401, code "9998".
  * - Tự gắn access token. Frontend KHÔNG đoán hạn token: backend quyết định, khi trả 401 thì refresh rồi thử lại 1 lần (chỉ refresh 1 lần cho nhiều request cùng lúc).
@@ -228,6 +228,10 @@ export function toUser(u: Raw): UserProfile {
     dateOfBirth: str(u.date_of_birth),
     bio: str(u.bio),
     createdAt: str(u.created_at),
+    frameUrl: str(u.frame_url),
+    hiddenChatPinConfigured: u.hidden_chat_pin_configured === undefined ? undefined : Boolean(u.hidden_chat_pin_configured),
+    points: typeof u.gamification_points === 'number' ? u.gamification_points : undefined,
+    badgesCount: typeof u.badges_count === 'number' ? u.badges_count : undefined,
   };
 }
 const toDevice = (d: Raw): Device => ({

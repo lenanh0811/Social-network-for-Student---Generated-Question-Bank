@@ -7,7 +7,12 @@ export interface NotificationItem {
   iconUrl?: string | null; readAt?: string | null; createdAt: string;
   target?: { type: string; targetId: string; url?: string | null } | null;
   actor?: { userId: string; fullName: string; avatarUrl?: string | null; frameUrl?: string | null } | null;
-  metadata?: { confirmedQuestions?: { questionId: string; subjectName: string; questionSnippet: string; points: number }[] } | null;
+  metadata?: {
+    confirmedQuestions?: { questionId: string; subjectName: string; questionSnippet: string; points: number }[];
+    /** ID bình luận phát sinh thông báo (NEW_COMMENT, COMMENT_REPLY). */
+    source?: string | number;
+    parentCommentId?: string | number;
+  } | null;
 }
 export interface NotificationsPage {
   items: NotificationItem[]; pagination: Pagination; unreadCount: number;

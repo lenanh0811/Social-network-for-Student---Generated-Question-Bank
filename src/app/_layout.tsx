@@ -10,8 +10,9 @@ const PRIVATE_ROUTES = [
   'exam-bank/exam/[id]', 'exam-bank/exam/chat', 'exam-bank/exam/generate',
   'exam-bank/question/[id]', 'exam-bank/question/ai/[id]', 'exam-bank/question/edit/[id]',
   'exam-bank/review/[id]', 'exam-bank/session/[sessionId]', 'exam-bank/submission/[id]', 'exam-bank/submission/form', 'exam-bank/user/[userId]',
+  'exam-bank/error-reports/index', 'exam-bank/error-reports/[questionId]', 'exam-bank/classes', 'exam-bank/class/[id]', 'exam-bank/topics',
   'account/edit', 'account/password', 'account/verify-email', 'account/devices',
-  'account/blocked', 'report',
+  'account/blocked', 'report', 'account/badges', 'account/shop', 'account/notifications',
 ];
 
 function RootStack() {

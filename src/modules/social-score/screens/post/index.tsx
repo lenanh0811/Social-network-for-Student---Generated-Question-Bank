@@ -11,18 +11,21 @@ import { PostCard } from '@/modules/social-score/components/post-card';
 import { notify } from '@/modules/social-score/utils/dialog';
 import { wordCount } from '@/modules/social-score/utils/text';
 import { colors } from '@/theme';
+import { CommentContext } from '@/modules/social-score/components/comment-context';
 
 const MAX_POST_WORDS = 500;
 const isVideoUrl = (url: string) => /\.(mp4|mov|m4v|webm)(?:$|[?#])/i.test(url);
 
 /** Chi tiết bài viết: nội dung, (chủ bài) sửa/xóa, bình luận. Tiêu đề và nút quay lại do thanh tiêu đề của Stack lo. */
-export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing = false }: {
+export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing = false, focusCommentId }: {
   post: post;
   canManage: boolean;
   onDelete: () => void;
   onUpdate: (post: post) => void;
   /** Mở sẵn chế độ sửa (đi từ mục "Chỉnh sửa bài viết" trong menu "…"). */
   startEditing?: boolean;
+  /** Mở từ thông báo bình luận: hiện bình luận đó kèm ngữ cảnh ở đầu trang. */
+  focusCommentId?: string;
 }) {
   const [editing, setEditing] = useState(canManage && startEditing);
   const [content, setContent] = useState(post.content);
@@ -78,6 +81,7 @@ export function PostScreen({ post, canManage, onDelete, onUpdate, startEditing =
       ) : (
         <PostCard post={post} onOpen={() => undefined} onUpdate={onUpdate} inlineComments={false} menu={false} />
       )}
+      {focusCommentId ? <CommentContext commentId={focusCommentId} /> : null}
       <Card style={{ padding: 0, gap: 0 }}>
         <CommentSection
           postId={post.id}

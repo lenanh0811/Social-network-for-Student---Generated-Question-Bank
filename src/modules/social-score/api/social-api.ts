@@ -464,7 +464,86 @@ export async function verifyMedias(input: media_verify_request): Promise<unknown
   });
 }
 
+/** GET /comments/{commentId}/context — bình luận đích cùng các bình luận liên quan (để mở đúng chỗ từ thông báo). */
+export async function getCommentContext(commentId: string): Promise<comment[]> {
+  const result = await api<unknown>('GET', `/comments/${encodeURIComponent(commentId)}/context`, {
+    mock: () => M.mockComments('1', undefined, 5).comments,
+  });
+  if (isMock) return result as comment[];
+  return (Array.isArray(result) ? result : []).map((c) => A.toComment(c));
+}
+
+// ───────── Tải video bài giảng nhiều phần (giảng viên) ─────────
+type RawLectureSession = { id?: string; part_size?: number; uploaded_parts?: number[]; media?: Record<string, unknown> | null };
+const LECTURE_TYPES = ['video/mp4', 'video/webm'];
+const newUploadId = () =>
+  (globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  }));
+const toLectureMedia = (m: Record<string, unknown>, asset: media_asset): media_asset => ({
+  ...asset,
+  url: typeof m.url === 'string' ? m.url : asset.url,
+  key: typeof m.key === 'string' ? m.key : asset.key,
+  mediaType: 'video',
+  width: typeof m.width === 'number' ? m.width : asset.width,
+  height: typeof m.height === 'number' ? m.height : asset.height,
+  duration: typeof m.duration === 'number' ? m.duration : asset.duration,
+});
+
+/**
+ * Tải video bài giảng lớn theo phần (MP4/WebM, mặc định tối đa 2 GiB, phiên sống 24 giờ):
+ * PUT /lecturer/medias/lecture-uploads/{id} (khởi tạo / khôi phục) → POST …/parts/{n} (xin URL) → PUT từng phần lên R2
+ * → GET …/{id} (kiểm tra đủ phần) → POST …/complete (ghép + xác minh). Huỷ: DELETE …/{id}.
+ * `uploadId` giữ nguyên khi thử lại sẽ tải tiếp các phần còn thiếu.
+ */
+export async function uploadLectureVideo(
+  asset: media_asset,
+  opts: { uploadId?: string; onProgress?: (done: number, total: number) => void; signal?: { cancelled: boolean } } = {},
+): Promise<media_asset & { uploadId: string }> {
+  const type = asset.mimeType.toLowerCase();
+  if (!LECTURE_TYPES.includes(type)) throw new Error('Video bài giảng chỉ nhận MP4 hoặc WebM.');
+  const id = opts.uploadId ?? newUploadId();
+  if (isMock) {
+    opts.onProgress?.(1, 1);
+    return { ...asset, url: asset.uri, key: `mock/lecture/${id}`, uploadId: id };
+  }
+  const file = await (await fetch(asset.uri)).blob(); // đọc video đã chọn trên máy
+  const base = `/lecturer/medias/lecture-uploads/${encodeURIComponent(id)}`;
+  let session = await api<RawLectureSession>('PUT', base, { body: { file_name: asset.name, content_type: type, file_size: file.size } });
+  if (session?.media?.url) return { ...toLectureMedia(session.media, asset), uploadId: id }; // đã hoàn tất từ trước
+  const partSize = Number(session?.part_size) || 16 * 1024 * 1024;
+  const total = Math.ceil(file.size / partSize);
+  const done = new Set((session?.uploaded_parts ?? []).map(Number));
+  opts.onProgress?.(done.size, total);
+  for (let n = 1; n <= total; n++) {
+    if (done.has(n)) continue;
+    if (opts.signal?.cancelled) {
+      await api<unknown>('DELETE', base).catch(() => undefined);
+      throw new Error('Đã huỷ tải video.');
+    }
+    const { upload_url } = await api<{ upload_url: string }>('POST', `${base}/parts/${n}`);
+    // PUT thẳng lên R2 bằng URL có chữ ký — không gửi token SQB (yêu cầu của Swagger).
+    const res = await fetch(upload_url, { method: 'PUT', body: file.slice((n - 1) * partSize, Math.min(n * partSize, file.size)) });
+    if (!res.ok) throw new Error(`Tải phần ${n}/${total} thất bại (HTTP ${res.status}). Thử lại sẽ tải tiếp từ phần này.`);
+    done.add(n);
+    opts.onProgress?.(done.size, total);
+  }
+  session = await api<RawLectureSession>('GET', base); // đối chiếu số phần backend đã thấy trên R2
+  const missing = Array.from({ length: total }, (_, i) => i + 1).filter((n) => !(session?.uploaded_parts ?? []).map(Number).includes(n));
+  if (missing.length && !session?.media?.url) throw new Error(`Máy chủ chưa nhận đủ ${missing.length} phần video. Hãy thử lại để tải tiếp.`);
+  const media = await api<Record<string, unknown>>('POST', `${base}/complete`);
+  return { ...toLectureMedia(media ?? {}, asset), uploadId: id };
+}
+
+/** DELETE /lecturer/medias/lecture-uploads/{id} — huỷ phiên tải (gọi lại nhiều lần vẫn an toàn). */
+export const cancelLectureUpload = (uploadId: string) =>
+  api<unknown>('DELETE', `/lecturer/medias/lecture-uploads/${encodeURIComponent(uploadId)}`, { mock: () => null }).then(() => undefined);
+
 export const socialApi = {
+  getCommentContext,
+  uploadLectureVideo,
+  cancelLectureUpload,
   getSubjects,
   getFeed,
   getNewFeedCount,

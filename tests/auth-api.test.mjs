@@ -1,9 +1,9 @@
 /**
  * Test script — API Authentication & User Management, theo Swagger
- * https://snsqb.duckdns.org/api/v1/swagger-ui/index.html  (/auth/*, /users/*, /devices/*)
+ * https://hieudv.id.vn/api/v1/swagger-ui/index.html  (/auth/*, /users/*, /devices/*)
  *
  * Chạy:  npm run test:auth
- * - Có AUTH_API_URL (hoặc EXPO_PUBLIC_API_URL / .env), vd https://snsqb.duckdns.org => test backend thật.
+ * - Có AUTH_API_URL (hoặc EXPO_PUBLIC_API_URL / .env), vd https://hieudv.id.vn => test backend thật.
  * - Không có => tự bật tests/auth-mock-server.mjs (mô phỏng đúng hợp đồng Swagger).
  *
  * Biến môi trường cho backend thật:

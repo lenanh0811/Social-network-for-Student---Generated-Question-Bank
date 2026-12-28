@@ -1,6 +1,6 @@
 /**
  * Test script — API Quan hệ & Báo cáo vi phạm, theo Swagger
- * https://snsqb.duckdns.org/api/v1/swagger-ui/index.html (07 Friendships, 08 Follows, 09 Blocks, 26 Reports)
+ * https://hieudv.id.vn/api/v1/swagger-ui/index.html (07 Friendships, 08 Follows, 09 Blocks, 26 Reports)
  *
  * Chạy:  npm run test:relationship
  * - Có REL_API_URL (hoặc AUTH_API_URL / EXPO_PUBLIC_API_URL / .env) => test backend thật.

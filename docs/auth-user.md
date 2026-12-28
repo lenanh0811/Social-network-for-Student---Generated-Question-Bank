@@ -5,8 +5,8 @@ Nội dung: đăng nhập/đăng xuất, refresh token, hồ sơ cá nhân, đ�
 **Người phụ trách:** _(điền tên)_
 
 ## API của module
-Nguồn: Swagger https://snsqb.duckdns.org/api/v1/swagger-ui/index.html (file spec: `/api/v1/docs/openapi.json`).
-Base URL: `EXPO_PUBLIC_API_URL` + `/api/v1`, vd `EXPO_PUBLIC_API_URL=https://snsqb.duckdns.org`.
+Nguồn: Swagger https://hieudv.id.vn/api/v1/swagger-ui/index.html (file spec: `/api/v1/docs/openapi.json`).
+Base URL: `EXPO_PUBLIC_API_URL` + `/api/v1`, vd `EXPO_PUBLIC_API_URL=https://hieudv.id.vn`.
 Envelope `{ code, message, data }`, thành công khi `code = "0000"`.
 
 | STT | METHOD | Endpoint | Body / dữ liệu chính | Hàm trong `api/client.ts` | Màn hình |
@@ -47,5 +47,5 @@ Envelope `{ code, message, data }`, thành công khi `code = "0000"`.
 npm run test:auth
 ```
 - Không cấu hình URL ⇒ chạy trên `tests/auth-mock-server.mjs` (mô phỏng theo Swagger) ⇒ `tests/reports/auth-api-report.md`.
-- Backend thật: `AUTH_API_URL=https://snsqb.duckdns.org`, thêm `AUTH_TEST_EMAIL`, `AUTH_TEST_PASSWORD` (tài khoản đã kích hoạt), tuỳ chọn `AUTH_EXPIRED_TOKEN` ⇒ `tests/reports/auth-api-report.live.md`. Case đổi mật khẩu / sửa hồ sơ tự trả lại giá trị cũ; case xoá tài khoản và API admin chỉ chạy trên mock.
+- Backend thật: `AUTH_API_URL=https://hieudv.id.vn`, thêm `AUTH_TEST_EMAIL`, `AUTH_TEST_PASSWORD` (tài khoản đã kích hoạt), tuỳ chọn `AUTH_EXPIRED_TOKEN` ⇒ `tests/reports/auth-api-report.live.md`. Case đổi mật khẩu / sửa hồ sơ tự trả lại giá trị cũ; case xoá tài khoản và API admin chỉ chạy trên mock.
 - 39 case: đăng ký/OTP (mock), đăng nhập đúng/sai, thiếu trường, platform sai, không token, token giả, token hết hạn, refresh, hồ sơ công khai/404, cập nhật hồ sơ, đổi mật khẩu, thiết bị (danh sách, FID, đăng xuất/xoá thiết bị khác), đăng xuất, xoá tài khoản.

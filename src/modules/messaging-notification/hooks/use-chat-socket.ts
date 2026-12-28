@@ -311,6 +311,8 @@ export function useChatSocket(activeConversationId: Id | null) {
       void loadConversations();
       if (activeConversationId !== null) void loadMessages(activeConversationId);
     },
+    /** Tải lại danh sách cuộc trò chuyện (sau khi tạo nhóm, nhận lời mời, ẩn / bỏ ẩn…). */
+    reloadConversations: () => loadConversations(true),
     sendMessage,
     sendTyping,
     connection: useChatStore((state) => state.connection),

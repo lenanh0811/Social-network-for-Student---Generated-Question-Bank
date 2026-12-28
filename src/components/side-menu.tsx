@@ -16,7 +16,7 @@ export const hasRightSidebar = (path: string) => path === '/' || path.startsWith
  * Các trang ẩn sidebar trái như Facebook: trang cá nhân (ảnh bìa trải hết chiều ngang), trang Bạn bè (có cột điều hướng riêng)
  * trang Tin nhắn (có cột danh sách trò chuyện riêng) và các trang chính trên navbar (Đóng góp / Trò chơi của sinh viên, Duyệt câu hỏi / Đề thi của giảng viên).
  */
-const NO_LEFT_SIDEBAR = ['/profile', '/users/', '/friends', '/messages', '/contribute', '/games', '/review', '/exams'];
+const NO_LEFT_SIDEBAR = ['/profile', '/users/', '/friends', '/messages', '/practice', '/contribute', '/games', '/review', '/exams'];
 export const hasLeftSidebar = (path: string) => !NO_LEFT_SIDEBAR.some((p) => path.startsWith(p));
 /** Trang `wide` không có sidebar: giới hạn bề rộng để nội dung không kéo dài hết màn hình lớn. */
 export const FULL_PAGE_MAX_W = 1280;
@@ -89,7 +89,7 @@ export function Sidebar({ top }: { top: number }) {
 export function BottomNav({ bottomInset }: { bottomInset: number }) {
   const items = useItems();
   const path = usePathname();
-  const all = [...items.map((i) => ({ href: i.href, icon: i.icon, label: i.label })), { href: '/profile', icon: 'person-outline' as const, label: 'Cá nhân' }];
+  const all = [...items.filter((i) => !i.secondary).map((i) => ({ href: i.href, icon: i.icon, label: i.label })), { href: '/profile', icon: 'person-outline' as const, label: 'Cá nhân' }];
   return (
     <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E4E6EB', paddingBottom: bottomInset }}>
       {all.map((i) => {

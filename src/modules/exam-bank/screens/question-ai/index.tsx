@@ -3,6 +3,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { aiApply, aiRefine, getCachedQuestion } from '@/modules/exam-bank/api/client';
+import { aiRefineStream } from '@/modules/exam-bank/api/extra';
 import type { AiSuggestion, ChatMessage } from '@/modules/exam-bank/api/types';
 import { LETTERS } from '@/modules/exam-bank/components/question-card';
 import { colors, glass } from '@/theme';
@@ -40,11 +41,24 @@ export default function QuestionAi() {
     if (!msg || thinking) return;
     setText(''); setThinking(true);
     setMsgs((m) => [...m, { id: `m${++mid}`, from: 'lecturer', text: msg }]);
+    // Kết quả cuối (hoặc lời từ chối) thay vào đúng tin nhắn đang chờ.
+    const replyId = `m${++mid}`;
+    const put = (s: AiSuggestion, preview: boolean) => setMsgs((m) => {
+      const next: ChatMessage = s.refusalReason
+        ? { id: replyId, from: 'ai', text: s.refusalReason }
+        : { id: replyId, from: 'ai', text: preview ? 'Bản xem trước, tôi đang tự kiểm định…' : 'Đây là bản chỉnh sửa tôi đề xuất, bạn xem trước nhé:', suggestion: s, preview };
+      return m.some((x) => x.id === replyId) ? m.map((x) => (x.id === replyId ? next : x)) : [...m, next];
+    });
     try {
-      const s = await aiRefine(id, msg, chatId);
-      setMsgs((m) => [...m, s.refusalReason
-        ? { id: `m${++mid}`, from: 'ai', text: s.refusalReason }
-        : { id: `m${++mid}`, from: 'ai', text: 'Đây là bản chỉnh sửa tôi đề xuất, bạn xem trước nhé:', suggestion: s }]);
+      // Ưu tiên luồng SSE (hiện bản xem trước sớm); môi trường không đọc được luồng thì dùng API thường.
+      let failed: string | undefined;
+      const streamed = await aiRefineStream(id, msg, {
+        onProposal: (s) => put(s, true),
+        onComplete: (s) => put(s, false),
+        onError: (message) => { failed = message; },
+      }, { chatSessionId: chatId }).catch((e: Error) => { failed = e.message; return true; });
+      if (!streamed) put(await aiRefine(id, msg, chatId), false);
+      if (failed) throw new Error(failed);
     } catch (e) {
       setMsgs((m) => [...m, { id: `m${++mid}`, from: 'ai', text: `Xin lỗi, có lỗi: ${(e as Error).message}` }]);
     } finally { setThinking(false); setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50); }
@@ -93,7 +107,8 @@ export default function QuestionAi() {
                               {m.suggestion.violations.slice(0, 3).map((v, k) => <Text key={k} style={{ color: colors.danger, fontSize: 13 }}>• {v.detail}</Text>)}
                             </View>
                           ) : m.suggestion.confidence !== undefined ? <Muted>Độ tin cậy kiểm định: {Math.round(m.suggestion.confidence * 100)}%</Muted> : null}
-                          {m.applied ? <Text style={{ color: colors.success, fontWeight: '600' }}>✓ Đã áp dụng vào câu hỏi</Text>
+                          {m.preview ? <Muted>Đang kiểm định bản này, nút Áp dụng sẽ hiện khi xong…</Muted>
+                            : m.applied ? <Text style={{ color: colors.success, fontWeight: '600' }}>✓ Đã áp dụng vào câu hỏi</Text>
                             : m.discarded ? <Muted>Đã bỏ qua bản này.</Muted>
                             : (
                               <Row>

@@ -20,10 +20,17 @@ export interface UserProfile extends User {
   dateOfBirth?: string;
   bio?: string;
   createdAt?: string;
+  /** Khung trang trí avatar đang đeo (cửa hàng vật phẩm). */
+  frameUrl?: string;
+  /** Đã đặt mã PIN cho kho trò chuyện ẩn. */
+  hiddenChatPinConfigured?: boolean;
+  /** Điểm (SQB Coins) và số huy hiệu, theo GET /users/me. */
+  points?: number;
+  badgesCount?: number;
 }
 
 /** Hồ sơ công khai (GET /users/{userId}) — server ẩn email, ngày sinh. */
-export type PublicProfile = Pick<UserProfile, 'id' | 'name' | 'role' | 'avatarUrl' | 'coverUrl' | 'faculty' | 'major' | 'className' | 'bio'>;
+export type PublicProfile = Pick<UserProfile, 'id' | 'name' | 'role' | 'avatarUrl' | 'coverUrl' | 'frameUrl' | 'faculty' | 'major' | 'className' | 'bio'>;
 
 export interface Session {
   accessToken: string;

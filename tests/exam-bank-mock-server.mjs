@@ -199,18 +199,18 @@ export function createExamBankMockServer(spec) {
       return { question_id: q.id, status: q.status, confidence_score: 0.92, hallucination: false };
     },
 
-    'POST /exams/generate': ({ body }) => {
+    'POST /lecturer/exams/generate': ({ body }) => {
       const approved = s.sessions.flatMap((x) => x.questions).filter((q) => q.status === 'APPROVED').slice(0, body.question_count ?? 10);
       if (!approved.length) return { error: 400, message: 'Chưa có câu hỏi đã duyệt cho môn này' };
       const e = { id: s.nextExam++, title: body.title ?? 'Đề tự sinh', created_at: NOW(), questions: approved, body };
       s.exams.push(e);
       return examDto(e);
     },
-    'GET /exams/my-exams': () => ({
+    'GET /lecturer/exams/my-exams': () => ({
       items: s.exams.map((e) => { const d = examDto(e); return { exam_id: d.exam_id, title: d.title, subject_name: d.subject_name, question_count: d.question_count, created_at: d.created_at, statistic: d.statistic }; }), pagination: pageInfo,
     }),
-    'GET /exams/{examId}': ({ params }) => { const e = s.exams.find((x) => x.id === Number(params.examId)); return e ? examDto(e) : { error: 404, message: 'Không tìm thấy đề thi' }; },
-    'GET /exams/{examId}/export': ({ params }) => { const e = s.exams.find((x) => x.id === Number(params.examId)); return e ? fileDto(e.questions.length) : { error: 404, message: 'Không tìm thấy đề thi' }; },
+    'GET /lecturer/exams/{examId}': ({ params }) => { const e = s.exams.find((x) => x.id === Number(params.examId)); return e ? examDto(e) : { error: 404, message: 'Không tìm thấy đề thi' }; },
+    'GET /lecturer/exams/{examId}/export': ({ params }) => { const e = s.exams.find((x) => x.id === Number(params.examId)); return e ? fileDto(e.questions.length) : { error: 404, message: 'Không tìm thấy đề thi' }; },
     'GET /lecturer/questions/export': () => fileDto(s.sessions.flatMap((x) => x.questions).filter((q) => q.status === 'APPROVED').length),
   };
 

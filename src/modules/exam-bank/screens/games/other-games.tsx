@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { getGame6Round, submitGame6 } from '@/modules/exam-bank/api/client';
+import { listMyErrorReports, type MyErrorReport } from '@/modules/exam-bank/api/extra';
+import { go } from '@/utils/navigation';
 import { LETTERS } from '@/modules/exam-bank/components/question-card';
 import { GameShell } from './game-shell';
 import { GAME_META } from './meta';
@@ -38,7 +40,38 @@ export function Mg5({ onClose }: { onClose?: () => void }) {
       <Card style={{ backgroundColor: 'rgba(255,255,255,0.5)' }}>
         <Text style={{ color: colors.text }}>Mở một câu hỏi bất kỳ, vào tab <Text style={{ fontWeight: '600' }}>Đánh giá</Text> rồi bấm <Text style={{ fontWeight: '600' }}>“Báo câu này bị lỗi”</Text> kèm mô tả lỗi.</Text>
       </Card>
+      <MyErrorReports />
     </GameShell>
+  );
+}
+
+/** GET /games/error-reports/mine — các phiếu báo lỗi tôi đã gửi; server chỉ cho biết đã xử lý hay chưa. */
+function MyErrorReports() {
+  const [page, setPage] = useState(0);
+  const [items, setItems] = useState<MyErrorReport[]>([]);
+  const { data, loading, error, reload } = useLoad(async () => {
+    const r = await listMyErrorReports(page);
+    setItems((cur) => (page ? [...cur, ...r.items] : r.items));
+    return r;
+  }, [page]);
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={{ fontWeight: '700', fontSize: 16, color: colors.text }}>Báo lỗi của tôi</Text>
+      {error ? <ErrorBox message={error} onRetry={reload} /> : null}
+      {loading && !items.length ? <Loading /> : null}
+      {!loading && !error && !items.length ? <Muted>Bạn chưa gửi báo lỗi nào.</Muted> : null}
+      {items.map((r) => (
+        <Card key={`${r.questionId}-${r.submittedAt}`} onPress={r.sessionId ? () => go(`/exam-bank/session/${r.sessionId}`) : undefined} style={{ gap: 4 }}>
+          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+            <Muted style={{ flex: 1 }} >{[r.subjectName, r.submittedAt ? fmtDate(r.submittedAt) : undefined].filter(Boolean).join(' · ')}</Muted>
+            {r.reviewed ? <Note>Đã xử lý</Note> : <Text style={{ color: colors.warning, fontWeight: '600' }}>Đang chờ</Text>}
+          </Row>
+          <Text style={{ color: colors.text }} numberOfLines={2}>{r.content}</Text>
+          {r.description ? <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={2}>Lỗi bạn báo: {r.description}</Text> : null}
+        </Card>
+      ))}
+      {data?.hasMore ? <Button small variant="outline" title="Xem thêm" loading={loading} onPress={() => setPage((p) => p + 1)} /> : null}
+    </View>
   );
 }
 
