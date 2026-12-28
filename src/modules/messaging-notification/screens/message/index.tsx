@@ -1,19 +1,19 @@
-import { toConversationItem, toMessageItem } from '../../api/adapters';
-import { useEffect, useState } from "react";
+import { toMessageItem } from '../../api/adapters';
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/text';
 import { useAuth } from "@/context/auth";
 import { useChat } from "@/modules/messaging-notification/hooks/chat-context";
+import { useConversationItems } from "@/modules/messaging-notification/hooks/use-conversation-items";
 import { useChatStore } from "@/modules/messaging-notification/store/chat-store";
 import type { DeleteMessageScope } from "@/modules/messaging-notification/api/interfaces/messages.interface";
 import type { MessageItemData } from "@/modules/messaging-notification/api/types/types";
 import { GlassCard } from "@/modules/messaging-notification/components/glass-card";
 import { ConversationList } from "@/modules/messaging-notification/components/conversation-list";
 import { ChatWindow } from "@/modules/messaging-notification/components/chat-window";
-import { createDirectConversation, deleteMessage } from "@/modules/messaging-notification/api/messages";
-import type { Person } from "@/modules/relationship-privacy/api/types";
-import { getPresence } from "@/modules/messaging-notification/api/extra";
+import { deleteMessage } from "@/modules/messaging-notification/api/messages";
 import { ConversationInfoModal } from "@/modules/messaging-notification/components/conversation-info";
 import { HiddenVault } from "@/modules/messaging-notification/components/hidden-vault";
 import { WIDE_BREAKPOINT } from '@/components/sections';
@@ -29,10 +29,10 @@ export default function MessageScreen() {
   const { user } = useAuth();
   const { width } = useWindowDimensions();
   const isWide = width >= WIDE_BREAKPOINT;
-  const { selected, setSelected, sendMessage, sendTyping, connection, error, loadingConversations, loadingMessages, retry, reloadConversations } = useChat();
-  const [starting, setStarting] = useState<string | null>(null);
-  const [startError, setStartError] = useState<string | null>(null);
-  const conversationData = useChatStore((state) => state.conversations);
+  const { selected, setSelected, startChat, starting, startError, clearStartError, sendMessage, sendTyping, connection, error, loadingConversations, loadingMessages, retry, reloadConversations } = useChat();
+  const conversations = useConversationItems();
+  // Rời trang thì bỏ chọn: lần sau vào chỉ thấy danh sách, tin mới không tự thành đã đọc.
+  useFocusEffect(useCallback(() => () => setSelected(null), [setSelected]));
   const rawMessages = useChatStore((state) =>
     selected
       ? (state.messages[Number(selected.id)] ?? EMPTY_MESSAGES)
@@ -44,21 +44,6 @@ export default function MessageScreen() {
   const [dialog, setDialog] = useState<"info" | "vault" | null>(null);
   const [flash, setFlash] = useState("");
 
-  // Trạng thái hoạt động của người đối thoại (chat 1-1), cập nhật mỗi 30 giây.
-  const [online, setOnline] = useState<Record<string, boolean>>({});
-  const directIds = conversationData.map((c) => Number(c.conversationId)).sort((a, b) => a - b).join(",");
-  useEffect(() => {
-    if (!directIds) return;
-    let alive = true;
-    const tick = () => getPresence(directIds.split(","))
-      .then((list) => { if (alive) setOnline(Object.fromEntries(list.map((p) => [String(p.conversationId), !!p.active]))); })
-      .catch(() => undefined);
-    void tick();
-    const timer = setInterval(tick, 30_000);
-    return () => { alive = false; clearInterval(timer); };
-  }, [directIds]);
-
-  const conversations = conversationData.map(toConversationItem).map((c) => ({ ...c, online: online[c.id] }));
   const current = selected ? { ...selected, ...(conversations.find((c) => c.id === selected.id) ?? {}) } : null;
   const messages: MessageItemData[] = rawMessages.map(message => toMessageItem(message, user.id));
 
@@ -72,29 +57,6 @@ export default function MessageScreen() {
       replyToMessageId: null,
     });
     sendTyping(Number(selected.id), false);
-  };
-
-  /** Bấm một người bạn khi tìm kiếm: tạo (hoặc lấy lại) cuộc trò chuyện 1-1 rồi mở luôn. */
-  const startChat = async (person: Person) => {
-    setStarting(person.id);
-    setStartError(null);
-    try {
-      const created = await createDirectConversation(person.id);
-      const id = Number(created.conversationId);
-      const store = useChatStore.getState();
-      if (!store.conversations.some((c) => Number(c.conversationId) === id)) {
-        store.setConversations([
-          { conversationId: id, type: "direct", displayName: person.name, displayAvatarUrl: person.avatarUrl ?? null, lastMessage: null, unreadCount: 0 },
-          ...store.conversations,
-        ]);
-      }
-      const existing = useChatStore.getState().conversations.find((c) => Number(c.conversationId) === id);
-      setSelected(existing ? toConversationItem(existing) : { id: String(id), name: person.name, avatarUrl: person.avatarUrl });
-    } catch (e) {
-      setStartError(e instanceof Error ? e.message : "Không thể mở cuộc trò chuyện.");
-    } finally {
-      setStarting(null);
-    }
   };
 
   const handleDelete = async (messageId: string, scope: DeleteMessageScope) => {
@@ -113,7 +75,7 @@ export default function MessageScreen() {
         }
         selectedId={selected?.id}
         onSelect={setSelected}
-        onRetry={startError ? () => setStartError(null) : retry}
+        onRetry={startError ? clearStartError : retry}
         onStartChat={startChat}
         startingId={starting}
         headerRight={(

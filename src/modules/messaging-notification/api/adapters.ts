@@ -1,4 +1,5 @@
 import { fmtTime } from '@/utils/format-date';
+import { timeAgo } from '@/utils/time-ago';
 import type { Conversation } from './interfaces/messages.interface';
 import type { ChatMessage } from '../store/chat-store';
 import type { ConversationItemData, MessageItemData } from './types/types';
@@ -27,7 +28,7 @@ export function toApi(value: object): Record<string, unknown> {
 export const withoutGroups = (items: Conversation[]) => items.filter((item) => item.type !== 'group');
 export const toConversationItem = (item: Conversation): ConversationItemData => ({
   id: String(item.conversationId), name: item.displayName, avatarUrl: item.displayAvatarUrl,
-  lastMessage: item.lastMessage?.content, time: item.lastMessage?.createdAt ? fmtTime(item.lastMessage.createdAt) : undefined, unreadCount: item.unreadCount,
+  lastMessage: item.lastMessage?.content, time: item.lastMessage?.createdAt ? timeAgo(item.lastMessage.createdAt).replace(' trước', '') : undefined, unreadCount: item.unreadCount,
 });
 export const toMessageItem = (message: ChatMessage, userId: string): MessageItemData => ({
   id: String(message.messageId), content: message.content, mine: String(message.sender.userId) === userId,

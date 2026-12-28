@@ -10,6 +10,7 @@ import { AccountMenu, TopBar, type MenuKind, useTopBarHeight } from '@/component
 import { ChatProvider } from '@/context/chat';
 import { NotificationProvider } from '@/context/notifications';
 import { SubmissionPanel } from '@/modules/exam-bank/components/contribute-panel';
+import { MessagePopover } from '@/modules/messaging-notification/components/message-popover';
 import { MessagePopup } from '@/modules/messaging-notification/components/message-popup';
 import { colors } from '@/theme';
 
@@ -42,6 +43,7 @@ export default function AppLayout() {
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}><TopBar menu={menu} setMenu={setMenu} /></View>
         <NotificationPopover />
         <MessagePopup />
+        {menu === 'chats' ? <MessagePopover top={barH} onClose={() => setMenu(null)} /> : null}
         <AccountMenu menu={menu} onClose={() => setMenu(null)} top={barH} />
       </View>
     </ChatProvider></NotificationProvider>

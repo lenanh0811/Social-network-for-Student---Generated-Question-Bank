@@ -79,7 +79,7 @@ function CircleButton({ icon, size = 20, label, count = 0, on, showLabel = true,
 }
 
 /** Navbar kiểu Facebook: trái = logo + ô tìm kiếm · giữa = các tab chính · phải = thông báo + ảnh đại diện. */
-export type MenuKind = 'account' | 'apps' | null;
+export type MenuKind = 'account' | 'apps' | 'chats' | null;
 
 export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKind) => void }) {
   const insets = useSafeAreaInsets();
@@ -88,6 +88,7 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
   const path = usePathname();
   const { unread, open, setOpen } = useNotifications();
   const unreadMessages = useUnreadMessages();
+  const onMessages = path.startsWith('/messages'); // trang này đã có sẵn danh sách
   const { role } = useAuth();
   const h = (Platform.OS === 'web' ? 0 : insets.top) + 56;
   // Cụm tab luôn nằm giữa màn hình và đứng yên khi chuyển trang; hẹp lại khi hai bên hết chỗ.
@@ -121,7 +122,8 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
           {wide ? (
             <CircleButton icon="apps" size={22} label="Menu" on={menu === 'apps'} showLabel={menu !== 'apps'} onPress={() => { setOpen(false); setMenu(menu === 'apps' ? null : 'apps'); }} />
           ) : null}
-          <CircleButton icon="chatbubble-ellipses" label="Tin nhắn" count={unreadMessages} on={path.startsWith('/messages')} onPress={() => { setMenu(null); openPage(path, '/messages'); }} />
+          <CircleButton icon="chatbubble-ellipses" label="Tin nhắn" count={unreadMessages} on={onMessages || menu === 'chats'} showLabel={menu !== 'chats'}
+            onPress={() => { setOpen(false); setMenu(onMessages || menu === 'chats' ? null : 'chats'); }} />
           <CircleButton icon="notifications" label="Thông báo" count={unread} on={open} showLabel={!open} onPress={() => { setMenu(null); setOpen(!open); }} />
           <Pressable onPress={() => { setOpen(false); setMenu(menu === 'account' ? null : 'account'); }} accessibilityRole="button" accessibilityLabel="Tài khoản">
             {(s) => (
@@ -161,7 +163,7 @@ export function AccountMenu({ menu, onClose, top }: { menu: MenuKind; onClose: (
   const { user, role, signOut } = useAuth();
   const path = usePathname();
   const [busy, setBusy] = useState(false);
-  if (!menu) return null;
+  if (!menu || menu === 'chats') return null;
   const go = (href: string) => { onClose(); openPage(path, href); };
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 30 }}>

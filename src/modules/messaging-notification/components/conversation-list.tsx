@@ -7,7 +7,7 @@ import { ConversationItemData } from "@/modules/messaging-notification/api/types
 import { ConversationItem } from "@/modules/messaging-notification/components/conversation-item";
 import { Avatar } from "@/components/avatar";
 import { ErrorBox } from "@/components/error-box";
-import { hoverBg, smooth } from "@/components/interaction";
+import { hoverBg, navRow, smooth } from "@/components/interaction";
 import { SearchField } from "@/components/search-field";
 import { PanelTitle } from "@/components/side-panel-layout";
 import { useLoad } from "@/hooks/use-load";
@@ -18,6 +18,7 @@ import type { Person } from "@/modules/relationship-privacy/api/types";
 const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
 
 type Props = {
+  title?: string;
   items: ConversationItemData[];
   loading?: boolean;
   error?: string | null;
@@ -28,13 +29,14 @@ type Props = {
   onStartChat?: (person: Person) => void;
   /** ID người đang được mở cuộc trò chuyện (hiện vòng xoay). */
   startingId?: string | null;
-  /** Nút cạnh tiêu đề "Tin nhắn" (kho ẩn). */
+  /** Nút cạnh tiêu đề (kho ẩn, mở rộng). */
   headerRight?: ReactNode;
   /** Nội dung phía trên danh sách (thông báo ngắn). */
   top?: ReactNode;
 };
 
 export function ConversationList({
+  title = "Tin nhắn",
   items,
   loading,
   error,
@@ -47,12 +49,13 @@ export function ConversationList({
   top,
 }: Props) {
   const [query, setQuery] = useState("");
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const q = fold(query);
   const friends = useLoad(listFriends);
 
   const filtered = useMemo(
-    () => items.filter((c) => fold(c.name).includes(q)),
-    [items, q],
+    () => items.filter((c) => (q ? fold(c.name).includes(q) : !unreadOnly || !!c.unreadCount)),
+    [items, q, unreadOnly],
   );
   // Khi đang tìm: thêm bạn bè có tên khớp, trừ người đã có cuộc trò chuyện hiện trong danh sách ở trên.
   const people = useMemo(() => {
@@ -64,12 +67,18 @@ export function ConversationList({
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 6 }}>
-        <PanelTitle>Tin nhắn</PanelTitle>
+        <PanelTitle>{title}</PanelTitle>
         {headerRight}
       </View>
       <View style={{ marginBottom: 8 }}>
         <SearchField value={query} onChange={setQuery} placeholder="Tìm cuộc trò chuyện hoặc bạn bè" label="Tìm cuộc trò chuyện" />
       </View>
+      {q ? null : (
+        <View style={styles.filters}>
+          <FilterPill label="Tất cả" active={!unreadOnly} onPress={() => setUnreadOnly(false)} />
+          <FilterPill label="Chưa đọc" active={unreadOnly} onPress={() => setUnreadOnly(true)} />
+        </View>
+      )}
 
       {loading ? (
         <ActivityIndicator style={styles.state} color={colors.primary} />
@@ -118,9 +127,9 @@ export function ConversationList({
                 color={colors.primary}
               />
               <Text style={styles.stateText}>
-                {q ? (people.length ? "Không có cuộc trò chuyện nào khớp" : "Không tìm thấy cuộc trò chuyện hay bạn bè nào") : "Chưa có cuộc trò chuyện nào"}
+                {q ? (people.length ? "Không có cuộc trò chuyện nào khớp" : "Không tìm thấy cuộc trò chuyện hay bạn bè nào") : unreadOnly ? "Không có tin nhắn chưa đọc" : "Chưa có cuộc trò chuyện nào"}
               </Text>
-              {q ? null : <Text style={styles.stateHint}>Gõ tên một người bạn vào ô tìm kiếm để bắt đầu nhắn tin.</Text>}
+              {q || unreadOnly ? null : <Text style={styles.stateHint}>Gõ tên một người bạn vào ô tìm kiếm để bắt đầu nhắn tin.</Text>}
             </View>
           }
         />
@@ -130,7 +139,19 @@ export function ConversationList({
   );
 }
 
+/** Nút lọc trên danh sách: xanh nhạt khi đang chọn, trong suốt khi không. */
+function FilterPill({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: active }}
+      style={(st) => [styles.filter, smooth, navRow(st, { active })]}>
+      <Text style={{ fontWeight: "600", color: active ? colors.onSelected : colors.text }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  filters: { flexDirection: "row", gap: 4, marginBottom: 8 },
+  filter: { paddingVertical: 8, paddingHorizontal: 14 },
   container: { flex: 1 },
   state: { alignItems: "center", marginTop: 40, gap: 10 },
   stateText: { color: colors.muted, fontSize: font.md, textAlign: "center" },

@@ -24,21 +24,18 @@ export function ConversationItem({ data, active, onPress }: Props) {
         <Text style={styles.name} numberOfLines={1}>
           {data.name}
         </Text>
-        <Text
-          style={[styles.preview, unread && styles.previewUnread]}
-          numberOfLines={1}
-        >
-          {data.lastMessage || "Chưa có tin nhắn"}
-        </Text>
+        <View style={styles.line}>
+          <Text style={[styles.preview, unread && styles.previewUnread]} numberOfLines={1}>
+            {data.lastMessage || "Chưa có tin nhắn"}
+          </Text>
+          {data.time ? <Text style={styles.time}> · {data.time}</Text> : null}
+        </View>
       </View>
-      <View style={styles.meta}>
-        {!!data.time && <Text style={styles.time}>{data.time}</Text>}
-        {unread && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{data.unreadCount}</Text>
-          </View>
-        )}
-      </View>
+      {unread ? (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{data.unreadCount}</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -51,12 +48,12 @@ const styles = StyleSheet.create({
     padding: 8,
     paddingRight: 16,
   },
-  body: { flex: 1 },
+  body: { flex: 1, minWidth: 0 },
+  line: { flexDirection: "row", alignItems: "center", marginTop: 2 },
   name: { fontSize: font.md, fontWeight: "600", color: colors.text },
-  preview: { fontSize: font.md, color: colors.muted, marginTop: 2 },
+  preview: { flexShrink: 1, fontSize: font.md, color: colors.muted },
   previewUnread: { color: colors.text, fontWeight: "600" },
-  meta: { alignItems: "flex-end", gap: 6 },
-  time: { fontSize: font.xs, color: colors.muted },
+  time: { flexShrink: 0, fontSize: font.md, color: colors.muted },
   badge: {
     minWidth: 22,
     height: 22,
