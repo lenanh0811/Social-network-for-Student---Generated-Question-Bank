@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { hoverFade, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { approveQuestions, completeReview, getCachedSession, getReviewDetail, rejectQuestions } from '@/modules/exam-bank/api/client';
 import type { RejectionCode } from '@/modules/exam-bank/api/types';
@@ -106,7 +107,7 @@ export default function ReviewSession() {
         return (
           <View key={q.id} style={{ gap: 6 }}>
             <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-              <Pressable disabled={locked} onPress={() => toggle(q.id)} hitSlop={8} style={{ paddingTop: 16, opacity: locked ? 0.35 : 1 }}>
+              <Pressable disabled={locked} onPress={() => toggle(q.id)} hitSlop={8} style={(st) => [{ paddingTop: 16 }, smooth, locked ? { opacity: 0.35 } : hoverFade(st)]}>
                 <Ionicons name={sel.includes(q.id) ? 'checkbox' : 'square-outline'} size={26} color={sel.includes(q.id) ? colors.primary : colors.muted} />
               </Pressable>
               <View style={{ flex: 1 }}><QuestionCard q={q} index={i} showAnswer showStatus /></View>

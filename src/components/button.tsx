@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, type ViewStyle } from 'react-native';
 import { Text } from '@/components/text';
 import { smooth, type Interaction } from '@/components/interaction';
 import { colors, font, hoverOf, radius } from '@/theme';
@@ -16,12 +16,15 @@ const LOOK: Record<Variant, { bg: string; fg: string }> = {
   outline: { bg: colors.secondary, fg: colors.text },
 };
 
-export function Button({ title, onPress, icon, variant = 'primary', loading, disabled, small, large, block }: {
+/**
+ * Nút bấm. Mặc định ôm vừa chữ dù nằm trong hàng ngang hay khung dọc.
+ * `full`: trải hết chiều ngang, chỉ dùng cho nút chính ở trang đăng nhập/đăng ký, trong hộp thoại và trong `FooterAction`.
+ */
+export function Button({ title, onPress, icon, variant = 'primary', loading, disabled, small, large, full }: {
   title: string; onPress: () => void; icon?: IconName; loading?: boolean; disabled?: boolean; small?: boolean;
   /** Nút chính to của form (Đăng nhập, Tạo tài khoản). */
   large?: boolean;
-  /** Chia đều chiều ngang với các nút cùng hàng (dùng trong hàng nút ngang). */
-  block?: boolean;
+  full?: boolean;
   variant?: Variant;
 }) {
   const { bg, fg } = LOOK[variant];
@@ -31,7 +34,7 @@ export function Button({ title, onPress, icon, variant = 'primary', loading, dis
       style={(state) => {
         const { pressed, hovered } = state as Interaction;
         return [
-          styles.btn, small && styles.small, large && styles.large, block && styles.block, smooth,
+          styles.btn, small && styles.small, large && styles.large, full ? styles.full : hug, smooth,
           { backgroundColor: hovered && !disabled ? hoverOf[bg] ?? bg : bg, opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] },
         ];
       }}
@@ -46,10 +49,13 @@ export function Button({ title, onPress, icon, variant = 'primary', loading, dis
   );
 }
 
+/** Khung dọc kéo giãn phần tử con theo mặc định; `fit-content` giữ nút vừa chữ. Kiểu của React Native chưa có giá trị này nên chỉ áp dụng cho web. */
+const hug = (Platform.OS === 'web' ? { width: 'fit-content', maxWidth: '100%' } : null) as ViewStyle | null;
+
 const styles = StyleSheet.create({
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, paddingHorizontal: 18, borderRadius: radius.pill },
   small: { minHeight: 36, paddingHorizontal: 12 },
   large: { minHeight: 48 },
-  block: { flexGrow: 1, flexBasis: 0 },
+  full: { alignSelf: 'stretch' },
   text: { fontWeight: '600', fontSize: font.md },
 });

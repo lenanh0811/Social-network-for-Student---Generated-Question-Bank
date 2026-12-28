@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { hoverBg, smooth } from '@/components/interaction';
+import { hoverFill, smooth } from '@/components/interaction';
 import { parentOf } from '@/components/sections';
 import { Text } from '@/components/text';
 import { colors, font } from '@/theme';
@@ -16,7 +16,7 @@ export function Header({ title }: { title: string }) {
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace(parentOf(path) as never))}
           accessibilityRole="button" accessibilityLabel="Quay lại" hitSlop={8}
-          style={(st) => [s.back, smooth, hoverBg(st, { base: colors.secondary })]}
+          style={(st) => [s.back, smooth, hoverFill(st, colors.secondary)]}
         >
           <Ionicons name="arrow-back" size={20} color={colors.text} />
         </Pressable>

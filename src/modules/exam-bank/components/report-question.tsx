@@ -5,7 +5,7 @@ import { reportQuestion } from '@/modules/exam-bank/api/client';
 import type { Question } from '@/modules/exam-bank/api/types';
 import { Button } from '@/components/button';
 import { Field } from '@/components/field';
-import { smooth } from '@/components/interaction';
+import { smooth, hoverBg, hoverFill } from '@/components/interaction';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
 import { colors, radius } from '@/theme';
@@ -83,10 +83,10 @@ export function ReportQuestion({ q, suggest, onClose }: {
 function Chip({ on, label, disabled, onPress }: { on: boolean; label: string; disabled?: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="radio" accessibilityState={{ checked: on, disabled }}
-      style={[smooth, {
+      style={(st) => [smooth, {
         minWidth: 40, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, alignItems: 'center', borderWidth: 1,
-        borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.card, opacity: disabled ? 0.4 : 1,
-      }]}>
+        borderColor: on ? colors.primary : colors.border, opacity: disabled ? 0.4 : 1,
+      }, on ? hoverFill(st, colors.primary) : hoverBg(st, { base: colors.card })]}>
       <Text style={{ fontWeight: '600', color: on ? colors.onPrimary : colors.text }}>{label}</Text>
     </Pressable>
   );

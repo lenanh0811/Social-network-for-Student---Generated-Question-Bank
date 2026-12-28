@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { hoverFade, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { colors, font, radius } from '@/theme';
 import { Badge } from '@/components/badge';
@@ -24,7 +25,7 @@ export function GameShell({ no, title, icon, rule, reward, color = colors.primar
           <Text style={{ fontWeight: '600', fontSize: font.lg, color: colors.text }}>Minigame {no}: {title}</Text>
           <Badge label={reward} fg={colors.warning} bg={colors.warningSoft} />
         </View>
-        {onClose ? <Pressable onPress={onClose} hitSlop={8}><Ionicons name="close-circle" size={28} color={colors.muted} /></Pressable> : null}
+        {onClose ? <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Đóng" style={(st) => [smooth, hoverFade(st)]}><Ionicons name="close-circle" size={28} color={colors.muted} /></Pressable> : null}
       </Row>
       <View style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: 12 }}>
         <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>

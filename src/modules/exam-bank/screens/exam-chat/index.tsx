@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { generateExam, listLecturerClasses } from '@/modules/exam-bank/api/client';
 import type { DifficultyMix, Exam, ExamParams, LecturerClass } from '@/modules/exam-bank/api/types';
@@ -113,7 +114,7 @@ export default function ExamChat() {
           <Row style={{ flexWrap: 'nowrap' }}>
             <TextInput value={text} onChangeText={setText} onSubmitEditing={() => send()} placeholder="Mô tả đề thi bạn muốn tạo…" placeholderTextColor={colors.muted}
               style={[{ flex: 1, height: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.bg, color: colors.text, fontSize: font.md }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]} />
-            <Pressable onPress={() => send()} disabled={!text.trim() || busy} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || busy ? 0.45 : 1 }}>
+            <Pressable onPress={() => send()} disabled={!text.trim() || busy} accessibilityRole="button" accessibilityLabel="Gửi" style={(st) => [{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || busy ? 0.45 : 1 }, smooth, hoverFill(st, colors.primary)]}>
               <Ionicons name="arrow-up" size={22} color={colors.onPrimary} />
             </Pressable>
           </Row>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { hoverFade, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { ImageViewer } from '@/components/image-viewer';
 import { colors, font } from '@/theme';
@@ -18,7 +19,7 @@ export function ImageGrid({ urls, height = 320 }: { urls: string[]; height?: num
           {row.map((url, c) => {
             const index = r === 0 ? c : rows[0].length + c;
             return (
-              <Pressable key={index} onPress={() => setViewing(index)} accessibilityRole="imagebutton" accessibilityLabel={`Xem ảnh ${index + 1}`} style={{ flex: 1 }}>
+              <Pressable key={index} onPress={() => setViewing(index)} accessibilityRole="imagebutton" accessibilityLabel={`Xem ảnh ${index + 1}`} style={(st) => [{ flex: 1 }, smooth, hoverFade(st)]}>
                 <Image source={{ uri: url }} style={{ width: '100%', height: height / rows.length, backgroundColor: colors.border }} resizeMode="cover" />
                 {hidden && index === shown.length - 1 ? <View style={s.more}><Text style={s.moreText}>+{hidden}</Text></View> : null}
               </Pressable>

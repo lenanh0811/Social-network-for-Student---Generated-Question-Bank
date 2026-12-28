@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { Button } from '@/components/button';
 import { socialApi } from '@/modules/social-score/api/social-api';
@@ -46,7 +47,7 @@ export function QuestionImagesField({ urls, onChange }: { urls: string[]; onChan
         {urls.map((url, i) => (
           <View key={url}>
             <Image source={{ uri: url }} style={s.image} resizeMode="cover" accessibilityLabel={`Ảnh minh hoạ ${i + 1}`} />
-            <Pressable onPress={() => onChange(urls.filter((u) => u !== url))} accessibilityRole="button" accessibilityLabel={`Gỡ ảnh ${i + 1}`} style={s.remove}>
+            <Pressable onPress={() => onChange(urls.filter((u) => u !== url))} accessibilityRole="button" accessibilityLabel={`Gỡ ảnh ${i + 1}`} style={(st) => [s.remove, smooth, hoverFill(st, colors.scrimDark)]}>
               <Ionicons name="close" size={16} color={colors.onPrimary} />
             </Pressable>
           </View>

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, useWindowDimensions, View } from 'react-native';
+import { hoverFade, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { useState } from 'react';
 import { UserPostList } from '@/modules/social-score/components/user-post-list';
@@ -140,7 +141,7 @@ function StatGrid({ items }: { items: { label: string; value?: number | string; 
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {items.map((it) => (
-        <Pressable key={it.label} disabled={!it.onPress} onPress={it.onPress} style={({ pressed }) => ({ flexGrow: 1, flexBasis: 130, opacity: pressed ? 0.8 : 1 })}>
+        <Pressable key={it.label} disabled={!it.onPress} onPress={it.onPress} style={(st) => [{ flexGrow: 1, flexBasis: 130 }, smooth, it.onPress ? hoverFade(st) : null]}>
           <Card style={{ gap: 2 }}>
             <Text style={{ fontSize: font.xxl, fontWeight: '700', color: colors.primary }}>{it.value ?? '–'}</Text>
             <Muted>{it.label}</Muted>

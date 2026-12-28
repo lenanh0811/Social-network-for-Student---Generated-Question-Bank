@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { hoverBg, hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { getGame6Round, submitGame6 } from '@/modules/exam-bank/api/client';
 import { listMyErrorReports, type MyErrorReport } from '@/modules/exam-bank/api/extra';
@@ -72,7 +73,7 @@ function MyErrorReports() {
           {r.description ? <Text style={{ color: colors.muted, fontSize: font.sm }} numberOfLines={2}>Lỗi bạn báo: {r.description}</Text> : null}
         </Card>
       ))}
-      {data?.hasMore ? <Button small variant="outline" title="Xem thêm" loading={loading} onPress={() => setPage((p) => p + 1)} /> : null}
+      {data?.hasMore ? <View style={{ alignItems: 'center' }}><Button small variant="outline" title="Xem thêm" loading={loading} onPress={() => setPage((p) => p + 1)} /></View> : null}
     </View>
   );
 }
@@ -102,20 +103,19 @@ export function Mg6({ onClose }: { onClose?: () => void }) {
           {data.questions.map((q, i) => {
             const on = pick.includes(q.id);
             return (
-              <Pressable key={q.id} disabled={done} onPress={() => toggle(q.id)}>
-                <View style={{ gap: 4, padding: 10, borderRadius: radius.md, backgroundColor: on ? colors.primarySoft : colors.card, borderWidth: 1, borderColor: on ? colors.primary : colors.border }}>
+              <Pressable key={q.id} disabled={done} onPress={() => toggle(q.id)}
+                style={(st) => [{ gap: 4, padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: on ? colors.primary : colors.border }, smooth, on ? hoverFill(st, colors.primarySoft) : hoverBg(st, { base: colors.card })]}>
                   <Row style={{ flexWrap: 'nowrap' }}>
                     <Ionicons name={on ? 'hardware-chip' : 'hardware-chip-outline'} size={22} color={on ? colors.primary : colors.muted} />
                     <Text style={{ flex: 1, color: colors.text, fontWeight: '600' }}>{i + 1}. {q.content}</Text>
                   </Row>
                   <ImageGrid urls={q.imageUrls ?? []} height={200} />
                   {q.options.map((o, k) => <Text key={k} style={{ color: colors.muted, marginLeft: 30 }}>{LETTERS[k]}. {o}</Text>)}
-                </View>
               </Pressable>
             );
           })}
           {msg ? (msg.ok ? <Note>{msg.t}</Note> : <Err>{msg.t}</Err>) : null}
-          <Button title="Nộp đáp án (một lần)" icon="send" disabled={done || !pick.length} loading={busy} onPress={send} />
+          <Button full title="Nộp đáp án (một lần)" icon="send" disabled={done || !pick.length} loading={busy} onPress={send} />
         </>
       )}
     </GameShell>

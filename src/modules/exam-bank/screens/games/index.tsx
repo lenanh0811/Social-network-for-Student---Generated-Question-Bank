@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { hoverBg, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { doCheckIn, getCheckIn, getLeaderboard, listMyPredictions, listSubjects } from '@/modules/exam-bank/api/client';
 import { searchLeaderboard } from '@/modules/exam-bank/api/extra';
@@ -166,7 +167,7 @@ function HistoryList() {
       {data.map((p) => {
         const m = GAME_META[p.game]; const b = resultBadge(p); const on = open === p.id;
         return (
-          <Pressable key={p.id} onPress={() => setOpen(on ? undefined : p.id)} style={{ padding: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: glass.edge, backgroundColor: on ? colors.card : 'transparent' }}>
+          <Pressable key={p.id} onPress={() => setOpen(on ? undefined : p.id)} style={(st) => [{ padding: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: glass.edge }, smooth, hoverBg(st)]}>
             <Row style={{ flexWrap: 'nowrap', justifyContent: 'space-between' }}>
               <Row style={{ gap: 8, flexShrink: 1, flexWrap: 'nowrap' }}>
                 <Ionicons name={m.icon} size={18} color={m.color} />

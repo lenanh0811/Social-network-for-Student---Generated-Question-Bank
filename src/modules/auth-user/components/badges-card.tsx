@@ -5,7 +5,7 @@ import { Text } from '@/components/text';
 import { getBadge, listMyBadges, listUserBadges, TIER, TRIGGER, type Badge } from '@/modules/auth-user/api/extra';
 import { Card } from '@/components/card';
 import { H2 } from '@/components/heading';
-import { hoverBg, smooth, type Interaction } from '@/components/interaction';
+import { hoverBg, smooth, type Interaction, hoverFill } from '@/components/interaction';
 import { Muted } from '@/components/muted';
 import { useLoad } from '@/hooks/use-load';
 import { colors, font, radius } from '@/theme';
@@ -43,7 +43,7 @@ export function BadgeDetail({ badge, onClose }: { badge: Badge | null; onClose: 
             {b.totalEarned !== undefined ? <Muted>{b.totalEarned} người đã đạt huy hiệu này</Muted> : null}
             {badge.earnedAt ? <Muted>Đạt được ngày {fmtDate(badge.earnedAt)}</Muted> : null}
             {!b.active ? <Text style={{ color: colors.warning }}>Huy hiệu này đã ngừng trao.</Text> : null}
-            <Pressable onPress={onClose} style={(st) => [s.close, smooth, hoverBg(st, { base: colors.secondary })]} accessibilityRole="button">
+            <Pressable onPress={onClose} style={(st) => [s.close, smooth, hoverFill(st, colors.secondary)]} accessibilityRole="button">
               <Text style={{ fontWeight: '600', color: colors.text }}>Đóng</Text>
             </Pressable>
           </View>

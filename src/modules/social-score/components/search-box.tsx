@@ -137,7 +137,7 @@ export function SearchBox() {
                   <Text style={[s.heading, { marginTop: 8 }]}>Thịnh hành</Text>
                   <View style={s.chips}>
                     {saved.trending.map((t) => (
-                      <Pressable key={t} onPress={() => submit(t)} accessibilityRole="button" style={(st) => [s.chip, smooth, hoverBg(st, { base: colors.bg })]}>
+                      <Pressable key={t} onPress={() => submit(t)} accessibilityRole="button" style={(st) => [s.chip, smooth, hoverBg(st, { onBg: true, base: colors.bg })]}>
                         <Ionicons name="trending-up" size={14} color={colors.primary} />
                         <Text style={s.chipText} numberOfLines={1}>{t}</Text>
                       </Pressable>

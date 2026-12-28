@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { aiApply, aiRefine, getCachedQuestion } from '@/modules/exam-bank/api/client';
 import { aiRefineStream } from '@/modules/exam-bank/api/extra';
@@ -139,7 +140,7 @@ export default function QuestionAi() {
           <Row style={{ flexWrap: 'nowrap' }}>
             <TextInput value={text} onChangeText={setText} onSubmitEditing={() => send()} placeholder="Nhắn cho AI: “Viết lại cho dễ hiểu hơn...”" placeholderTextColor={colors.muted}
               style={[{ flex: 1, height: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.bg, color: colors.text, fontSize: font.md }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]} />
-            <Pressable onPress={() => send()} disabled={!text.trim() || thinking} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || thinking ? 0.45 : 1 }}>
+            <Pressable onPress={() => send()} disabled={!text.trim() || thinking} accessibilityRole="button" accessibilityLabel="Gửi" style={(st) => [{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || thinking ? 0.45 : 1 }, smooth, hoverFill(st, colors.primary)]}>
               <Ionicons name="arrow-up" size={22} color={colors.onPrimary} />
             </Pressable>
           </Row>

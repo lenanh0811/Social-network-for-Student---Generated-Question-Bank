@@ -86,7 +86,7 @@ export default function SubmissionForm() {
 
   if (loading) return <Screen><Header title="Đề xuất câu hỏi" /><Loading /></Screen>;
   return (
-    <Screen footer={<FooterAction><Button title={id ? 'Lưu thay đổi' : 'Gửi đề xuất'} icon="send" loading={busy} disabled={!!error && !id && !classes.length} onPress={submit} /></FooterAction>}>
+    <Screen footer={<FooterAction><Button full title={id ? 'Lưu thay đổi' : 'Gửi đề xuất'} icon="send" loading={busy} disabled={!!error && !id && !classes.length} onPress={submit} /></FooterAction>}>
       <Header title={id ? 'Chỉnh sửa phiên gửi' : 'Đề xuất câu hỏi'} />
       {error ? <ErrorBox message={error} /> : null}
       <Card>

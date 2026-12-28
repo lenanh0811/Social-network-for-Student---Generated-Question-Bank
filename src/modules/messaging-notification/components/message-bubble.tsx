@@ -1,4 +1,5 @@
 import { View, StyleSheet, Pressable } from 'react-native';
+import { hoverBg, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { Ionicons } from "@expo/vector-icons";
 import { colors, font, glass, radius } from '@/theme';
@@ -20,7 +21,7 @@ export function MessageBubble({ data, onActions }: { data: MessageItemData; onAc
         )}
       </View>
       {onActions && Number(data.id) > 0 && !data.pending ? (
-        <Pressable onPress={onActions} hitSlop={8} accessibilityRole="button" accessibilityLabel="Tuỳ chọn tin nhắn" style={{ padding: 8, alignSelf: "center" }}>
+        <Pressable onPress={onActions} hitSlop={8} accessibilityRole="button" accessibilityLabel="Tuỳ chọn tin nhắn" style={(st) => [{ padding: 8, borderRadius: 18, alignSelf: "center" }, smooth, hoverBg(st, { onBg: true })]}>
           <Ionicons name="ellipsis-horizontal" size={20} color={colors.muted} />
         </Pressable>
       ) : null}

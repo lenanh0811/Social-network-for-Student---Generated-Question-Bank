@@ -71,7 +71,7 @@ export default function GenerateExam() {
   };
 
   return (
-    <Screen footer={<FooterAction><Button title="Sinh đề thi" icon="sparkles" disabled={!ok} loading={busy} onPress={submit} /></FooterAction>}>
+    <Screen footer={<FooterAction><Button full title="Sinh đề thi" icon="sparkles" disabled={!ok} loading={busy} onPress={submit} /></FooterAction>}>
       <Header title="Tạo đề thi" />
       {err ? <ErrorBox message={err} /> : null}
       {classes.loading && !classes.data ? <Loading /> : classes.error ? <ErrorBox message={classes.error} onRetry={classes.reload} /> : !mine.length ? (

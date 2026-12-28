@@ -62,6 +62,6 @@ const styles = StyleSheet.create({
   head: { paddingHorizontal: 12, paddingTop: 10, gap: 2 },
   name: { fontSize: font.lg, fontWeight: '600', color: colors.text },
   sub: { fontSize: font.sm, color: colors.muted },
-  actions: { padding: 12, paddingTop: 10, gap: 6 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', padding: 12, paddingTop: 10, gap: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 });

@@ -1,4 +1,5 @@
 import { View, Pressable, StyleSheet } from 'react-native';
+import { hoverBg, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { colors, font, glass, radius } from '@/theme';
 import { ConversationItemData } from "@/modules/messaging-notification/api/types/types";
@@ -14,7 +15,8 @@ export function ConversationItem({ data, active, onPress }: Props) {
   const unread = (data.unreadCount ?? 0) > 0;
   return (
     <Pressable
-      style={[styles.item, active && styles.active]}
+      accessibilityRole="button"
+      style={(st) => [styles.item, smooth, active ? styles.active : hoverBg(st)]}
       onPress={() => onPress(data)}
     >
       <Avatar name={data.name} uri={data.avatarUrl} online={data.online} />

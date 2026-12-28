@@ -1,6 +1,5 @@
 export const colors = {
   primary: '#1877F2',
-  primaryDark: '#166FE5',
   primarySoft: '#E7F3FF',
   accent: '#E8A317',
   accentSoft: '#FDF3DC',
@@ -38,7 +37,7 @@ export const colors = {
   /** Biểu tượng chọn ảnh, video. */
   photo: '#45BD62',
   /** Nút xám phụ khi đang nhấn. */
-  secondaryPressed: '#CED0D4',
+  secondaryPressed: '#BFC2C9',
   /** Lớp phủ rất nhạt: rãnh thanh tiến độ, nền ô phụ, ảnh khi rê chuột. */
   tint: 'rgba(0,0,0,0.06)',
   /** Biểu tượng mờ ở màn trống. */
@@ -81,12 +80,15 @@ export const coverGradient = [colors.bg, '#DADDE1', '#B9BCC2'] as const;
 
 /** Hover nền tối hơn một nấc cho từng màu nút. */
 export const hoverOf: Record<string, string> = {
-  [colors.primary]: '#166FE5',
-  [colors.success]: '#197A43',
-  [colors.danger]: '#BF2A2A',
-  [colors.secondary]: '#D8DADF',
-  [colors.primarySoft]: '#DBE7F2',
+  [colors.primary]: '#0F5DC7',
+  [colors.success]: '#166B3A',
+  [colors.danger]: '#AB2020',
+  [colors.secondary]: '#CFD2D8',
+  [colors.primarySoft]: '#CFE3FB',
   [colors.hover]: '#E4E6EB',
+  [colors.text]: '#3A3B3C',
+  [colors.scrimDark]: 'rgba(0,0,0,0.75)',
+  [colors.onDarkSoft]: 'rgba(255,255,255,0.38)',
 };
 /**
  * Độ bo góc: `sm` nhãn nhỏ · `md` ô nhập, dòng menu · `lg` thẻ, hộp thoại · `bubble` bong bóng chat, bình luận ·

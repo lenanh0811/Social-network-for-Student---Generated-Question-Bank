@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
 import { Image, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import type { IconName } from '@/types';
 import { colors, font } from '@/theme';
@@ -43,7 +44,7 @@ export function ImageViewer({ urls, index, onIndex, onClose }: {
 
 function RoundButton({ icon, label, onPress, style }: { icon: IconName; label: string; onPress: () => void; style: object }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[s.button, style]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={(st) => [s.button, style, smooth, hoverFill(st, colors.onDarkSoft)]}>
       <Ionicons name={icon} size={26} color={colors.onPrimary} />
     </Pressable>
   );

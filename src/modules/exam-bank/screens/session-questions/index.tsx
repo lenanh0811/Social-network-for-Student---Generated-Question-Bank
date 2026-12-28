@@ -18,7 +18,7 @@ import { Empty } from '@/components/empty';
 import { ErrorBox } from '@/components/error-box';
 import { H1 } from '@/components/heading';
 import { Header } from '@/components/header';
-import { smooth, type Interaction } from '@/components/interaction';
+import { smooth, type Interaction, hoverFade } from '@/components/interaction';
 import { Loading } from '@/components/loading';
 import { Muted } from '@/components/muted';
 import { Row } from '@/components/row';
@@ -317,14 +317,14 @@ function QuestionBlock({ q, index, pick, result, error, pending, locked, skipped
       <Row style={{ justifyContent: 'space-between' }}>
         <Row style={{ gap: 6 }}><Stars value={q.avgRating} size={14} /><Muted>({q.ratingCount}) · {q.answerCount} lượt trả lời</Muted></Row>
         <Row style={{ gap: 14 }}>
-          <Pressable onPress={() => setReporting((v) => !v)} accessibilityRole="button">
+          <Pressable onPress={() => setReporting((v) => !v)} accessibilityRole="button" style={(st) => [smooth, hoverFade(st)]}>
             <Row style={{ gap: 4 }}>
               <Ionicons name={q.myReport !== undefined ? 'flag' : 'flag-outline'} size={14} color={colors.danger} />
               <Text style={{ color: colors.danger, fontWeight: '600', fontSize: font.sm }}>{q.myReport !== undefined ? 'Đã báo lỗi' : 'Báo lỗi'}</Text>
             </Row>
           </Pressable>
           <Pressable onPress={() => go(`/exam-bank/question/${q.id}`)} accessibilityRole="link">
-            <Text style={{ color: colors.primary, fontWeight: '600', fontSize: font.sm }}>Thống kê · Đánh giá ›</Text>
+            {(st) => <Text style={{ color: colors.primary, fontWeight: '600', fontSize: font.sm, textDecorationLine: (st as Interaction).hovered ? 'underline' : 'none' }}>Thống kê · Đánh giá ›</Text>}
           </Pressable>
         </Row>
       </Row>

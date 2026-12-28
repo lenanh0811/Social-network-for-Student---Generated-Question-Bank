@@ -45,7 +45,7 @@ export default function ExamDetail() {
         <Chip label="Kèm bảng đáp án" active={withKey} onPress={() => setWithKey(!withKey)} />
       </Row>
       {msg ? <Text style={{ color: msg.ok ? colors.success : colors.danger }}>{msg.t}</Text> : null}
-      <FooterAction><Button title="Xuất đề thi" icon="download" loading={busy} onPress={doExport} /></FooterAction>
+      <FooterAction><Button full title="Xuất đề thi" icon="download" loading={busy} onPress={doExport} /></FooterAction>
     </>}>
       <Header title="Đề thi" />
       <Card>

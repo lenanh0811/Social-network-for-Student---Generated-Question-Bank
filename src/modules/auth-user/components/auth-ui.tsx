@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Text } from '@/components/text';
 import { BRAND } from '@/constants';
 import { Avatar as SharedAvatar } from '@/components/avatar';
-import { hoverBg, smooth, type Interaction } from '@/components/interaction';
+import { hoverBg, smooth, type Interaction, hoverFade } from '@/components/interaction';
 import { colors, font, radius, space } from '@/theme';
 import { Field } from '@/components/field';
 import { GlassBackdrop } from '@/components/glass-backdrop';
@@ -57,7 +57,7 @@ export function PasswordField(p: TextInputProps & { label: string; error?: strin
   return (
     <View>
       <Field {...p} secureTextEntry={!show} autoCapitalize="none" autoCorrect={false} />
-      <Pressable onPress={() => setShow(!show)} hitSlop={10} style={s.eye} accessibilityLabel={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}>
+      <Pressable onPress={() => setShow(!show)} hitSlop={10} style={(st) => [s.eye, smooth, hoverFade(st)]} accessibilityLabel={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}>
         <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
       </Pressable>
     </View>

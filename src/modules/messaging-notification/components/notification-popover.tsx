@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNotifications } from "@/modules/messaging-notification/hooks/notifications-context";
 import { colors, font, hoverOf, radius } from '@/theme';
 import { Glass } from "@/components/glass";
-import { smooth, type Interaction } from "@/components/interaction";
+import { smooth, type Interaction, hoverBg } from '@/components/interaction';
 import type { NotificationItem } from "@/modules/messaging-notification/api/notifications";
 import { router } from "expo-router";
 import { Empty } from "@/components/empty";
@@ -40,7 +40,7 @@ export function NotificationPopover() {
       <Glass strong style={{ borderRadius: radius.lg, padding: 12, gap: 12, flexShrink: 1 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <Text style={{ fontSize: font.lg, fontWeight: '700', color: colors.text }}>Thông báo{unread ? ` (${unread})` : ""}</Text>
-          <Pressable onPress={() => void reload()} disabled={loading} accessibilityRole="button" accessibilityLabel="Làm mới thông báo" hitSlop={8}>
+          <Pressable onPress={() => void reload()} disabled={loading} accessibilityRole="button" accessibilityLabel="Làm mới thông báo" hitSlop={8} style={(st) => [{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" }, smooth, hoverBg(st)]}>
             <Ionicons name="refresh" size={22} color={colors.primary} />
           </Pressable>
         </View>
@@ -74,7 +74,7 @@ export function NotificationPopover() {
           {error ? <ErrorBox message={error} onRetry={() => void (items.length && hasMore ? loadMore() : reload())} /> : null}
           {loading && <ActivityIndicator color={colors.primary} />}
           {!loading && !error && !items.length && <Empty icon="notifications-outline" text="Chưa có thông báo." />}
-          {hasMore && !error && <Pressable disabled={loading} onPress={() => void loadMore()} accessibilityRole="button" style={{ padding: 12 }}>
+          {hasMore && !error && <Pressable disabled={loading} onPress={() => void loadMore()} accessibilityRole="button" style={(st) => [{ padding: 12, borderRadius: radius.md }, smooth, hoverBg(st)]}>
             <Text style={{ color: colors.primary, textAlign: "center" }}>Tải thêm</Text>
           </Pressable>}
         </ScrollView>

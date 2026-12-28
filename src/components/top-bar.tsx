@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname } from 'expo-router';
-import { useState } from 'react';
-import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { Platform, Pressable, type PressableStateCallbackType, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/components/text';
+import { Tooltip } from '@/components/tooltip';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BRAND, MENU_ITEMS, SETTINGS_ITEMS } from '@/constants';
 import { useAuth } from '@/context/auth';
 import { useNotifications } from '@/context/notifications';
-import { hoverBg, smooth, type Interaction } from '@/components/interaction';
-import { colors, font, glass, hoverOf, radius } from '@/theme';
+import { hoverBg, hoverFade, hoverFill, smooth, type Interaction } from '@/components/interaction';
+import { colors, font, glass, radius } from '@/theme';
+import type { IconName } from '@/types';
 import { SearchBox } from '@/modules/social-score/components/search-box';
 import { openPage } from './open-page';
 import { isActive, WIDE_BREAKPOINT } from './sections';
@@ -21,7 +23,7 @@ export const useTopBarHeight = () => { const { top } = useSafeAreaInsets(); retu
 export function Logo() {
   const path = usePathname();
   return (
-  <Pressable onPress={() => openPage(path, '/social')} accessibilityLabel="Về bảng tin" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+  <Pressable onPress={() => openPage(path, '/social')} accessibilityLabel="Về bảng tin" style={(s) => [{ flexDirection: 'row', alignItems: 'center', gap: 8 }, smooth, hoverFade(s)]}>
     <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ color: colors.onPrimary, fontWeight: '700', fontSize: font.xxl }}>{BRAND.initial}</Text>
     </View>
@@ -30,10 +32,9 @@ export function Logo() {
 }
 
 /** Nút tròn bên phải navbar (menu, tin nhắn, thông báo): xám, đậm hơn khi rê chuột, xanh nhạt khi đang mở. */
-const circle = (on?: boolean) => (s: Interaction) => [
+const circle = (on: boolean) => (s: PressableStateCallbackType) => [
   { width: 40, height: 40, borderRadius: 20, alignItems: 'center' as const, justifyContent: 'center' as const },
-  smooth,
-  { backgroundColor: on ? colors.primarySoft : s.pressed ? colors.secondaryPressed : s.hovered ? hoverOf[colors.secondary] : colors.secondary },
+  smooth, hoverFill(s, on ? colors.primarySoft : colors.secondary),
 ];
 
 /** Một tab ở giữa navbar: icon lớn, gạch chân xanh khi đang chọn. */
@@ -47,7 +48,7 @@ function CenterTab({ icon, activeIcon, label, href, active }: { icon: any; activ
         {(s) => (
           <>
             <Ionicons name={active ? activeIcon : icon} size={27} color={active ? colors.primary : colors.muted} />
-            {(s as Interaction).hovered ? <Tooltip label={label} /> : null}
+            {(s as Interaction).hovered ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: '50%' }}><Tooltip label={label} size={0} top={54} /></View> : null}
           </>
         )}
       </Pressable>
@@ -55,13 +56,20 @@ function CenterTab({ icon, activeIcon, label, href, active }: { icon: any; activ
   );
 }
 
-/** Nhãn nhỏ nền tối hiện dưới icon khi rê chuột (chỉ web). */
-function Tooltip({ label }: { label: string }) {
-  if (Platform.OS !== 'web') return null;
+/** Nút tròn bên phải navbar kèm nhãn tên khi rê chuột (ẩn nhãn khi menu của nút đang mở). */
+function CircleButton({ icon, size = 20, label, on, showLabel = true, onPress, children }: {
+  icon: IconName; size?: number; label: string; on: boolean; showLabel?: boolean; onPress: () => void; children?: ReactNode;
+}) {
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', top: 54, alignSelf: 'center', backgroundColor: colors.tooltip, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 6, zIndex: 20 }}>
-      <Text style={{ color: colors.onPrimary, fontSize: font.sm, fontWeight: '500' }} numberOfLines={1}>{label}</Text>
-    </View>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={circle(on)}>
+      {(s) => (
+        <>
+          <Ionicons name={icon} size={size} color={on ? colors.primary : colors.text} />
+          {children}
+          {showLabel && (s as Interaction).hovered ? <Tooltip label={label} size={40} top={46} /> : null}
+        </>
+      )}
+    </Pressable>
   );
 }
 
@@ -105,26 +113,26 @@ export function TopBar({ menu, setMenu }: { menu: MenuKind; setMenu: (v: MenuKin
 
         <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flexShrink: 0 }, wide && { width: 220, flexGrow: 0 }]}>
           {wide ? (
-            <Pressable onPress={() => { setOpen(false); setMenu(menu === 'apps' ? null : 'apps'); }} accessibilityLabel="Menu" style={circle(menu === 'apps') as never}>
-              <Ionicons name="apps" size={22} color={menu === 'apps' ? colors.primary : colors.text} />
-            </Pressable>
+            <CircleButton icon="apps" size={22} label="Menu" on={menu === 'apps'} showLabel={menu !== 'apps'} onPress={() => { setOpen(false); setMenu(menu === 'apps' ? null : 'apps'); }} />
           ) : null}
-          <Pressable onPress={() => { setMenu(null); openPage(path, '/messages'); }} accessibilityLabel="Tin nhắn" style={circle(path.startsWith('/messages')) as never}>
-            <Ionicons name="chatbubble-ellipses" size={20} color={path.startsWith('/messages') ? colors.primary : colors.text} />
-          </Pressable>
-          <Pressable onPress={() => { setMenu(null); setOpen(!open); }} accessibilityLabel="Thông báo" style={circle(open) as never}>
-            <Ionicons name="notifications" size={20} color={open ? colors.primary : colors.text} />
+          <CircleButton icon="chatbubble-ellipses" label="Tin nhắn" on={path.startsWith('/messages')} onPress={() => { setMenu(null); openPage(path, '/messages'); }} />
+          <CircleButton icon="notifications" label="Thông báo" on={open} showLabel={!open} onPress={() => { setMenu(null); setOpen(!open); }}>
             {unread > 0 ? (
               <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.badge, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: colors.onPrimary, fontSize: font.xs, fontWeight: '700' }}>{unread > 9 ? '9+' : unread}</Text>
               </View>
             ) : null}
-          </Pressable>
-          <Pressable onPress={() => { setOpen(false); setMenu(menu === 'account' ? null : 'account'); }} accessibilityLabel="Tài khoản" style={(s) => [{ borderRadius: radius.lg }, smooth, { opacity: (s as Interaction).hovered ? 0.85 : 1 }]}>
-            <UserAvatar size={40} />
-            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="chevron-down" size={11} color={colors.text} />
-            </View>
+          </CircleButton>
+          <Pressable onPress={() => { setOpen(false); setMenu(menu === 'account' ? null : 'account'); }} accessibilityRole="button" accessibilityLabel="Tài khoản">
+            {(s) => (
+              <>
+                <View style={[smooth, hoverFade(s)]}><UserAvatar size={40} /></View>
+                <View style={[{ position: 'absolute', right: -2, bottom: -2, width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: colors.card, alignItems: 'center', justifyContent: 'center' }, smooth, hoverFill(s, colors.secondary)]}>
+                  <Ionicons name="chevron-down" size={11} color={colors.text} />
+                </View>
+                {menu !== 'account' && (s as Interaction).hovered ? <Tooltip label="Tài khoản" size={40} top={46} align="right" /> : null}
+              </>
+            )}
           </Pressable>
         </View>
       </View>

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, TextInput, View } from 'react-native';
+import { hoverFade, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import type { QuestionDraft } from '@/modules/exam-bank/api/types';
 import { colors, font, radius } from '@/theme';
@@ -44,7 +45,7 @@ export function QuestionEditor({ value, onChange, showErrors, showSource }: { va
         <Text style={{ fontSize: font.sm, fontWeight: '600', color: colors.text }}>Các đáp án (chạm vòng tròn để chọn đáp án đúng)</Text>
         {value.options.map((o, i) => (
           <Row key={i} style={{ flexWrap: 'nowrap' }}>
-            <Pressable onPress={() => set('correctIndex', i)} hitSlop={8}>
+            <Pressable onPress={() => set('correctIndex', i)} hitSlop={8} style={(st) => [smooth, hoverFade(st)]}>
               <Ionicons name={value.correctIndex === i ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={value.correctIndex === i ? colors.success : colors.muted} />
             </Pressable>
             <Text style={{ fontWeight: '600', width: 16 }}>{LETTERS[i]}</Text>

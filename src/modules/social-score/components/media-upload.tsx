@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { hoverBg, hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import * as ImagePicker from 'expo-image-picker';
 import { notify } from '@/modules/social-score/utils/dialog';
@@ -87,7 +88,7 @@ export function MediaUpload({
         {value.map((asset, index) => (
           <View key={asset.url ?? asset.uri} style={styles.preview}>
             {asset.mediaType === 'image' ? <Image source={{ uri: asset.url ?? asset.uri }} style={styles.previewImage} /> : <View style={[styles.previewImage, styles.videoPreview]}><Ionicons name="videocam" size={28} color={colors.muted} /></View>}
-            <Pressable accessibilityRole="button" accessibilityLabel="Gỡ media" onPress={() => onChange(value.filter((_, i) => i !== index))} style={styles.remove}><Ionicons name="close" size={18} color={colors.onPrimary} /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Gỡ media" onPress={() => onChange(value.filter((_, i) => i !== index))} style={(st) => [styles.remove, smooth, hoverFill(st, colors.text)]}><Ionicons name="close" size={18} color={colors.onPrimary} /></Pressable>
           </View>
         ))}
       </View>
@@ -98,7 +99,7 @@ export function MediaUpload({
   return (
     <View style={styles.container}>
       {renderTrigger ? null : (
-        <Pressable accessibilityRole="button" disabled={uploading} onPress={chooseMedia} style={styles.chooseButton}>
+        <Pressable accessibilityRole="button" disabled={uploading} onPress={chooseMedia} style={(st) => [styles.chooseButton, smooth, hoverBg(st, { base: colors.card })]}>
           <Ionicons name="image-outline" size={22} color={colors.primary} />
           <Text style={styles.chooseLabel}>{uploading ? 'Đang tải lên…' : 'Ảnh / video'}</Text>
         </Pressable>
@@ -117,7 +118,7 @@ export function MediaUpload({
               accessibilityRole="button"
               accessibilityLabel="Gỡ media"
               onPress={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}
-              style={styles.remove}
+              style={(st) => [styles.remove, smooth, hoverFill(st, colors.text)]}
             >
               <Ionicons name="close" size={18} color={colors.onPrimary} />
             </Pressable>

@@ -81,7 +81,7 @@ export default function ErrorReports() {
           <View>{it.lastActivity ? <Muted>Cập nhật {fmtDate(it.lastActivity)}</Muted> : null}</View>
         </Card>
       ))}
-      {data?.hasMore ? <Button variant="outline" title="Xem thêm" loading={loading} onPress={() => setPage((p) => p + 1)} /> : null}
+      {data?.hasMore ? <View style={{ alignItems: 'center' }}><Button variant="outline" title="Xem thêm" loading={loading} onPress={() => setPage((p) => p + 1)} /></View> : null}
     </Screen>
   );
 }

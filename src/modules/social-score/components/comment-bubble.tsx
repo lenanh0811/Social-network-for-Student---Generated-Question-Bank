@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/components/text';
-import { hoverBg, smooth, type Interaction } from '@/components/interaction';
+import { hoverBg, smooth, type Interaction, hoverFade } from '@/components/interaction';
 import type { comment } from '@/modules/social-score/api/types';
 import { Avatar } from '@/modules/social-score/components/avatar';
 import { colors, font, radius } from '@/theme';
@@ -29,7 +29,7 @@ export function CommentBubble({ c, mine, onDelete }: {
   const showDots = mine && (hover || !!menuAt || Platform.OS !== 'web');
   return (
     <View style={s.row} {...(Platform.OS === 'web' ? { onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false) } : {})}>
-      <Pressable onPress={() => go(`/users/${c.author.id}`)} accessibilityRole="link" accessibilityLabel={`Xem trang cá nhân ${c.author.name}`}>
+      <Pressable onPress={() => go(`/users/${c.author.id}`)} accessibilityRole="link" accessibilityLabel={`Xem trang cá nhân ${c.author.name}`} style={(st) => [smooth, hoverFade(st)]}>
         <Avatar user={c.author} size={32} />
       </Pressable>
       <View style={{ flexShrink: 1, gap: 2 }}>

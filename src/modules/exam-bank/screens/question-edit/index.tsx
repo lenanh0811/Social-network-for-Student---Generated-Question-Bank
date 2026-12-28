@@ -33,7 +33,7 @@ export default function EditQuestion() {
     try { await editQuestion(id, d, autoApprove); router.back(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <Screen footer={<FooterAction><Button title={autoApprove ? 'Lưu và duyệt' : 'Lưu thay đổi'} icon="save-outline" loading={busy} onPress={save} /></FooterAction>}>
+    <Screen footer={<FooterAction><Button full title={autoApprove ? 'Lưu và duyệt' : 'Lưu thay đổi'} icon="save-outline" loading={busy} onPress={save} /></FooterAction>}>
       <Header title="Sửa câu hỏi" />
       {err ? <ErrorBox message={err} /> : null}
       <Card><QuestionEditor value={d} onChange={setD} showErrors={show} /></Card>

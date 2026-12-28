@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { hoverBg, hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { listGame1Classes, listMySubmissions, listSubjects, placeGame1, placeGame2, placeGame4 } from '@/modules/exam-bank/api/client';
 import { questionCountOf } from '@/modules/exam-bank/api/types';
@@ -46,8 +47,8 @@ export function Mg1({ onClose }: { onClose?: () => void }) {
       {loading && !data ? <Loading /> : error ? <ErrorBox message={error} onRetry={reload} /> : !data?.length ? <Muted>Bạn chưa có lớp học phần nào để đặt cược.</Muted> : (
         <>
           {data.map((c) => (
-            <Pressable key={c.classId} disabled={c.alreadyPredicted} onPress={() => { setCls(c.classId); clear(); }} style={{ opacity: c.alreadyPredicted ? 0.6 : 1 }}>
-              <Row style={{ flexWrap: 'nowrap', padding: 10, borderRadius: radius.md, backgroundColor: cls === c.classId ? colors.primarySoft : colors.card, borderWidth: 1, borderColor: cls === c.classId ? colors.primary : colors.card }}>
+            <Pressable key={c.classId} disabled={c.alreadyPredicted} onPress={() => { setCls(c.classId); clear(); }} style={(st) => [{ opacity: c.alreadyPredicted ? 0.6 : 1, borderRadius: radius.md }, smooth, cls === c.classId ? hoverFill(st, colors.primarySoft) : hoverBg(st, { base: colors.card })]}>
+              <Row style={{ flexWrap: 'nowrap', padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: cls === c.classId ? colors.primary : 'transparent' }}>
                 <Ionicons name={cls === c.classId ? 'radio-button-on' : 'radio-button-off'} size={22} color={cls === c.classId ? colors.primary : colors.muted} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontWeight: '600', color: colors.text }}>{c.subjectName} · {c.classCode}</Text>
@@ -59,7 +60,7 @@ export function Mg1({ onClose }: { onClose?: () => void }) {
           ))}
           <Field label="Số sinh viên dự đoán" value={v} onChangeText={(t) => { setV(digits(t)); clear(); }} keyboardType="number-pad" placeholder="VD: 12" />
           <MsgText m={msg} />
-          <Button title="Gửi dự đoán" icon="flash" disabled={!cls || !v} loading={busy} onPress={async () => { if (await run(() => placeGame1(cls!, +v), 'Đã ghi nhận dự đoán của bạn!')) { setV(''); reload(); } }} />
+          <Button full title="Gửi dự đoán" icon="flash" disabled={!cls || !v} loading={busy} onPress={async () => { if (await run(() => placeGame1(cls!, +v), 'Đã ghi nhận dự đoán của bạn!')) { setV(''); reload(); } }} />
         </>
       )}
     </GameShell>
@@ -88,7 +89,7 @@ export function Mg2({ onClose }: { onClose?: () => void }) {
                 <View style={{ flex: 1 }}><Field label="Câu tự làm được duyệt" value={human} onChangeText={(t) => { setHuman(digits(t)); clear(); }} keyboardType="number-pad" placeholder="0" /></View>
               </Row>
               <MsgText m={msg} />
-              <Button title="Gửi dự đoán" icon="flash" disabled={!llm || !human} loading={busy} onPress={() => run(() => placeGame2(s.id, +llm, +human), 'Đã ghi nhận dự đoán của bạn!')} />
+              <Button full title="Gửi dự đoán" icon="flash" disabled={!llm || !human} loading={busy} onPress={() => run(() => placeGame2(s.id, +llm, +human), 'Đã ghi nhận dự đoán của bạn!')} />
             </>
           ) : null}
         </>
@@ -112,7 +113,7 @@ export function Mg4({ onClose }: { onClose?: () => void }) {
           <Row>{data?.map((x) => <Chip key={x.id} label={`${x.name} (${x.code})`} active={sub === x.id} onPress={() => { setSub(x.id); clear(); }} />)}</Row>
           <Field label="Số câu trong ngân hàng" value={v} onChangeText={(t) => { setV(digits(t)); clear(); }} keyboardType="number-pad" placeholder="VD: 500" />
           <MsgText m={msg} />
-          <Button title="Gửi dự đoán" icon="flash" disabled={!sub || !v} loading={busy} onPress={async () => { if (await run(() => placeGame4(sub!, +v), 'Đã ghi nhận dự đoán của bạn!')) setV(''); }} />
+          <Button full title="Gửi dự đoán" icon="flash" disabled={!sub || !v} loading={busy} onPress={async () => { if (await run(() => placeGame4(sub!, +v), 'Đã ghi nhận dự đoán của bạn!')) setV(''); }} />
         </>
       )}
     </GameShell>

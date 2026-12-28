@@ -51,7 +51,7 @@ export default function EditProfileScreen() {
   };
 
   return (
-    <Screen footer={<FooterAction><Button title="Lưu thay đổi" icon="checkmark" onPress={save} loading={saving} /></FooterAction>}>
+    <Screen footer={<FooterAction><Button full title="Lưu thay đổi" icon="checkmark" onPress={save} loading={saving} /></FooterAction>}>
       <Header title="Chỉnh sửa hồ sơ" />
       <Card style={{ alignItems: 'center' }}>
         <Avatar name={f.fullName || user.name} uri={user.avatarUrl} size={80} />

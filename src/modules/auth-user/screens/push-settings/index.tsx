@@ -52,7 +52,7 @@ export default function PushSettingsScreen() {
     catch (e) { setMsg({ tone: 'danger', text: (e as Error).message }); } finally { setSaving(false); }
   };
   return (
-    <Screen footer={s ? <FooterAction><Button title="Lưu cài đặt" icon="save-outline" loading={saving} disabled={!draft || !valid} onPress={save} /></FooterAction> : undefined}>
+    <Screen footer={s ? <FooterAction><Button full title="Lưu cài đặt" icon="save-outline" loading={saving} disabled={!draft || !valid} onPress={save} /></FooterAction> : undefined}>
       <Header title="Cài đặt thông báo" />
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
       {loading && !s ? <Loading /> : null}

@@ -1,5 +1,5 @@
 import { Platform, type PressableStateCallbackType, type ViewStyle } from 'react-native';
-import { colors } from '@/theme';
+import { colors, hoverOf } from '@/theme';
 
 /**
  * Trạng thái của Pressable. Trên web, react-native-web còn báo `hovered` (chuột đang nằm trên phần tử).
@@ -13,6 +13,19 @@ export function hoverBg(state: PressableStateCallbackType, { onBg = false, base 
   if (pressed) return { backgroundColor: colors.pressed };
   if (hovered) return { backgroundColor: onBg ? colors.hoverOnBg : colors.hover };
   return { backgroundColor: base };
+}
+
+/** Nút có màu nền riêng (xám, xanh, nền tối): đậm hơn một nấc khi rê chuột. Màu lấy từ `hoverOf` trong theme. */
+export function hoverFill(state: PressableStateCallbackType, color: string): ViewStyle {
+  const { pressed, hovered } = state as Interaction;
+  if (pressed && color === colors.secondary) return { backgroundColor: colors.secondaryPressed };
+  return { backgroundColor: pressed || hovered ? hoverOf[color] ?? color : color };
+}
+
+/** Ảnh hoặc biểu tượng không có nền: mờ đi một chút khi rê chuột. */
+export function hoverFade(state: PressableStateCallbackType): ViewStyle {
+  const { pressed, hovered } = state as Interaction;
+  return { opacity: pressed ? 0.6 : hovered ? 0.8 : 1 };
 }
 
 /** Chuyển màu mượt trên web (react-native-web hiểu các thuộc tính transition). */

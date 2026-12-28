@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/text';
-import { hoverBg, smooth } from "@/components/interaction";
+import { smooth, hoverFill } from '@/components/interaction';
 import { colors, font, radius } from '@/theme';
 
 /** Khung hộp thoại giữa màn hình (tiêu đề + nút đóng), dùng chung cho các hộp thoại tin nhắn. */
@@ -16,7 +16,7 @@ export function Dialog({ visible, title, onClose, children, footer }: {
         <View style={s.dialog}>
           <View style={s.head}>
             <Text style={s.title}>{title}</Text>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Đóng" style={(st) => [s.close, smooth, hoverBg(st, { base: colors.secondary })]}>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Đóng" style={(st) => [s.close, smooth, hoverFill(st, colors.secondary)]}>
               <Ionicons name="close" size={22} color={colors.muted} />
             </Pressable>
           </View>

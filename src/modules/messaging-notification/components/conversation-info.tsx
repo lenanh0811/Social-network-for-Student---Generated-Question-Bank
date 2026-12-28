@@ -33,7 +33,7 @@ export function ConversationInfoModal({ conversation, visible, onClose, onHidden
       </View>
       {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       <View style={s.divider} />
-      <Button variant="outline" icon="eye-off" title="Ẩn cuộc trò chuyện vào kho bí mật" loading={busy} onPress={hide} />
+      <Button full variant="outline" icon="eye-off" title="Ẩn cuộc trò chuyện vào kho bí mật" loading={busy} onPress={hide} />
     </Dialog>
   );
 }

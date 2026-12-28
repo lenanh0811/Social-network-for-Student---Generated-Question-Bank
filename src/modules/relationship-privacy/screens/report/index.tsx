@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { hoverBg, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { Notice } from '@/modules/auth-user/components/auth-ui';
 import { report, uploadReportEvidence } from '@/modules/relationship-privacy/api/client';
@@ -105,7 +106,7 @@ export default function ReportScreen() {
             <Pressable
               key={t.value}
               onPress={() => { setType(t.value); setErrors((p) => ({ ...p, type: undefined })); }}
-              style={({ pressed }) => [s.option, i < TYPES.length - 1 && s.divider, pressed && { opacity: 0.6 }]}
+              style={(st) => [s.option, i < TYPES.length - 1 && s.divider, smooth, hoverBg(st)]}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
             >
@@ -149,7 +150,7 @@ export default function ReportScreen() {
 }
 
 const s = StyleSheet.create({
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 8, marginHorizontal: -8 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   label: { fontSize: font.md, fontWeight: '600', color: colors.text },
   hint: { fontSize: font.xs, color: colors.muted },

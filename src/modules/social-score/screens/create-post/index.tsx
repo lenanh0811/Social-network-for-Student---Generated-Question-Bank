@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import { Button } from '@/components/button';
+import { hoverBg, hoverFill, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { router } from 'expo-router';
 import { useAuth } from '@/context/auth';
@@ -77,7 +79,7 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
       <View style={{ width: '100%', maxWidth: 560, maxHeight: height - 24, backgroundColor: colors.card, borderRadius: radius.lg, shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12, overflow: 'hidden' }}>
         <View style={{ height: 60, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.hoverOnBg }}>
           <Text style={{ fontSize: font.xl, fontWeight: '700', color: colors.text }}>Tạo bài viết</Text>
-          <Pressable onPress={close} accessibilityLabel="Đóng" style={{ position: 'absolute', right: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={close} accessibilityLabel="Đóng" style={(st) => [{ position: 'absolute', right: 12, top: 12, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }, smooth, hoverFill(st, colors.secondary)]}>
             <Ionicons name="close" size={22} color={colors.muted} />
           </Pressable>
         </View>
@@ -121,7 +123,7 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
                 {previews}
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: 8, paddingLeft: 16, paddingRight: 8 }}>
                   <Text style={{ fontSize: font.md, fontWeight: '600', color: colors.text }}>{uploading ? 'Đang tải lên…' : 'Thêm vào bài viết của bạn'}</Text>
-                  <Pressable onPress={open} disabled={uploading} accessibilityLabel="Ảnh / video" style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.bg : 'transparent' })}>
+                  <Pressable onPress={open} disabled={uploading} accessibilityLabel="Ảnh / video" style={(st) => [{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }, smooth, hoverBg(st)]}>
                     <Ionicons name="images" size={26} color={colors.photo} />
                   </Pressable>
                 </View>
@@ -129,9 +131,7 @@ export function CreatePostScreen({ onCreated }: { onCreated: (post: post) => voi
             )}
           />
 
-          <Pressable onPress={submit} disabled={!canPost} style={{ height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: canPost ? colors.primary : colors.secondary }}>
-            <Text style={{ fontSize: font.md, fontWeight: '600', color: canPost ? colors.onPrimary : colors.disabled }}>{saving ? 'Đang đăng…' : 'Đăng'}</Text>
-          </Pressable>
+          <Button full title={saving ? 'Đang đăng…' : 'Đăng'} disabled={!canPost} onPress={submit} />
         </ScrollView>
       </View>
     </View>

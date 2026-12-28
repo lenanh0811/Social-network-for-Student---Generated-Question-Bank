@@ -17,7 +17,7 @@ import type { Person } from "@/modules/relationship-privacy/api/types";
 import { getPresence } from "@/modules/messaging-notification/api/extra";
 import { ConversationInfoModal } from "@/modules/messaging-notification/components/conversation-info";
 import { HiddenVault } from "@/modules/messaging-notification/components/hidden-vault";
-import { hoverBg, smooth } from "@/components/interaction";
+import { smooth, hoverFill } from '@/components/interaction';
 import { colors } from "@/theme";
 
 const HEADER_HEIGHT = 56;
@@ -121,7 +121,7 @@ export default function MessageScreen() {
         startingId={starting}
         headerRight={(
           <Pressable onPress={() => setDialog("vault")} accessibilityRole="button" accessibilityLabel="Kho trò chuyện ẩn"
-            style={(st) => [styles.iconBtn, smooth, hoverBg(st, { base: colors.secondary })]}>
+            style={(st) => [styles.iconBtn, smooth, hoverFill(st, colors.secondary)]}>
             <Ionicons name="lock-closed" size={18} color={colors.text} />
           </Pressable>
         )}

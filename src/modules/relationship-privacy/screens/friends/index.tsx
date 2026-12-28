@@ -79,35 +79,35 @@ export default function FriendsScreen() {
   const received = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={describe(p, 'gửi')}>
       <Button
-        title="Xác nhận" block loading={busy === `accept:${p.id}`}
+        title="Xác nhận" loading={busy === `accept:${p.id}`}
         onPress={() => act(`accept:${p.id}`, () => acceptFriendRequest(p.id), (d) => add('friends', { ...p, friend: true })(drop('received', p.id)(d)), `Bạn và ${p.name} đã là bạn bè.`)}
       />
-      <Button title="Xoá" variant="outline" block loading={busy === `decline:${p.id}`} onPress={() => act(`decline:${p.id}`, () => declineFriendRequest(p.id), drop('received', p.id))} />
+      <Button title="Xoá" variant="outline" loading={busy === `decline:${p.id}`} onPress={() => act(`decline:${p.id}`, () => declineFriendRequest(p.id), drop('received', p.id))} />
     </PersonCard>
   );
   const sent = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={['Đang chờ phản hồi', describe(p, 'gửi')].filter(Boolean).join(' · ')}>
       <Button
-        title="Huỷ lời mời" variant="outline" block loading={busy === `cancel:${p.id}`}
+        title="Huỷ lời mời" variant="outline" loading={busy === `cancel:${p.id}`}
         onPress={() => act(`cancel:${p.id}`, () => cancelFriendRequest(p.id), drop('sent', p.id), 'Đã huỷ lời mời kết bạn.')}
       />
     </PersonCard>
   );
   const friend = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={describe(p, 'kết bạn')}>
-      <Button title="Xem trang cá nhân" variant="outline" block onPress={() => router.push(`/users/${p.id}` as never)} />
+      <Button title="Trang cá nhân" variant="outline" onPress={() => router.push(`/users/${p.id}` as never)} />
     </PersonCard>
   );
   const follower = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={describe(p, 'theo dõi')}>
       {p.iFollow
-        ? <Button title={p.friend ? 'Bạn bè' : 'Đã theo dõi lại'} variant="outline" block disabled onPress={() => undefined} />
-        : <Button title="Theo dõi lại" block loading={busy === `follow:${p.id}`} onPress={() => act(`follow:${p.id}`, () => follow(p.id), mark('followers', p.id, { iFollow: true }))} />}
+        ? <Button title={p.friend ? 'Bạn bè' : 'Đã theo dõi lại'} variant="outline" disabled onPress={() => undefined} />
+        : <Button title="Theo dõi lại" loading={busy === `follow:${p.id}`} onPress={() => act(`follow:${p.id}`, () => follow(p.id), mark('followers', p.id, { iFollow: true }))} />}
     </PersonCard>
   );
   const followed = (p: Person, w: number) => (
     <PersonCard key={p.id} person={p} width={w} subtitle={[p.followsMe ? 'Theo dõi bạn' : null, describe(p, 'từ')].filter(Boolean).join(' · ')}>
-      <Button title="Bỏ theo dõi" variant="outline" block loading={busy === `unfollow:${p.id}`} onPress={() => act(`unfollow:${p.id}`, () => unfollow(p.id), drop('following', p.id))} />
+      <Button title="Bỏ theo dõi" variant="outline" loading={busy === `unfollow:${p.id}`} onPress={() => act(`unfollow:${p.id}`, () => unfollow(p.id), drop('following', p.id))} />
     </PersonCard>
   );
 

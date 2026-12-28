@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { View, FlatList, Pressable, ActivityIndicator, StyleSheet, Modal } from 'react-native';
+import { hoverBg, smooth } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { Ionicons } from "@expo/vector-icons";
 import { colors, font, glass, radius } from '@/theme';
@@ -70,7 +71,7 @@ export function ChatWindow({
     <View style={styles.container}>
       <View style={styles.header}>
         {onBack && (
-          <Pressable onPress={onBack} hitSlop={8}>
+          <Pressable onPress={onBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="Quay lại" style={(st) => [styles.iconButton, smooth, hoverBg(st)]}>
             <Ionicons name="chevron-back" size={24} color={colors.primary} />
           </Pressable>
         )}
@@ -89,7 +90,7 @@ export function ChatWindow({
           ) : null}
         </View>
         {onOpenInfo ? (
-          <Pressable onPress={onOpenInfo} hitSlop={8} accessibilityRole="button" accessibilityLabel="Thông tin cuộc trò chuyện">
+          <Pressable onPress={onOpenInfo} hitSlop={8} accessibilityRole="button" accessibilityLabel="Thông tin cuộc trò chuyện" style={(st) => [styles.iconButton, smooth, hoverBg(st)]}>
             <Ionicons name="information-circle" size={28} color={colors.primary} />
           </Pressable>
         ) : null}
@@ -120,13 +121,13 @@ export function ChatWindow({
             <Text style={{ fontSize: font.lg, fontWeight: "700", color: colors.text }}>Xoá tin nhắn</Text>
             {deleteScope ? <>
               <Text>{deleteScope === "me" ? "Tin nhắn sẽ chỉ bị xoá ở phía bạn." : "Tin nhắn sẽ được thu hồi với tất cả thành viên."}</Text>
-              <Button title="Xác nhận" variant="danger" onPress={confirmDelete} loading={deleting} />
+              <Button full title="Xác nhận" variant="danger" onPress={confirmDelete} loading={deleting} />
             </> : <>
-              <Button title="Xoá ở phía tôi" variant="outline" onPress={() => setDeleteScope("me")} />
-              {actionMessage?.mine && !actionMessage.revoked ? <Button title="Thu hồi với mọi người" variant="danger" onPress={() => setDeleteScope("everyone")} /> : null}
+              <Button full title="Xoá ở phía tôi" variant="outline" onPress={() => setDeleteScope("me")} />
+              {actionMessage?.mine && !actionMessage.revoked ? <Button full title="Thu hồi với mọi người" variant="danger" onPress={() => setDeleteScope("everyone")} /> : null}
             </>}
             {!!deleteError && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{deleteError}</Text>}
-            <Button title="Huỷ" variant="outline" onPress={closeActions} disabled={deleting} />
+            <Button full title="Huỷ" variant="outline" onPress={closeActions} disabled={deleting} />
           </View>
         </View>
       </Modal>
@@ -135,6 +136,7 @@ export function ChatWindow({
 }
 
 const styles = StyleSheet.create({
+  iconButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   container: { flex: 1 },
   header: {
     flexDirection: "row",

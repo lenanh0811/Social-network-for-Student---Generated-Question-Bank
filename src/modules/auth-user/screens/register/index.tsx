@@ -58,7 +58,7 @@ export default function RegisterScreen() {
       <PasswordField label="Mật khẩu" value={f.password} onChangeText={set('password')} error={errors.password} placeholder="Tối thiểu 8 ký tự" autoComplete="new-password" textContentType="newPassword" />
       <PasswordStrength value={f.password} />
       <PasswordField label="Nhập lại mật khẩu" value={f.confirm} onChangeText={set('confirm')} error={errors.confirm} placeholder="••••••••" autoComplete="new-password" onSubmitEditing={submit} />
-      <Button title="Đăng ký" icon="person-add-outline" onPress={submit} loading={loading} />
+      <Button full title="Đăng ký" icon="person-add-outline" onPress={submit} loading={loading} />
       <Muted style={{ textAlign: 'center' }}>Họ tên và thông tin cá nhân bạn sẽ cập nhật sau khi đăng nhập.</Muted>
     </AuthShell>
   );

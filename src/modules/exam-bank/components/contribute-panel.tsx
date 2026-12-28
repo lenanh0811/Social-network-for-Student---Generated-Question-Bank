@@ -38,7 +38,7 @@ export function ContributePanel({ sessions, filter, onFilter, composing }: {
   return (
     <>
       <PanelTitle>Đóng góp câu hỏi</PanelTitle>
-      {composing ? null : <Button title="Đề xuất câu hỏi" icon="add" onPress={newSubmission} />}
+      {composing ? null : <View style={{ paddingHorizontal: 8 }}><Button title="Đề xuất câu hỏi" icon="add" onPress={newSubmission} /></View>}
       <PanelSection>Phiên của tôi</PanelSection>
       {FILTERS.map((x) => <PanelItem key={x.v} icon={x.icon} label={x.l} count={count(x.v)} active={filter === x.v} onPress={() => onFilter(x.v)} />)}
       <PanelSection>Quy trình đóng góp</PanelSection>

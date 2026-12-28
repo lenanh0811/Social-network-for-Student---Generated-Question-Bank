@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/components/text';
 import { Avatar } from '@/components/avatar';
-import { hoverBg, smooth } from '@/components/interaction';
+import { hoverBg, smooth, hoverFill } from '@/components/interaction';
 import type { PhotoKind } from '@/modules/auth-user/components/use-profile-photo';
 import { TabBar } from '@/components/tab-bar';
 import { colors, coverGradient, font, glass, radius } from '@/theme';
@@ -60,7 +60,7 @@ export function ProfileHero<T extends string>({ name, avatarUrl, coverUrl, frame
             {photo ? (
               <Pressable
                 onPress={() => photo.onChange('avatar')} disabled={!!photo.busy} accessibilityRole="button" accessibilityLabel="Đổi ảnh đại diện"
-                style={(st) => [s.avatarBtn, smooth, hoverBg(st, { base: colors.secondary })]}
+                style={(st) => [s.avatarBtn, smooth, hoverFill(st, colors.secondary)]}
               >
                 <Ionicons name="camera" size={20} color={colors.text} />
               </Pressable>

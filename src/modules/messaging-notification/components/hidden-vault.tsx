@@ -4,7 +4,7 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } f
 import { Text } from '@/components/text';
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
-import { hoverBg, smooth } from "@/components/interaction";
+import { hoverBg, smooth, hoverFade } from '@/components/interaction';
 import { useAuth } from "@/context/auth";
 import { getMe } from "@/modules/auth-user/api/client";
 import { toConversationItem } from "@/modules/messaging-notification/api/adapters";
@@ -107,8 +107,8 @@ export function HiddenVault({ visible, onClose, onOpen, onChanged }: {
             <Text style={[s.muted, { textAlign: "center" }]}>Nhập mã PIN 6 số để xem các cuộc trò chuyện bạn đã ẩn.</Text>
           </View>
           <PinInput label="Mã PIN" value={pin} onChange={setPin} onSubmit={unlock} />
-          <Button title="Mở kho" disabled={pin.length !== 6} loading={busy === "unlock"} onPress={unlock} />
-          <Pressable onPress={() => { setMode("setPin"); setError(""); setNote(""); }} accessibilityRole="link" style={{ alignSelf: "center" }}>
+          <Button full title="Mở kho" disabled={pin.length !== 6} loading={busy === "unlock"} onPress={unlock} />
+          <Pressable onPress={() => { setMode("setPin"); setError(""); setNote(""); }} accessibilityRole="link" style={(st) => [{ alignSelf: "center" }, smooth, hoverFade(st)]}>
             <Text style={s.link}>{user.hiddenChatPinConfigured === false ? "Đặt mã PIN" : "Đổi mã PIN"}</Text>
           </Pressable>
         </>
@@ -118,9 +118,9 @@ export function HiddenVault({ visible, onClose, onOpen, onChanged }: {
           {user.hiddenChatPinConfigured ? <PinInput label="Mã PIN cũ" value={oldPin} onChange={setOldPin} /> : null}
           <PinInput label="Mã PIN mới" value={newPin} onChange={setNewPin} />
           <PinInput label="Nhập lại mã PIN mới" value={confirm} onChange={setConfirm} onSubmit={savePin} />
-          <Button title="Lưu mã PIN" disabled={newPin.length !== 6 || confirm.length !== 6} loading={busy === "pin"} onPress={savePin} />
+          <Button full title="Lưu mã PIN" disabled={newPin.length !== 6 || confirm.length !== 6} loading={busy === "pin"} onPress={savePin} />
           {user.hiddenChatPinConfigured !== false ? (
-            <Pressable onPress={() => setMode("unlock")} accessibilityRole="link" style={{ alignSelf: "center" }}><Text style={s.link}>Quay lại mở kho</Text></Pressable>
+            <Pressable onPress={() => setMode("unlock")} accessibilityRole="link" style={(st) => [{ alignSelf: "center" }, smooth, hoverFade(st)]}><Text style={s.link}>Quay lại mở kho</Text></Pressable>
           ) : null}
         </>
       )}

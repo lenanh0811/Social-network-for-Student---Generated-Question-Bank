@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { View, TextInput, Pressable, StyleSheet } from "react-native";
+import { hoverFill, smooth } from '@/components/interaction';
 import { Ionicons } from "@expo/vector-icons";
 import { colors, font, glass, radius } from '@/theme';
 
@@ -35,7 +36,9 @@ export function MessageInput({ onSend, onTypingChange }: Props) {
         returnKeyType="send"
       />
       <Pressable
-        style={[styles.send, !canSend && styles.sendDisabled]}
+        accessibilityRole="button"
+        accessibilityLabel="Gửi tin nhắn"
+        style={(st) => [styles.send, smooth, hoverFill(st, colors.primary), !canSend && styles.sendDisabled]}
         onPress={submit}
         disabled={!canSend}
       >
