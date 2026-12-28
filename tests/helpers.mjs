@@ -97,6 +97,9 @@ export async function signIn(name, email, password) {
 }
 
 // ───────── Test case & báo cáo ─────────
+/** Ném ra trong một test case khi thiếu điều kiện để chạy: ghi "Bỏ qua" kèm lý do, không tính là hỏng. */
+export class Skip extends Error {}
+
 /** Không để email, token hay mật khẩu lọt vào báo cáo. */
 const secrets = Object.entries(env).filter(([k, v]) => /^(SV_\d+|GV)_(USER|PASS)$/.test(k) && v).map(([, v]) => v);
 export const redact = (value) => {
@@ -116,8 +119,11 @@ const SKIP = '⏭️ Bỏ qua';
 export function createSuite() {
   const cases = [];
   const cleanups = [];
+  /** TEST_ONLY=QB-08,NO-01: chỉ chạy vài test case và không ghi đè báo cáo đầy đủ. */
+  const only = env.TEST_ONLY?.split(',').map((s) => s.trim());
 
   function tc(id, requirement, fn, skip) {
+    if (only && !only.includes(id)) return;
     test(`${id} ${requirement}`, async (t) => {
       const row = { id, requirement, steps: [], result: PASS, reason: '' };
       cases.push(row);
@@ -140,6 +146,11 @@ export function createSuite() {
       try {
         await fn(step);
       } catch (e) {
+        if (e instanceof Skip) {
+          Object.assign(row, { result: SKIP, reason: e.message });
+          t.skip(e.message);
+          return;
+        }
         row.steps.push({ name: 'Chuẩn bị dữ liệu', expected: 'Thành công', actual: redact(e.message.split('\n')[0]), result: FAIL });
         row.result = FAIL;
       }
@@ -161,6 +172,14 @@ export function createSuite() {
   function writeReport(file, { title, info = [], problems = [], notes = [] }) {
     const count = (result) => cases.filter((c) => c.result === result).length;
     const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+    if (only) {
+      for (const c of cases) {
+        console.log(`\n${c.result} ${c.id} · ${c.requirement} ${c.reason}`);
+        for (const s of c.steps) console.log(`   ${s.result} ${s.name}: ${s.actual}`);
+      }
+      if (problems.length) console.log('Chưa dọn được:', problems);
+      return;
+    }
     const md = [
       `# ${title}`, '',
       `- Thời điểm chạy: ${new Date().toLocaleString('vi-VN')}`,

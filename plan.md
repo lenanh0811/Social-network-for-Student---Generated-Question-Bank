@@ -65,9 +65,15 @@ Kết quả chạy với backend thật ngày 28/12:
 | Quan hệ | 42 | 0 | 2 | [relationship-api-report.live.md](tests/reports/relationship-api-report.live.md) |
 
 - `npm run test:live`: chạy cả ba bộ với backend thật. Lệnh báo lỗi khi backend khác đề, đó là kết quả đúng.
-- `npm run test:mock`: chạy với server giả lập (90/90 đạt).
+- `npm run test:mock`: chạy với server giả lập (98/98 đạt).
+- `TEST_ONLY=NO-01,QB-08 npm run test:requirements`: chỉ chạy vài test case, không ghi đè báo cáo.
 
-Còn lại: test của giảng viên (chờ tài khoản, việc 0.3) và minigame.
+Sau lần chạy đó, bộ "Theo yêu cầu của đề" có thêm 5 test case (NO-01, NO-02, SE-02, QB-08, GA-05). Đã chạy riêng ngày 28/12: 4 đạt, 1 không đạt (NO-01). Bảng trên sẽ cập nhật ở lần chạy đầy đủ tiếp theo.
+
+Cả 37 test case đều đã viết xong. Chưa chạy được với backend thật:
+
+- **QB-03 đến QB-07, GA-03:** cần tài khoản giảng viên (việc 0.3). Đã chạy đúng với server giả lập. Có tài khoản thì chạy `TEST_LECTURER=1 npm run test:requirements`. Lệnh này để lại một phiên đã chốt và vài đề thi `[TEST]`, vì backend không cho xoá.
+- **GA-01, GA-02, GA-04:** dự đoán không rút lại được, chạy bằng `TEST_GAMES=1 npm run test:requirements`. GA-04 chỉ chạy được thứ Bảy.
 
 ### 4.1 Hạ tầng
 
@@ -110,6 +116,9 @@ SV1, SV2: hai sinh viên. GV: giảng viên.
 | CH-02 | Không có chat nhóm (chỉ xem Swagger) | Không cần |
 | SE-01 | Tìm "đội bóng Nam Việt đá" ra bài "đội bóng Việt Nam đá" | SV1 |
 | FE-01 | Bảng tin ưu tiên bạn bè, rồi đến người khác, theo thời gian | SV1, SV2 |
+| SE-02 | Lưu và xoá được lịch sử tìm kiếm | SV1 |
+| NO-01 | Có thông báo khi người khác bình luận, thích bài của mình; đánh dấu được đã đọc | SV1, SV2 |
+| NO-02 | Bật, tắt được thông báo đẩy theo loại | SV1 |
 | QB-01 | Sinh viên đề xuất, sửa, xoá phiên khi chưa được duyệt | SV2 |
 | QB-02 | Sinh viên gọi API giảng viên thì trả 403 | SV2 |
 | QB-03 | Phản hồi cho giảng viên không chứa nguồn gốc câu hỏi (tự làm hay AI) | SV2, GV |
@@ -117,10 +126,12 @@ SV1, SV2: hai sinh viên. GV: giảng viên.
 | QB-05 | Duyệt, từ chối, chốt phiên; sinh viên thấy đúng kết quả và điểm | SV2, GV |
 | QB-06 | Chat với AI để sửa câu hỏi, có kết quả kiểm định ảo giác | GV |
 | QB-07 | Tạo đề ngẫu nhiên và theo độ khó, chỉ lấy câu đã duyệt | GV |
+| QB-08 | Luyện tập: chưa trả lời thì không lộ đáp án; xem được thống kê và đánh giá | SV1 |
 | GA-01 | MG1: đoán số sinh viên tham gia, mỗi lớp một lần | SV2 |
-| GA-02 | MG2, MG4: gửi dự đoán, không gửi trùng | SV2 |
+| GA-02 | MG2, MG4: gửi dự đoán, không gửi trùng | SV1, SV2 |
 | GA-03 | MG5: báo câu lỗi; giảng viên xác nhận thì điểm hai bên thay đổi | SV1, SV2, GV |
-| GA-04 | MG6: mỗi phiên nộp một lần (chỉ mở thứ Bảy) | SV2 |
+| GA-04 | MG6: xem ít nhất 7 câu, mỗi phiên nộp một lần (chỉ mở thứ Bảy) | SV2 |
+| GA-05 | Bảng xếp hạng đúng thứ tự, tìm được người, xem lại được dự đoán của mình | SV1 |
 
 Luật tính điểm chỉ có kết quả sau này (±5% của MG1, +0,25 của MG3, top 3 của MG4) khó kiểm tra tự động. Ghi là "kiểm tra thủ công" trong báo cáo.
 
@@ -137,6 +148,7 @@ Giữ nguyên kết quả "Không đạt" trong báo cáo, không sửa test cho
 | PO-03 | Tối đa 4 ảnh, 4 MB, không ảnh động | Nhận 5 ảnh, ảnh 4,5 MB và GIF |
 | PO-04 | Chỉ có chế độ công khai | Nhận `FRIENDS` và `ONLY_ME` |
 | RE-01 | Chỉ có "Thích" | Nhận `LOVE` và `WOW` |
+| NO-01 | Báo khi có người thích bài viết của bạn (slide 26) | Không có thông báo trong `GET /notifications`, Swagger cũng không có loại này. Chưa rõ có gửi qua thông báo đẩy không |
 | CM-03 | Không sửa được bình luận | Sửa được. Đề cũng liệt kê API này ở mục 5, nên đề tự mâu thuẫn |
 | AC-01 | Không tự xoá tài khoản | Swagger có `DELETE /users/me` (không gọi thử) |
 | CH-02 | Không có chat nhóm | Swagger có `POST /conversations/group` (không gọi thử) |

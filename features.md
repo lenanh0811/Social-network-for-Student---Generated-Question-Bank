@@ -27,14 +27,14 @@ Cập nhật: 28/12/2026. Lấy từ slide đề bài, đối chiếu với code
 | F. Ngân hàng câu hỏi | 14 | 0 | 0 | 1 | 15 | 4 |
 | G. Minigame | 7 | 1 | 0 | 0 | 8 | 1 |
 | H. Yêu cầu chung của giao diện | 6 | 0 | 1 | 0 | 7 | 6 |
-| I. Test script và hồ sơ nộp | 0 | 2 | 0 | 1 | 3 | 0 |
-| **Tổng** | **81** | **6** | **1** | **4** | **92** | **59** |
+| I. Test script và hồ sơ nộp | 1 | 1 | 0 | 1 | 3 | 0 |
+| **Tổng** | **82** | **5** | **1** | **4** | **92** | **59** |
 
-Đã dùng thử và thấy đúng: **59/92**. Còn 22 mục đã có code (✅) nhưng chưa thử:
+Đã dùng thử và thấy đúng: **59/92**. Còn 23 mục đã có code (✅) nhưng chưa thử:
 
 | Lý do chưa thử | Mục |
 |---|---|
-| Cần tài khoản giảng viên (việc 0.3) | B12, B15, F3, F4, F8–F15, G5 |
+| Cần tài khoản giảng viên (việc 0.3) | B12, B15, F3, F4, F8–F15, G5, I1 |
 | Thử thì thay đổi dữ liệu thật, không hoàn tác được: đổi mật khẩu, gửi báo cáo, gửi dự đoán minigame, mua vật phẩm | A4, A5, B20, D10, G1, G2, G4, G6, G8 |
 
 Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời: F6, G3 (mục 10 của plan.md).
@@ -89,7 +89,7 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | B18 | Báo có bài mới trên bảng tin | 58 | ✅ | [kiểm tra bài mới](src/modules/social-score/screens/feed/index.tsx#L52) | Kiểm tra mỗi 60 giây | 3.12 | – | ✅ 28/12 |
 | B19 | Lưu tạm bảng tin | 35 | ✅ | [đọc bản lưu](src/modules/social-score/screens/feed/index.tsx#L25)<br>[xoá khi đăng xuất](src/context/auth.tsx#L64) | Xoá khi đăng xuất | 3.7 | – | ✅ 28/12 |
 | B20 | Báo cáo bài viết của người khác | 24 | ✅ | [mục báo cáo](src/modules/social-score/components/post-menu.tsx#L60)<br>[gọi API](src/modules/relationship-privacy/api/client.ts#L120)<br>[ở trang chi tiết](src/modules/social-score/screens/post/index.tsx#L83) | Đã mở được màn báo cáo, chưa gửi thử | 3.4 | – | ☐ |
-| B21 | Tìm kiếm bài viết, người dùng; lịch sử tìm kiếm | 29, 58 | ✅ | [màn tìm kiếm](src/modules/social-score/screens/search/index.tsx#L65)<br>[từ khoá đã lưu](src/modules/social-score/components/search-box.tsx#L63) | Đã thử đủ 6 loại kết quả, lưu và xoá lịch sử tìm kiếm | – | – | ✅ 28/12 |
+| B21 | Tìm kiếm bài viết, người dùng; lịch sử tìm kiếm | 29, 58 | ✅ | [màn tìm kiếm](src/modules/social-score/screens/search/index.tsx#L65)<br>[từ khoá đã lưu](src/modules/social-score/components/search-box.tsx#L63) | Đã thử đủ 6 loại kết quả, lưu và xoá lịch sử tìm kiếm | – | SE-02 | ✅ 28/12 |
 | B22 | Tìm đúng cả khi đảo thứ tự từ ("đội bóng Nam Việt đá") | 29 | ✅ | [search](src/modules/social-score/api/social-api.ts#L320)<br>[test](tests/reports/requirements-report.live.md#L147) | Backend trả đúng bài | – | SE-01 | ✅ 28/12 |
 | B23 | Không có gắn thẻ người khác | 28 | ✅ | – | Tìm "mention", "gắn thẻ" trong `src/` không có kết quả; gõ @ không hiện gợi ý | – | – | ✅ 28/12 |
 
@@ -127,8 +127,8 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | E2 | Báo đang nhập | 39, 64 | ✅ | [hiện "đang nhập"](src/modules/messaging-notification/screens/message/index.tsx#L144)<br>[kênh gửi](src/modules/messaging-notification/api/realtime/stomp.config.ts#L16) | – | – | CH-01 | ✅ 28/12 |
 | E3 | Báo đã đọc | 64 | ✅ | [sendRead](src/modules/messaging-notification/hooks/use-chat-socket.ts#L56)<br>[kênh gửi](src/modules/messaging-notification/api/realtime/stomp.config.ts#L15) | – | – | CH-01 | ✅ 28/12 |
 | E4 | Không có chat nhóm | 25, 27 | ✅ | [lọc bỏ nhóm cũ](src/modules/messaging-notification/api/adapters.ts#L27)<br>[bỏ qua tin nhắn nhóm](src/modules/messaging-notification/hooks/use-chat-socket.ts#L137) | Backend vẫn có API tạo nhóm. Đã thử với tài khoản đang có nhóm: app không hiện nhóm | 1.4 | CH-02 | ✅ 28/12 |
-| E5 | Danh sách thông báo, đánh dấu đã đọc | 65 | ✅ | [bảng thông báo](src/modules/messaging-notification/components/notification-popover.tsx#L26)<br>[đọc một](src/modules/messaging-notification/api/notifications.ts#L38)<br>[đọc tất cả](src/modules/messaging-notification/api/notifications.ts#L43) | Đã thử đọc một, đọc tất cả | – | – | ✅ 28/12 |
-| E6 | Bật, tắt thông báo đẩy theo loại | 29, 65 | ✅ | [màn cài đặt](src/modules/auth-user/screens/push-settings/index.tsx#L51)<br>[gọi API](src/modules/auth-user/api/extra.ts#L151) | Lưu được lên backend; chỉ có tác dụng khi đã có thông báo đẩy (dòng dưới) | – | – | ✅ 28/12 |
+| E5 | Danh sách thông báo, đánh dấu đã đọc | 65 | ✅ | [bảng thông báo](src/modules/messaging-notification/components/notification-popover.tsx#L26)<br>[đọc một](src/modules/messaging-notification/api/notifications.ts#L38)<br>[đọc tất cả](src/modules/messaging-notification/api/notifications.ts#L43) | Đã thử đọc một, đọc tất cả. Backend không tạo thông báo khi có người thích bài (NO-01) | – | NO-01 | ✅ 28/12 |
+| E6 | Bật, tắt thông báo đẩy theo loại | 29, 65 | ✅ | [màn cài đặt](src/modules/auth-user/screens/push-settings/index.tsx#L51)<br>[gọi API](src/modules/auth-user/api/extra.ts#L151) | Lưu được lên backend; chỉ có tác dụng khi đã có thông báo đẩy (dòng dưới) | – | NO-02 | ✅ 28/12 |
 | E7 | Nhận thông báo đẩy | 26, 32 | ❌ | – | Hàm [setPushToken](src/modules/auth-user/api/client.ts#L360) chưa được gọi | 5.1 | – | ☐ |
 | E8 | Âm thanh: tắt, mặc định, giọng nói | 29 | ⚠️ | [bật/tắt âm thanh](src/modules/auth-user/screens/push-settings/index.tsx#L74) | Chưa có lựa chọn giọng nói | 5.3 | – | ☐ |
 
@@ -142,7 +142,7 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | F4 | Sinh viên sửa, xoá phiên khi chưa duyệt | 51 | ✅ | [sửa](src/modules/exam-bank/screens/submission-form/index.tsx#L80)<br>[xoá](src/modules/exam-bank/screens/submission-detail/index.tsx#L26) | Đã thử sửa, xoá khi chờ duyệt. Chưa thử khi giảng viên đã mở phiên | – | QB-01, QB-04 | ☐ |
 | F5 | Ảnh trong câu hỏi | 38 | ✅ | [chọn ảnh](src/modules/exam-bank/components/question-images.tsx#L14)<br>[gửi lên](src/modules/exam-bank/api/adapters.ts#L101) | Đã thử đề xuất, sửa, luyện tập. Chưa thử màn của giảng viên | 3.5 | – | ✅ 28/12 |
 | F6 | Tải lên file câu hỏi .zip | 48 | ❌ | – | Chưa có trong app, chưa rõ có bắt buộc không, nên hỏi thầy | Hỏi thầy (câu 4) | – | ☐ |
-| F7 | Luyện tập: trả lời, xem thống kê, đánh giá | 51 | ✅ | [trả lời](src/modules/exam-bank/screens/session-questions/index.tsx#L122)<br>[thống kê](src/modules/exam-bank/api/client.ts#L81)<br>[đánh giá](src/modules/exam-bank/screens/question-detail/index.tsx#L146) | Đã trả lời, xem thống kê và đánh giá trên câu hỏi thử | – | – | ✅ 28/12 |
+| F7 | Luyện tập: trả lời, xem thống kê, đánh giá | 51 | ✅ | [trả lời](src/modules/exam-bank/screens/session-questions/index.tsx#L122)<br>[thống kê](src/modules/exam-bank/api/client.ts#L81)<br>[đánh giá](src/modules/exam-bank/screens/question-detail/index.tsx#L146) | Đã trả lời, xem thống kê và đánh giá trên câu hỏi thử | – | QB-08 | ✅ 28/12 |
 | F8 | Giảng viên xem phiên chờ duyệt | 31, 52 | ✅ | [hàng chờ](src/modules/exam-bank/screens/review-queue/index.tsx#L21)<br>[gọi API](src/modules/exam-bank/api/client.ts#L103) | – | – | QB-05 | ☐ |
 | F9 | Giảng viên duyệt, từ chối, chốt phiên | 31, 52 | ✅ | [duyệt](src/modules/exam-bank/screens/review-session/index.tsx#L82)<br>[từ chối](src/modules/exam-bank/screens/review-session/index.tsx#L68)<br>[chốt](src/modules/exam-bank/screens/review-session/index.tsx#L54) | – | – | QB-05 | ☐ |
 | F10 | Giảng viên sửa câu hỏi | 31, 52 | ✅ | [màn sửa](src/modules/exam-bank/screens/question-edit/index.tsx#L39)<br>[gọi API](src/modules/exam-bank/api/client.ts#L130) | – | – | QB-05 | ☐ |
@@ -162,7 +162,7 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 | G4 | MG4: đoán quy mô ngân hàng, lấy top 3 | 30, 54 | ✅ | [Mg4](src/modules/exam-bank/screens/games/number-games.tsx#L102)<br>[gọi API](src/modules/exam-bank/api/client.ts#L172) | Top 3 do backend tính | – | GA-02 | ☐ |
 | G5 | MG5: báo câu lỗi, giảng viên xác nhận | 30 | ✅ | [báo lỗi](src/modules/exam-bank/components/report-question.tsx#L43)<br>[giảng viên xử lý](src/modules/exam-bank/screens/error-report-detail/index.tsx#L75) | – | – | GA-03 | ☐ |
 | G6 | MG6: tìm câu do AI tạo, mỗi phiên một lần | 30, 54 | ✅ | [Mg6](src/modules/exam-bank/screens/games/other-games.tsx#L82)<br>[gọi API](src/modules/exam-bank/api/client.ts#L191) | Chỉ mở thứ Bảy | – | GA-04 | ☐ |
-| G7 | Bảng xếp hạng, lịch sử dự đoán | 54 | ✅ | [xếp hạng](src/modules/exam-bank/screens/games/index.tsx#L187)<br>[lịch sử](src/modules/exam-bank/screens/games/index.tsx#L150) | Khớp với dữ liệu backend | – | – | ✅ 28/12 |
+| G7 | Bảng xếp hạng, lịch sử dự đoán | 54 | ✅ | [xếp hạng](src/modules/exam-bank/screens/games/index.tsx#L187)<br>[lịch sử](src/modules/exam-bank/screens/games/index.tsx#L150) | Khớp với dữ liệu backend | – | GA-05 | ✅ 28/12 |
 | G8 | Cửa hàng vật phẩm, trang bị (tuỳ chọn) | 66 | ✅ | [màn cửa hàng](src/modules/auth-user/screens/shop/index.tsx#L64)<br>[mua](src/modules/auth-user/api/extra.ts#L96)<br>[trang bị](src/modules/auth-user/api/extra.ts#L117) | – | – | – | ☐ |
 
 ### H. Yêu cầu chung của giao diện
@@ -181,7 +181,7 @@ Chưa có việc tương ứng trong plan.md: A12, B16. Chờ thầy trả lời
 
 | Mã | Yêu cầu | Slide | Tình trạng | Bằng chứng | Còn thiếu / ghi chú | Plan | Test | Đã thử thật |
 |---|---|---|---|---|---|---|---|---|
-| I1 | Test script kiểm tra backend | Lời thầy | ⚠️ | [theo yêu cầu của đề](tests/requirements.live.test.mjs#L205)<br>[tài khoản](tests/auth-api.test.mjs#L155)<br>[quan hệ](tests/relationship-api.test.mjs#L219)<br>[câu hỏi (giả lập)](tests/exam-bank-api.test.mjs#L43) | Còn thiếu test của giảng viên (QB-03 đến QB-07, GA-03) và minigame (GA-02, GA-04); GA-01 viết rồi, chưa chạy | 2.1–2.3 | Bảng 4.2 | ☐ |
+| I1 | Test script kiểm tra backend | Lời thầy | ✅ | [theo yêu cầu của đề](tests/requirements.live.test.mjs#L215)<br>[giảng viên, minigame](tests/lecturer-cases.mjs#L30)<br>[tài khoản](tests/auth-api.test.mjs#L155)<br>[quan hệ](tests/relationship-api.test.mjs#L219)<br>[câu hỏi (giả lập)](tests/exam-bank-api.test.mjs#L43) | Đã viết đủ 37 test case. 9 test của giảng viên và minigame chưa chạy với backend thật (I2) | 2.1–2.3 | Bảng 4.2 | ☐ |
 | I2 | Báo cáo kết quả test với backend thật | Lời thầy | ⚠️ | [theo yêu cầu: 12 đạt, 11 không đạt, 9 bỏ qua](tests/reports/requirements-report.live.md#L1)<br>[tài khoản: 28 đạt, 1 không đạt, 10 bỏ qua](tests/reports/auth-api-report.live.md#L1)<br>[quan hệ: 42 đạt, 2 bỏ qua](tests/reports/relationship-api-report.live.md#L1) | Chưa có kết quả cho giảng viên và minigame | 2.4 | – | ☐ |
 | I3 | Báo cáo có phân công công việc và link GitHub | 18 | ❌ | – | README đã có link GitHub; bảng phân công còn trống | 0.5, 6.5 | – | ☐ |
 

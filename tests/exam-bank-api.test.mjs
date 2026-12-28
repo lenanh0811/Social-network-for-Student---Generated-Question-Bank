@@ -113,7 +113,9 @@ test('Giảng viên: xem phiên chờ duyệt, cảnh báo trùng, từ chối, 
   const pts = await client.approveQuestions(['1001']);
   assert.equal(pts, 2.5);
   assert.deepEqual(last().body, { question_ids: [1001] });
-  assert.equal((await client.listReviewableSessions()).length, 0, 'duyệt hết các câu thì phiên tự hoàn tất');
+  assert.equal((await client.listReviewableSessions()).length, 1, 'duyệt hết các câu nhưng chưa chốt thì phiên vẫn còn');
+  await client.completeReview('101');
+  assert.equal((await client.listReviewableSessions()).length, 0, 'chốt rồi thì phiên không còn trong hàng chờ');
 });
 
 test('Giảng viên: chat với AI chỉnh câu hỏi (tinh chỉnh, cảnh báo ảo giác, từ chối, áp dụng)', { skip }, async () => {

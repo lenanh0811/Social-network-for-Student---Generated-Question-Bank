@@ -5,6 +5,8 @@
  * - Tạo dữ liệu có tiền tố [TEST] bằng tài khoản SV1, SV2 và tự dọn khi xong.
  * - Test hỏng nghĩa là backend khác đề: giữ nguyên kết quả, không sửa test cho đạt.
  * - Dự đoán minigame không rút lại được, nên chỉ gửi khi đặt TEST_GAMES=1.
+ * - Duyệt phiên, tạo đề không hoàn tác được, nên chỉ chạy khi có GV_USER, GV_PASS và đặt TEST_LECTURER=1.
+ * - Chạy riêng vài test case: TEST_ONLY=NO-01,QB-08 npm run test:requirements (không ghi đè báo cáo).
  *
  * Kết quả: tests/reports/requirements-report.live.md
  */
@@ -13,7 +15,8 @@ import { randomBytes } from 'node:crypto';
 import { after, before } from 'node:test';
 import { crc32, deflateSync } from 'node:zlib';
 import { Client } from '@stomp/stompjs';
-import { accepted, API, call, createSuite, env, rejected, show, signIn, sleep, waitFor } from './helpers.mjs';
+import { accepted, API, call, createSuite, env, rejected, show, signIn, Skip, sleep, waitFor } from './helpers.mjs';
+import { createLecturerCases } from './lecturer-cases.mjs';
 
 const { tc, onCleanup, cleanup, writeReport } = createSuite();
 const TAG = '[TEST]';
@@ -27,7 +30,11 @@ let GV;
 let initial; // quan hệ SV1–SV2 trước khi test
 const needA = () => (!A ? 'Thiếu SV_1_USER, SV_1_PASS trong .env' : undefined);
 const needAB = () => needA() ?? (!B ? 'Thiếu SV_2_USER, SV_2_PASS trong .env' : undefined);
-const needGV = () => (!GV ? 'Chưa có tài khoản giảng viên (GV_USER, GV_PASS)' : 'Đã có tài khoản giảng viên nhưng chưa viết test');
+const needGV = () => needAB() ?? (!GV ? 'Chưa có tài khoản giảng viên (GV_USER, GV_PASS)'
+  : env.TEST_LECTURER !== '1' ? 'Duyệt phiên và tạo đề không hoàn tác được, chỉ chạy khi đặt TEST_LECTURER=1' : undefined);
+const needGames = () => needAB() ?? (env.TEST_GAMES !== '1' ? 'Dự đoán không rút lại được, chỉ chạy khi đặt TEST_GAMES=1' : undefined);
+/** Test của giảng viên và minigame nằm ở lecturer-cases.mjs. */
+const lecturer = createLecturerCases({ get A() { return A; }, get B() { return B; }, get GV() { return GV; }, text: (t) => text(t), onCleanup, patience: 30_000 });
 
 // ───────── Tạo và xoá dữ liệu test ─────────
 const newPost = (body) => ({ visibility: 'PUBLIC', post_type: 'SOCIAL_POST', media_urls: [], ...body });
@@ -81,6 +88,9 @@ async function befriend() {
   accepted(await B.api('POST', '/friendships/accept', { requester_id: A.id }));
 }
 async function restorePair() {
+  const [a, b] = [await relation(A, B), await relation(B, A)];
+  const same = (now, was) => ['friend', 'following', 'blocked'].every((key) => now[key] === was[key]);
+  if (same(a, initial.a) && same(b, initial.b)) return; // không test nào đụng tới quan hệ
   await resetPair();
   if (initial.a.friend) await befriend();
   for (const [me, other, was] of [[A, B, initial.a], [B, A, initial.b]]) {
@@ -549,6 +559,62 @@ tc('BL-04', 'Bảng tin không có bài của người bị chặn; bỏ chặn 
   });
 }, needAB);
 
+// ═════════ Thông báo và lịch sử tìm kiếm ═════════
+tc('NO-01', 'Có thông báo khi người khác bình luận, thích bài của mình; đánh dấu được đã đọc', async (step) => {
+  const inbox = async () => { const r = await A.api('GET', '/notifications?limit=30'); accepted(r); return r.data; };
+  const seen = new Set((await inbox()).items.map((n) => n.notification_id));
+  const id = await mustPost(A, { content: text('Bài để thử thông báo') });
+  const about = async (type) => (await inbox()).items.find((n) => !seen.has(n.notification_id) && n.target?.target_id === id && (!type || n.type === type));
+  let note;
+  await step('SV2 bình luận bài của SV1', 'SV1 có thông báo chưa đọc', async () => {
+    accepted((await comment(B, id, text('Bình luận'))).r);
+    note = await waitFor(() => about('NEW_COMMENT'), 20_000);
+    assert.ok(note, 'Sau 20 giây không thấy thông báo');
+    assert.equal(note.read_at, null, 'Thông báo mới mà đã đọc');
+  });
+  await step('SV1 đánh dấu đã đọc', 'Thông báo đã đọc, số chưa đọc giảm', async () => {
+    assert.ok(note, 'Không có thông báo để thử');
+    const before = (await inbox()).unread_count;
+    accepted(await A.api('POST', `/notifications/${note.notification_id}/read`));
+    const now = await inbox();
+    assert.ok(now.items.find((n) => n.notification_id === note.notification_id)?.read_at, 'Vẫn là chưa đọc');
+    assert.equal(now.unread_count, before - 1, `Số chưa đọc: ${before} → ${now.unread_count}`);
+  });
+  await step('SV2 thích bài của SV1', 'SV1 có thông báo mới', async () => {
+    accepted(await react(B, id));
+    const like = await waitFor(async () => {
+      const n = await about();
+      return n && (n.type !== 'NEW_COMMENT' || !n.read_at) ? n : undefined;
+    }, 20_000);
+    assert.ok(like, 'Sau 20 giây không thấy thông báo');
+  });
+}, needAB);
+tc('NO-02', 'Bật, tắt được thông báo đẩy theo loại', async (step) => {
+  const settings = async () => { const r = await A.api('GET', '/settings/push'); accepted(r); return r.data; };
+  const { social_trial: _, ...initialPush } = await settings();
+  onCleanup('Cài đặt thông báo', async () => accepted(await A.api('PUT', '/settings/push', initialPush)));
+  await step('SV1 đổi mục "lời mời kết bạn"', 'Lưu đúng, các mục khác giữ nguyên', async () => {
+    const want = { ...initialPush, invitations: !initialPush.invitations };
+    accepted(await A.api('PUT', '/settings/push', want));
+    const { social_trial: __, ...now } = await settings();
+    assert.deepEqual(now, want, 'Cài đặt sau khi lưu không khớp');
+  });
+}, needA);
+tc('SE-02', 'Lưu và xoá được lịch sử tìm kiếm', async (step) => {
+  const query = text('tìm kiếm');
+  const saved = async () => (await A.api('GET', '/search/saved')).data.saved_searches.find((x) => x.query_text === query);
+  onCleanup('Lịch sử tìm kiếm', async () => { const x = await saved(); if (x) accepted(await A.api('DELETE', `/search/saved/${x.saved_search_id}`)); });
+  await step('SV1 tìm một từ khoá', 'Có trong lịch sử', async () => {
+    accepted(await A.api('POST', '/search/saved', { query }));
+    assert.ok(await waitFor(saved, 10_000), 'Không thấy trong lịch sử');
+  });
+  await step('SV1 xoá từ khoá đó', 'Không còn trong lịch sử', async () => {
+    const x = await saved();
+    accepted(await A.api('DELETE', `/search/saved/${x.saved_search_id}`));
+    assert.ok(!(await saved()), 'Vẫn còn');
+  });
+}, needA);
+
 // ═════════ Ngân hàng câu hỏi ═════════
 const question = (i, note = '') => ({
   content: text(`Câu ${i}${note}`), llm_generated: false, confidence: 3, explanation: 'Dữ liệu test tự động',
@@ -598,11 +664,43 @@ tc('QB-02', 'Sinh viên không dùng được chức năng của giảng viên',
     await step(`SV2 gọi GET ${path}`, 'HTTP 403', async () => rejected(await B.api('GET', path), [403]));
   }
 }, needAB);
-tc('QB-03', 'Giảng viên không biết câu hỏi do sinh viên tự làm hay do AI', async () => {}, needGV);
-tc('QB-04', 'Giảng viên mở phiên thì sinh viên không sửa được nữa', async () => {}, needGV);
-tc('QB-05', 'Duyệt, từ chối, chốt phiên; sinh viên thấy đúng kết quả và điểm', async () => {}, needGV);
-tc('QB-06', 'Giảng viên chat với AI để sửa câu hỏi, có kiểm định ảo giác', async () => {}, needGV);
-tc('QB-07', 'Tạo đề ngẫu nhiên và theo độ khó, chỉ lấy câu đã duyệt', async () => {}, needGV);
+
+// QB-06 chạy trước QB-05 vì chốt phiên rồi thì không sửa bằng AI được nữa.
+tc('QB-03', 'Giảng viên không biết câu hỏi do sinh viên tự làm hay do AI', lecturer['QB-03'], needGV);
+tc('QB-04', 'Giảng viên mở phiên thì sinh viên không sửa được nữa', lecturer['QB-04'], needGV);
+tc('QB-06', 'Giảng viên chat với AI để sửa câu hỏi, có kiểm định ảo giác', lecturer['QB-06'], needGV);
+tc('QB-05', 'Duyệt, từ chối, chốt phiên; sinh viên thấy đúng kết quả và điểm', lecturer['QB-05'], needGV);
+tc('QB-07', 'Tạo đề ngẫu nhiên và theo độ khó, chỉ lấy câu đã duyệt', lecturer['QB-07'], needGV);
+tc('QB-08', 'Luyện tập: chưa trả lời thì không lộ đáp án; xem được thống kê và đánh giá', async (step) => {
+  const found = await A.api('GET', '/search?type=SESSION&limit=20&query=web');
+  accepted(found);
+  let q;
+  for (const { session } of found.data.items.filter((x) => x.session?.status === 'RESOLVED')) {
+    const r = await A.api('GET', `/sessions/${session.session_id}/questions`);
+    q = r.data?.questions?.find((x) => !x.my_interaction?.answered);
+    if (q) break;
+  }
+  if (!q) throw new Skip('Không tìm thấy câu hỏi nào SV1 chưa trả lời');
+  await step('SV1 xem câu hỏi chưa trả lời', 'Không có đáp án đúng và lời giải', async () => {
+    assert.ok(q.options.length >= 2, 'Không có lựa chọn');
+    assert.ok(q.options.every((o) => o.is_correct == null), 'Lộ đáp án ở options');
+    assert.equal(q.hidden_fields?.correct_answer ?? null, null, 'Lộ đáp án ở hidden_fields');
+    assert.equal(q.explanation ?? q.hidden_fields?.explanation ?? null, null, 'Lộ lời giải');
+  });
+  await step('SV1 xem thống kê câu hỏi', 'Có số lượt, tỉ lệ đúng, phân bố lựa chọn', async () => {
+    const r = await A.api('GET', `/questions/${q.question_id}/statistics`);
+    accepted(r);
+    const picked = Object.values(r.data.option_distribution ?? {}).reduce((x, y) => x + y, 0);
+    assert.ok(picked >= r.data.total_answer, `${r.data.total_answer} lượt trả lời nhưng chỉ có ${picked} lựa chọn`);
+    return `${r.data.total_answer} lượt trả lời`;
+  });
+  await step('SV1 xem các đánh giá', 'Điểm nằm trong 0–4 (1–5 sao)', async () => {
+    const r = await A.api('GET', `/questions/${q.question_id}/ratings?limit=50`);
+    accepted(r);
+    assert.ok(r.data.items.every((x) => x.rating >= 0 && x.rating <= 4), 'Có đánh giá ngoài khoảng');
+    return `${r.data.items.length} đánh giá`;
+  });
+}, needA);
 
 // ═════════ Minigame ═════════
 tc('GA-01', 'MG1: đoán số sinh viên tham gia, mỗi lớp một lần', async (step) => {
@@ -613,10 +711,35 @@ tc('GA-01', 'MG1: đoán số sinh viên tham gia, mỗi lớp một lần', asy
   const predict = () => B.api('POST', '/games/prediction/participants', { course_class_id: cls.course_class_id, predicted_count: 10 });
   await step('SV2 gửi dự đoán', 'Được nhận', async () => accepted(await predict()));
   await step('SV2 gửi lại cùng lớp', 'Bị từ chối', async () => rejected(await predict()));
-}, () => needAB() ?? (env.TEST_GAMES !== '1' ? 'Dự đoán không rút lại được, chỉ chạy khi đặt TEST_GAMES=1' : undefined));
-tc('GA-02', 'MG2, MG4: gửi dự đoán, không gửi trùng', async () => {}, () => 'Dự đoán không rút lại được; chưa viết test');
-tc('GA-03', 'MG5: báo câu lỗi, giảng viên xác nhận thì điểm hai bên thay đổi', async () => {}, needGV);
-tc('GA-04', 'MG6: mỗi phiên nộp một lần', async () => {}, () => 'Chỉ mở thứ Bảy, nộp rồi không rút lại được; chưa viết test');
+}, needGames);
+tc('GA-02', 'MG2, MG4: gửi dự đoán, không gửi trùng', lecturer['GA-02'], needGames);
+tc('GA-03', 'MG5: báo câu lỗi, giảng viên xác nhận thì chủ câu hỏi bị trừ điểm', lecturer['GA-03'], needGV);
+tc('GA-04', 'MG6: xem ít nhất 7 câu, mỗi phiên nộp một lần', lecturer['GA-04'], needGames);
+tc('GA-05', 'Bảng xếp hạng đúng thứ tự, tìm được người, xem lại được dự đoán của mình', async (step) => {
+  let board;
+  await step('SV1 xem bảng xếp hạng học kỳ', 'Điểm giảm dần, có hạng của mình', async () => {
+    const r = await A.api('GET', '/games/leaderboard?period=SEMESTER&limit=20');
+    accepted(r);
+    board = r.data;
+    const list = board.entries.map((e) => e.total_points);
+    assert.ok(list.length, 'Bảng trống');
+    assert.deepEqual(list, [...list].sort((x, y) => y - x), 'Điểm không giảm dần');
+    assert.ok(board.my_rank?.rank, 'Không có hạng của mình');
+  });
+  await step('SV1 tìm người đứng đầu theo tên', 'Tìm thấy', async () => {
+    const top = board.entries[0];
+    const r = await A.api('GET', `/games/leaderboard/search?period=SEMESTER&q=${encodeURIComponent(top.full_name)}`);
+    accepted(r);
+    assert.ok(r.data.entries.some((e) => e.user_id === top.user_id), 'Không tìm thấy');
+  });
+  await step('SV1 xem lịch sử dự đoán', 'Lượt đã chốt có kết quả trúng hoặc trượt', async () => {
+    const r = await A.api('GET', '/games/my-predictions?limit=50');
+    accepted(r);
+    const bad = r.data.contents.filter((p) => p.status === 'RESOLVED' && typeof p.is_correct !== 'boolean');
+    assert.equal(bad.length, 0, `${bad.length} lượt đã chốt mà không có kết quả`);
+    return `${r.data.contents.length} lượt dự đoán`;
+  });
+}, needA);
 
 after(async () => {
   const problems = await cleanup();
@@ -630,6 +753,8 @@ after(async () => {
       'MG4: thưởng 3 người đoán gần nhất. Phải chờ hết kỳ dự đoán.',
       'PO-03, bài 5 ảnh: slide 23 ghi "không giới hạn số ảnh", slide 27 ghi "tối đa 4 ảnh". Test theo slide 27.',
       'AC-01 và CH-02 chỉ xem Swagger, không gọi thử API.',
+      'Báo cáo người dùng, bài viết: không gửi thử, vì sẽ tạo báo cáo giả cho quản trị viên.',
+      'GA-03: người báo lỗi được cộng điểm nhưng chỉ biết gần cuối kỳ (slide 30), nên không kiểm tra tự động.',
       'Ảnh tải lên ở PO-03 không có API xoá riêng; Swagger ghi server dọn ảnh khi xoá bài viết.',
     ],
   });
