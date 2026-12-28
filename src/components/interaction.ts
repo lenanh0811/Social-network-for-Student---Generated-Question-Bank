@@ -30,5 +30,10 @@ export function hoverFade(state: PressableStateCallbackType): ViewStyle {
 
 /** Chuyển màu mượt trên web (react-native-web hiểu các thuộc tính transition). */
 export const smooth = (Platform.OS === 'web'
-  ? { transitionProperty: 'background-color, transform, opacity', transitionDuration: '150ms', transitionTimingFunction: 'ease-out' }
+  ? { transitionProperty: 'background-color, border-color, transform, opacity', transitionDuration: '220ms', transitionTimingFunction: 'ease-out' }
+  : {}) as ViewStyle;
+
+/** Hiện dần và trượt nhẹ xuống khi vừa xuất hiện (nhãn tên nút). */
+export const appear = (Platform.OS === 'web'
+  ? { animationKeyframes: { from: { opacity: 0, transform: 'translateY(-4px)' }, to: { opacity: 1, transform: 'translateY(0)' } }, animationDuration: '180ms', animationTimingFunction: 'ease-out' }
   : {}) as ViewStyle;

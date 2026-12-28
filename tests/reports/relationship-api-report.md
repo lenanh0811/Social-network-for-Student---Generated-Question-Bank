@@ -1,6 +1,6 @@
 # Kết quả test API Quan hệ & Báo cáo vi phạm
 
-- Thời điểm chạy: 15:26:34 28/12/2026
+- Thời điểm chạy: 15:36:07 28/12/2026
 - Môi trường: Mock server (tests/relationship-mock-server.mjs, mô phỏng theo Swagger)
 - Tài khoản: A, B (SV), C (GV) trên mock
 - Tổng: **44** · Đạt: **44** · Lỗi: **0** · Bỏ qua: **0**
@@ -31,7 +31,7 @@
 | RL22 | B thấy A đang theo dõi mình (followed_by) | `GET /users/{id}/relationship-stats` | followed_by=true | followed_by=true | ✅ PASS | 1 ms |
 | RL23 | A bỏ theo dõi B | `DELETE /follows/{id}` | 200, following=false | HTTP 200 · 0000 | ✅ PASS | 3 ms |
 | RL24 | Bỏ theo dõi người chưa theo dõi | `DELETE /follows/{id}` | 404 RESOURCE_NOT_FOUND | HTTP 404 · RESOURCE_NOT_FOUND — Chưa theo dõi người này | ✅ PASS | 1 ms |
-| RL25 | A gửi lời mời kết bạn cho B | `POST /friendships/request` | 200, status=PENDING | HTTP 200 · 0000; status=PENDING | ✅ PASS | 2 ms |
+| RL25 | A gửi lời mời kết bạn cho B | `POST /friendships/request` | 200, status=PENDING | HTTP 200 · 0000; status=PENDING | ✅ PASS | 1 ms |
 | RL26 | Gửi lại lời mời đang chờ | `POST /friendships/request` | 409 FRIEND_REQUEST_PENDING | HTTP 409 · FRIEND_REQUEST_PENDING — Lời mời đang chờ xử lý | ✅ PASS | 1 ms |
 | RL27 | Lời mời xuất hiện ở cả 2 phía | `GET /friendships/requests/sent · received` | A.sent có B, B.received có A, stats PENDING | OK | ✅ PASS | 3 ms |
 | RL28 | B từ chối lời mời | `POST /friendships/decline` | 200; B.received không còn A | HTTP 200 · 0000 | ✅ PASS | 2 ms |
@@ -41,7 +41,7 @@
 | RL32 | Huỷ kết bạn khi chưa là bạn | `DELETE /friendships/{friendId}` | 404 RESOURCE_NOT_FOUND | HTTP 404 · RESOURCE_NOT_FOUND — Hai người chưa là bạn bè | ✅ PASS | 1 ms |
 | RL33 | Hai người cùng mời nhau => tự thành bạn bè | `POST /friendships/request` | Lời mời thứ 2: 200, status=ACCEPTED | HTTP 200 · 0000; status=ACCEPTED | ✅ PASS | 2 ms |
 | RL34 | Kết bạn khác vai trò (SV–GV) | `POST /friendships/request` | 403 ACTION_NOT_ALLOWED | HTTP 403 · ACTION_NOT_ALLOWED — Chỉ kết bạn với người cùng vai trò | ✅ PASS | 1 ms |
-| RL35 | A chặn B => huỷ kết bạn và theo dõi 2 chiều | `POST /blocks/{id}` | 200, blocked=true; hết bạn bè & theo dõi | HTTP 200 · 0000; bạn bè & theo dõi đã bị huỷ | ✅ PASS | 5 ms |
+| RL35 | A chặn B => huỷ kết bạn và theo dõi 2 chiều | `POST /blocks/{id}` | 200, blocked=true; hết bạn bè & theo dõi | HTTP 200 · 0000; bạn bè & theo dõi đã bị huỷ | ✅ PASS | 6 ms |
 | RL36 | Chặn lại người đã chặn | `POST /blocks/{id}` | 409 ALREADY_BLOCKED | HTTP 409 · ALREADY_BLOCKED — Đã chặn người dùng này | ✅ PASS | 1 ms |
 | RL37 | Người bị chặn theo dõi / mời kết bạn | `POST /follows/{id} · /friendships/request` | 403 USER_IS_BLOCKED | follow: HTTP 403 · USER_IS_BLOCKED — Mối quan hệ bị chặn; request: 403 | ✅ PASS | 2 ms |
 | RL38 | Bỏ chặn | `DELETE /blocks/{id}` | 200, blocked=false | HTTP 200 · 0000 | ✅ PASS | 2 ms |

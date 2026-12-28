@@ -1,4 +1,5 @@
 import { Platform, View } from 'react-native';
+import { appear } from '@/components/interaction';
 import { Text } from '@/components/text';
 import { colors, font, radius } from '@/theme';
 
@@ -13,7 +14,7 @@ export function Tooltip({ label, size, top, align = 'center' }: { label: string;
   const right = align === 'right';
   return (
     <View pointerEvents="none" style={{ position: 'absolute', top, width: W, zIndex: 20, alignItems: right ? 'flex-end' : 'center', ...(right ? { right: 0 } : { left: (size - W) / 2 }) }}>
-      <View style={{ backgroundColor: colors.tooltip, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 6 }}>
+      <View style={[{ backgroundColor: colors.tooltip, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 6 }, appear]}>
         <Text style={{ color: colors.onPrimary, fontSize: font.sm, fontWeight: '500' }} numberOfLines={1}>{label}</Text>
       </View>
     </View>
